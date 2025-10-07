@@ -1,0 +1,25 @@
+__pycache__
+**.pyc
+**.log
+outputs
+
+# Data
+*.parquet
+*.h5
+# *.pkl
+
+# Environment
+venv/
+.env
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter
+.ipynb_checkpoints/
+# *.ipynb
+
+# Weights & Biases
+wandb
+chronos-bolt-base
+cache

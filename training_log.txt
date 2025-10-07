@@ -1,0 +1,2287 @@
+🚀 XAU/USD Enhanced Optimized Trading System 🚀
+============================================================
+INFO - optimized_trading_system - 🚀 Using GPU: NVIDIA RTX 6000 Ada Generation
+INFO - ServiceRegistry - ✅ Data pipeline services registered
+INFO - data.features - Feature caching enabled: cache/features
+INFO - models.ensemble_predictor - Using device: cuda
+INFO - data.features - Feature caching enabled: cache/features
+INFO - data.features - Feature caching enabled: cache/features
+INFO - optimized_trading_system - ✅ Training optimizations enabled
+INFO - optimized_trading_system - 🚀 STARTING COMPLETE OPTIMIZATION PIPELINE 🚀
+INFO - optimized_trading_system - === PHASE 1: DATA PREPARATION ===
+INFO - optimized_trading_system - Loading raw data from data/raw/xauusd_15m_1year2024.csv...
+INFO - DataPipelineOrchestrator - Starting data loading and preprocessing pipeline...
+INFO - data.loaders - ✓ Loaded 23,738 rows from data/raw/xauusd_15m_1year2024.csv
+INFO - data.loaders - ✓ Date range: 2024-01-02 01:00:00 to 2024-12-31 23:45:00
+INFO - data.loaders - ✓ Columns: ['open', 'high', 'low', 'close', 'volume']
+INFO - data.loaders - ✓ Memory usage: 0.63 MB
+INFO - data.preprocessing - ⚡ Starting OPTIMIZED single-pass preprocessing...
+INFO - data.preprocessing - ✓ Capped 753 outliers in volume
+INFO - data.preprocessing - ✓ Quality check passed: 23,738 rows
+INFO - data.preprocessing - ✓ Preprocessing complete: 23,738 -> 23,738 rows (0.0% removed)
+INFO - DataPipelineOrchestrator - Data loading and preprocessing complete. Final shape: (23738, 5)
+INFO - optimized_trading_system - Applying basic feature engineering...
+INFO - DataPipelineOrchestrator - Starting feature engineering...
+INFO - data.features - 💾 Loading cached features from features_a7b5d110c214df54.pkl
+INFO - data.features - ✅ Loaded 212 cached features
+INFO - DataPipelineOrchestrator - Feature engineering complete. Created 0 features
+Preprocessing state file not found: outputs/normalization/preprocessing_state_latest.pkl
+INFO - optimized_trading_system - Creating sequences and targets...
+INFO - data.features - Applying feature selection...
+INFO - data.features - Using 23738 samples out of 23738 after removing NaN values
+INFO - data.features - Selected 100 features from 206
+INFO - TargetCreator - Creating 23,607 samples with 100 features
+INFO - TargetCreator - Target Creation - Class Distribution:
+INFO - TargetCreator -   DOWN: 7,294 samples (30.9%)
+INFO - TargetCreator -   NEUTRAL: 7,914 samples (33.5%)
+INFO - TargetCreator -   UP: 8,399 samples (35.6%)
+INFO - TargetCreator -   Imbalance Ratio: 1.15
+INFO - TargetCreator - Target creation completed. Shapes: X(23607, 128, 100), y_direction(23607,), y_ohlc(23607, 16), y_volatility(23607, 4)
+INFO - TargetCreator - Direction scheme: ternary, Expected classes: 3
+INFO - optimized_trading_system - Normalizing features...
+INFO - DataNormalizer - Using RobustScaler for feature normalization
+INFO - DataNormalizer - Fitting RobustScaler on training data...
+INFO - DataNormalizer - Normalizing train set (shape: (16524, 128, 100))...
+INFO - DataNormalizer - Normalizing val set (shape: (4721, 128, 100))...
+INFO - DataNormalizer - Normalizing test set (shape: (2362, 128, 100))...
+INFO - DataNormalizer - Feature normalization completed successfully
+INFO - optimized_trading_system - ✅ Data preparation complete. Input size: 100
+INFO - optimized_trading_system - 📊 Training samples: 16,524
+INFO - optimized_trading_system - 📊 Validation samples: 4,721
+INFO - optimized_trading_system - 📊 Test samples: 2,362
+INFO - optimized_trading_system - === PHASE 2: MODEL CREATION VIA FACTORY PATTERN ===
+INFO - optimized_trading_system - 📋 Available models in factory: ['enhanced_chronos', 'enhanced_multiscale_transformer', 'optimized_hierarchical_lstm', 'temporal_fusion_transformer']
+INFO - optimized_trading_system - 📋 Ensemble models to create: ['temporal_fusion_transformer', 'enhanced_multiscale_transformer', 'optimized_hierarchical_lstm']
+INFO - optimized_trading_system - Creating temporal_fusion_transformer...
+INFO - optimized_trading_system - ✅ temporal_fusion_transformer created: 33,018,990 parameters
+INFO - optimized_trading_system - Creating enhanced_multiscale_transformer...
+INFO - optimized_trading_system - ✅ enhanced_multiscale_transformer created: 9,248,371 parameters
+INFO - optimized_trading_system - Creating optimized_hierarchical_lstm...
+INFO - optimized_trading_system - ✅ optimized_hierarchical_lstm created: 7,234,250 parameters
+INFO - optimized_trading_system - 
+============================================================
+INFO - optimized_trading_system - 🤖 MODELS CREATED SUMMARY
+INFO - optimized_trading_system - ============================================================
+INFO - optimized_trading_system - 📊 tft: 33,018,990 total params, 33,018,990 trainable
+INFO - optimized_trading_system - 📊 emt: 9,248,371 total params, 9,248,371 trainable
+INFO - optimized_trading_system - 📊 optimized_hlstm: 7,234,250 total params, 7,234,250 trainable
+INFO - optimized_trading_system - 📊 Total Parameters: 49,501,611
+INFO - optimized_trading_system - ============================================================
+INFO - optimized_trading_system - 
+================================================================================
+INFO - optimized_trading_system - 🚀 TRAINING TFT
+INFO - optimized_trading_system - ================================================================================
+INFO - optimized_trading_system - 🧪 Capping epochs to 5 for test run (max_test_epochs)
+INFO - optimized_trading_system - ✅ Model tft compiled with torch.compile (default mode, dynamic=True)
+INFO - optimized_trading_system - ⚡ Flash Attention enabled (PyTorch SDPA backend)
+Training Progress:   0%|          | 0/5 [00:00<?, ?it/s]INFO - optimized_trading_system - 📦 DataLoader: 8 workers, prefetch_factor=4
+INFO - optimized_trading_system - 📊 Balanced sampling: True, type: balanced
+INFO - utils.training_utils - EnhancedEarlyStopping initialized:
+INFO - utils.training_utils -   Monitor: val_loss (min)
+INFO - utils.training_utils -   Patience: 15 epochs
+INFO - utils.training_utils -   Collapse threshold: 0.85
+INFO - utils.training_utils -   Collapse patience: 5 epochs
+INFO - optimized_trading_system - ✅ Enhanced EarlyStopping enabled with collapse detection
+INFO - optimized_trading_system - ✅ Mixed Precision (AMP) enabled - FP16 training
+
+Training Epoch 1:   0%|          | 0/306 [00:00<?, ?it/s][A
+Training Epoch 1:   0%|          | 0/306 [00:18<?, ?it/s, Loss=-0.0615][A
+Training Epoch 1:   0%|          | 1/306 [00:18<1:36:02, 18.89s/it, Loss=-0.0615][A
+Training Epoch 1:   0%|          | 1/306 [00:18<1:36:02, 18.89s/it, Loss=0.1572] [A
+Training Epoch 1:   0%|          | 1/306 [00:19<1:36:02, 18.89s/it, Loss=0.2127][A
+Training Epoch 1:   1%|          | 3/306 [00:19<25:00,  4.95s/it, Loss=0.2127]  [A
+Training Epoch 1:   1%|          | 3/306 [00:19<25:00,  4.95s/it, Loss=0.1662][A
+Training Epoch 1:   1%|          | 3/306 [00:19<25:00,  4.95s/it, Loss=0.2339][A
+Training Epoch 1:   1%|          | 3/306 [00:19<25:00,  4.95s/it, Loss=0.0911][A
+Training Epoch 1:   2%|▏         | 6/306 [00:19<09:41,  1.94s/it, Loss=0.0911][A
+Training Epoch 1:   2%|▏         | 6/306 [00:19<09:41,  1.94s/it, Loss=0.3127][A
+Training Epoch 1:   2%|▏         | 6/306 [00:19<09:41,  1.94s/it, Loss=0.1345][A
+Training Epoch 1:   2%|▏         | 6/306 [00:19<09:41,  1.94s/it, Loss=0.1733][A
+Training Epoch 1:   3%|▎         | 9/306 [00:19<05:12,  1.05s/it, Loss=0.1733][A
+Training Epoch 1:   3%|▎         | 9/306 [00:19<05:12,  1.05s/it, Loss=0.1123][A
+Training Epoch 1:   3%|▎         | 9/306 [00:19<05:12,  1.05s/it, Loss=0.1874][A
+Training Epoch 1:   3%|▎         | 9/306 [00:19<05:12,  1.05s/it, Loss=0.3258][A
+Training Epoch 1:   4%|▍         | 12/306 [00:19<03:10,  1.54it/s, Loss=0.3258][A
+Training Epoch 1:   4%|▍         | 12/306 [00:19<03:10,  1.54it/s, Loss=0.1871][A
+Training Epoch 1:   4%|▍         | 12/306 [00:19<03:10,  1.54it/s, Loss=0.2368][A
+Training Epoch 1:   4%|▍         | 12/306 [00:19<03:10,  1.54it/s, Loss=0.2168][A
+Training Epoch 1:   5%|▍         | 15/306 [00:19<02:04,  2.33it/s, Loss=0.2168][A
+Training Epoch 1:   5%|▍         | 15/306 [00:19<02:04,  2.33it/s, Loss=0.1520][A
+Training Epoch 1:   5%|▍         | 15/306 [00:19<02:04,  2.33it/s, Loss=0.1137][A
+Training Epoch 1:   5%|▍         | 15/306 [00:19<02:04,  2.33it/s, Loss=0.1690][A
+Training Epoch 1:   6%|▌         | 18/306 [00:19<01:25,  3.37it/s, Loss=0.1690][A
+Training Epoch 1:   6%|▌         | 18/306 [00:19<01:25,  3.37it/s, Loss=0.3453][A
+Training Epoch 1:   6%|▌         | 18/306 [00:19<01:25,  3.37it/s, Loss=0.2059][A
+Training Epoch 1:   6%|▌         | 18/306 [00:19<01:25,  3.37it/s, Loss=-0.0762][A
+Training Epoch 1:   7%|▋         | 21/306 [00:19<01:00,  4.68it/s, Loss=-0.0762][A
+Training Epoch 1:   7%|▋         | 21/306 [00:19<01:00,  4.68it/s, Loss=0.1381] [A
+Training Epoch 1:   7%|▋         | 21/306 [00:19<01:00,  4.68it/s, Loss=0.1689][A
+Training Epoch 1:   7%|▋         | 21/306 [00:19<01:00,  4.68it/s, Loss=0.1572][A
+Training Epoch 1:   8%|▊         | 24/306 [00:19<00:44,  6.29it/s, Loss=0.1572][A
+Training Epoch 1:   8%|▊         | 24/306 [00:19<00:44,  6.29it/s, Loss=0.1384][A
+Training Epoch 1:   8%|▊         | 24/306 [00:20<00:44,  6.29it/s, Loss=0.4790][A
+Training Epoch 1:   8%|▊         | 24/306 [00:20<00:44,  6.29it/s, Loss=0.1165][A
+Training Epoch 1:   9%|▉         | 27/306 [00:20<00:34,  8.14it/s, Loss=0.1165][A
+Training Epoch 1:   9%|▉         | 27/306 [00:20<00:34,  8.14it/s, Loss=0.2131][A
+Training Epoch 1:   9%|▉         | 27/306 [00:20<00:34,  8.14it/s, Loss=0.2965][A
+Training Epoch 1:   9%|▉         | 27/306 [00:20<00:34,  8.14it/s, Loss=0.1321][A
+Training Epoch 1:  10%|▉         | 30/306 [00:20<00:27, 10.17it/s, Loss=0.1321][A
+Training Epoch 1:  10%|▉         | 30/306 [00:20<00:27, 10.17it/s, Loss=0.1017][A
+Training Epoch 1:  10%|▉         | 30/306 [00:20<00:27, 10.17it/s, Loss=0.1452][A
+Training Epoch 1:  10%|▉         | 30/306 [00:20<00:27, 10.17it/s, Loss=0.0232][A
+Training Epoch 1:  11%|█         | 33/306 [00:20<00:22, 12.26it/s, Loss=0.0232][A
+Training Epoch 1:  11%|█         | 33/306 [00:20<00:22, 12.26it/s, Loss=0.2466][A
+Training Epoch 1:  11%|█         | 33/306 [00:20<00:22, 12.26it/s, Loss=0.2336][A
+Training Epoch 1:  11%|█         | 33/306 [00:20<00:22, 12.26it/s, Loss=0.1340][A
+Training Epoch 1:  12%|█▏        | 36/306 [00:20<00:18, 14.25it/s, Loss=0.1340][A
+Training Epoch 1:  12%|█▏        | 36/306 [00:20<00:18, 14.25it/s, Loss=0.1638][A
+Training Epoch 1:  12%|█▏        | 36/306 [00:20<00:18, 14.25it/s, Loss=-0.0554][A
+Training Epoch 1:  12%|█▏        | 36/306 [00:20<00:18, 14.25it/s, Loss=0.2031] [A
+Training Epoch 1:  13%|█▎        | 39/306 [00:20<00:16, 16.03it/s, Loss=0.2031][A
+Training Epoch 1:  13%|█▎        | 39/306 [00:20<00:16, 16.03it/s, Loss=0.2702][A
+Training Epoch 1:  13%|█▎        | 39/306 [00:20<00:16, 16.03it/s, Loss=0.3185][A
+Training Epoch 1:  13%|█▎        | 39/306 [00:20<00:16, 16.03it/s, Loss=0.2097][A
+Training Epoch 1:  14%|█▎        | 42/306 [00:20<00:14, 17.66it/s, Loss=0.2097][A
+Training Epoch 1:  14%|█▎        | 42/306 [00:20<00:14, 17.66it/s, Loss=0.3206][A
+Training Epoch 1:  14%|█▎        | 42/306 [00:20<00:14, 17.66it/s, Loss=0.2894][A
+Training Epoch 1:  14%|█▎        | 42/306 [00:20<00:14, 17.66it/s, Loss=0.2203][A
+Training Epoch 1:  15%|█▍        | 45/306 [00:20<00:13, 19.01it/s, Loss=0.2203][A
+Training Epoch 1:  15%|█▍        | 45/306 [00:20<00:13, 19.01it/s, Loss=0.2599][A
+Training Epoch 1:  15%|█▍        | 45/306 [00:20<00:13, 19.01it/s, Loss=0.2064][A
+Training Epoch 1:  15%|█▍        | 45/306 [00:20<00:13, 19.01it/s, Loss=-0.0898][A
+Training Epoch 1:  16%|█▌        | 48/306 [00:20<00:12, 20.14it/s, Loss=-0.0898][A
+Training Epoch 1:  16%|█▌        | 48/306 [00:21<00:12, 20.14it/s, Loss=0.1209] [A
+Training Epoch 1:  16%|█▌        | 48/306 [00:21<00:12, 20.14it/s, Loss=0.1670][A
+Training Epoch 1:  16%|█▌        | 48/306 [00:21<00:12, 20.14it/s, Loss=0.1674][A
+Training Epoch 1:  17%|█▋        | 51/306 [00:21<00:12, 21.01it/s, Loss=0.1674][A
+Training Epoch 1:  17%|█▋        | 51/306 [00:21<00:12, 21.01it/s, Loss=-0.0316][A
+Training Epoch 1:  17%|█▋        | 51/306 [00:21<00:12, 21.01it/s, Loss=0.2439] [A
+Training Epoch 1:  17%|█▋        | 51/306 [00:21<00:12, 21.01it/s, Loss=0.2015][A
+Training Epoch 1:  18%|█▊        | 54/306 [00:21<00:11, 21.61it/s, Loss=0.2015][A
+Training Epoch 1:  18%|█▊        | 54/306 [00:21<00:11, 21.61it/s, Loss=0.1474][A
+Training Epoch 1:  18%|█▊        | 54/306 [00:21<00:11, 21.61it/s, Loss=0.1929][A
+Training Epoch 1:  18%|█▊        | 54/306 [00:21<00:11, 21.61it/s, Loss=-0.0338][A
+Training Epoch 1:  19%|█▊        | 57/306 [00:21<00:11, 21.97it/s, Loss=-0.0338][A
+Training Epoch 1:  19%|█▊        | 57/306 [00:21<00:11, 21.97it/s, Loss=0.0130] [A
+Training Epoch 1:  19%|█▊        | 57/306 [00:21<00:11, 21.97it/s, Loss=0.0379][A
+Training Epoch 1:  19%|█▊        | 57/306 [00:21<00:11, 21.97it/s, Loss=0.3700][A
+Training Epoch 1:  20%|█▉        | 60/306 [00:21<00:13, 17.97it/s, Loss=0.3700][A
+Training Epoch 1:  20%|█▉        | 60/306 [00:21<00:13, 17.97it/s, Loss=0.3520][A
+Training Epoch 1:  20%|█▉        | 60/306 [00:21<00:13, 17.97it/s, Loss=0.3709][A
+Training Epoch 1:  20%|█▉        | 60/306 [00:21<00:13, 17.97it/s, Loss=0.3401][A
+Training Epoch 1:  21%|██        | 63/306 [00:21<00:13, 17.73it/s, Loss=0.3401][A
+Training Epoch 1:  21%|██        | 63/306 [00:21<00:13, 17.73it/s, Loss=0.3127][A
+Training Epoch 1:  21%|██        | 63/306 [00:21<00:13, 17.73it/s, Loss=0.2759][A
+Training Epoch 1:  21%|██        | 63/306 [00:21<00:13, 17.73it/s, Loss=0.2705][A
+Training Epoch 1:  22%|██▏       | 66/306 [00:21<00:13, 17.49it/s, Loss=0.2705][A
+Training Epoch 1:  22%|██▏       | 66/306 [00:21<00:13, 17.49it/s, Loss=0.1026][A
+Training Epoch 1:  22%|██▏       | 66/306 [00:22<00:13, 17.49it/s, Loss=0.0509][A
+Training Epoch 1:  22%|██▏       | 66/306 [00:22<00:13, 17.49it/s, Loss=0.1581][A
+Training Epoch 1:  23%|██▎       | 69/306 [00:22<00:13, 17.35it/s, Loss=0.1581][A
+Training Epoch 1:  23%|██▎       | 69/306 [00:22<00:13, 17.35it/s, Loss=0.2636][A
+Training Epoch 1:  23%|██▎       | 69/306 [00:22<00:13, 17.35it/s, Loss=0.0110][A
+Training Epoch 1:  23%|██▎       | 69/306 [00:22<00:13, 17.35it/s, Loss=0.1935][A
+Training Epoch 1:  24%|██▎       | 72/306 [00:22<00:13, 17.27it/s, Loss=0.1935][A
+Training Epoch 1:  24%|██▎       | 72/306 [00:22<00:13, 17.27it/s, Loss=0.0800][A
+Training Epoch 1:  24%|██▎       | 72/306 [00:22<00:13, 17.27it/s, Loss=0.0371][A
+Training Epoch 1:  24%|██▎       | 72/306 [00:22<00:13, 17.27it/s, Loss=0.1142][A
+Training Epoch 1:  25%|██▍       | 75/306 [00:22<00:13, 17.22it/s, Loss=0.1142][A
+Training Epoch 1:  25%|██▍       | 75/306 [00:22<00:13, 17.22it/s, Loss=0.0086][A
+Training Epoch 1:  25%|██▍       | 75/306 [00:22<00:13, 17.22it/s, Loss=-0.0110][A
+Training Epoch 1:  25%|██▍       | 75/306 [00:22<00:13, 17.22it/s, Loss=0.1594] [A
+Training Epoch 1:  25%|██▌       | 78/306 [00:22<00:13, 17.19it/s, Loss=0.1594][A
+Training Epoch 1:  25%|██▌       | 78/306 [00:22<00:13, 17.19it/s, Loss=0.0850][A
+Training Epoch 1:  25%|██▌       | 78/306 [00:22<00:13, 17.19it/s, Loss=0.0413][A
+Training Epoch 1:  25%|██▌       | 78/306 [00:22<00:13, 17.19it/s, Loss=0.1203][A
+Training Epoch 1:  26%|██▋       | 81/306 [00:22<00:13, 17.16it/s, Loss=0.1203][A
+Training Epoch 1:  26%|██▋       | 81/306 [00:22<00:13, 17.16it/s, Loss=0.0442][A
+Training Epoch 1:  26%|██▋       | 81/306 [00:22<00:13, 17.16it/s, Loss=0.1819][A
+Training Epoch 1:  26%|██▋       | 81/306 [00:23<00:13, 17.16it/s, Loss=0.0791][A
+Training Epoch 1:  27%|██▋       | 84/306 [00:23<00:12, 17.13it/s, Loss=0.0791][A
+Training Epoch 1:  27%|██▋       | 84/306 [00:23<00:12, 17.13it/s, Loss=0.2032][A
+Training Epoch 1:  27%|██▋       | 84/306 [00:23<00:12, 17.13it/s, Loss=0.1716][A
+Training Epoch 1:  27%|██▋       | 84/306 [00:23<00:12, 17.13it/s, Loss=0.0349][A
+Training Epoch 1:  28%|██▊       | 87/306 [00:23<00:12, 17.15it/s, Loss=0.0349][A
+Training Epoch 1:  28%|██▊       | 87/306 [00:23<00:12, 17.15it/s, Loss=0.0459][A
+Training Epoch 1:  28%|██▊       | 87/306 [00:23<00:12, 17.15it/s, Loss=0.0053][A
+Training Epoch 1:  28%|██▊       | 87/306 [00:23<00:12, 17.15it/s, Loss=0.0456][A
+Training Epoch 1:  29%|██▉       | 90/306 [00:23<00:12, 17.15it/s, Loss=0.0456][A
+Training Epoch 1:  29%|██▉       | 90/306 [00:23<00:12, 17.15it/s, Loss=0.0535][A
+Training Epoch 1:  29%|██▉       | 90/306 [00:23<00:12, 17.15it/s, Loss=0.1791][A
+Training Epoch 1:  29%|██▉       | 90/306 [00:23<00:12, 17.15it/s, Loss=0.2004][A
+Training Epoch 1:  30%|███       | 93/306 [00:23<00:12, 17.16it/s, Loss=0.2004][A
+Training Epoch 1:  30%|███       | 93/306 [00:23<00:12, 17.16it/s, Loss=0.2373][A
+Training Epoch 1:  30%|███       | 93/306 [00:23<00:12, 17.16it/s, Loss=0.1490][A
+Training Epoch 1:  30%|███       | 93/306 [00:23<00:12, 17.16it/s, Loss=0.0357][A
+Training Epoch 1:  31%|███▏      | 96/306 [00:23<00:12, 17.13it/s, Loss=0.0357][A
+Training Epoch 1:  31%|███▏      | 96/306 [00:23<00:12, 17.13it/s, Loss=0.1246][A
+Training Epoch 1:  31%|███▏      | 96/306 [00:23<00:12, 17.13it/s, Loss=0.0707][A
+Training Epoch 1:  31%|███▏      | 96/306 [00:23<00:12, 17.13it/s, Loss=0.1226][A
+Training Epoch 1:  32%|███▏      | 99/306 [00:23<00:12, 17.11it/s, Loss=0.1226][A
+Training Epoch 1:  32%|███▏      | 99/306 [00:23<00:12, 17.11it/s, Loss=-0.0206][A
+Training Epoch 1:  32%|███▏      | 99/306 [00:23<00:12, 17.11it/s, Loss=-0.0802][A
+Training Epoch 1:  32%|███▏      | 99/306 [00:24<00:12, 17.11it/s, Loss=0.0485] [A
+Training Epoch 1:  33%|███▎      | 102/306 [00:24<00:11, 17.15it/s, Loss=0.0485][A
+Training Epoch 1:  33%|███▎      | 102/306 [00:24<00:11, 17.15it/s, Loss=0.1855][A
+Training Epoch 1:  33%|███▎      | 102/306 [00:24<00:11, 17.15it/s, Loss=0.0178][A
+Training Epoch 1:  33%|███▎      | 102/306 [00:24<00:11, 17.15it/s, Loss=0.0867][A
+Training Epoch 1:  34%|███▍      | 105/306 [00:24<00:11, 17.16it/s, Loss=0.0867][A
+Training Epoch 1:  34%|███▍      | 105/306 [00:24<00:11, 17.16it/s, Loss=0.0950][A
+Training Epoch 1:  34%|███▍      | 105/306 [00:24<00:11, 17.16it/s, Loss=0.0796][A
+Training Epoch 1:  34%|███▍      | 105/306 [00:24<00:11, 17.16it/s, Loss=0.0740][A
+Training Epoch 1:  35%|███▌      | 108/306 [00:24<00:11, 17.13it/s, Loss=0.0740][A
+Training Epoch 1:  35%|███▌      | 108/306 [00:24<00:11, 17.13it/s, Loss=0.0285][A
+Training Epoch 1:  35%|███▌      | 108/306 [00:24<00:11, 17.13it/s, Loss=-0.0048][A
+Training Epoch 1:  35%|███▌      | 108/306 [00:24<00:11, 17.13it/s, Loss=-0.0296][A
+Training Epoch 1:  36%|███▋      | 111/306 [00:24<00:11, 17.15it/s, Loss=-0.0296][A
+Training Epoch 1:  36%|███▋      | 111/306 [00:24<00:11, 17.15it/s, Loss=0.0631] [A
+Training Epoch 1:  36%|███▋      | 111/306 [00:24<00:11, 17.15it/s, Loss=0.1496][A
+Training Epoch 1:  36%|███▋      | 111/306 [00:24<00:11, 17.15it/s, Loss=0.0905][A
+Training Epoch 1:  37%|███▋      | 114/306 [00:24<00:11, 17.22it/s, Loss=0.0905][A
+Training Epoch 1:  37%|███▋      | 114/306 [00:24<00:11, 17.22it/s, Loss=0.0152][A
+Training Epoch 1:  37%|███▋      | 114/306 [00:24<00:11, 17.22it/s, Loss=-0.1378][A
+Training Epoch 1:  37%|███▋      | 114/306 [00:24<00:11, 17.22it/s, Loss=0.1098] [A
+Training Epoch 1:  38%|███▊      | 117/306 [00:24<00:10, 17.22it/s, Loss=0.1098][A
+Training Epoch 1:  38%|███▊      | 117/306 [00:24<00:10, 17.22it/s, Loss=0.1053][A
+Training Epoch 1:  38%|███▊      | 117/306 [00:25<00:10, 17.22it/s, Loss=0.0606][A
+Training Epoch 1:  38%|███▊      | 117/306 [00:25<00:10, 17.22it/s, Loss=0.0435][A
+Training Epoch 1:  39%|███▉      | 120/306 [00:25<00:10, 17.19it/s, Loss=0.0435][A
+Training Epoch 1:  39%|███▉      | 120/306 [00:25<00:10, 17.19it/s, Loss=0.0626][A
+Training Epoch 1:  39%|███▉      | 120/306 [00:25<00:10, 17.19it/s, Loss=0.0211][A
+Training Epoch 1:  39%|███▉      | 120/306 [00:25<00:10, 17.19it/s, Loss=-0.0435][A
+Training Epoch 1:  40%|████      | 123/306 [00:25<00:10, 17.17it/s, Loss=-0.0435][A
+Training Epoch 1:  40%|████      | 123/306 [00:25<00:10, 17.17it/s, Loss=0.0326] [A
+Training Epoch 1:  40%|████      | 123/306 [00:25<00:10, 17.17it/s, Loss=-0.0043][A
+Training Epoch 1:  40%|████      | 123/306 [00:25<00:10, 17.17it/s, Loss=-0.0399][A
+Training Epoch 1:  41%|████      | 126/306 [00:25<00:10, 17.18it/s, Loss=-0.0399][A
+Training Epoch 1:  41%|████      | 126/306 [00:25<00:10, 17.18it/s, Loss=0.0394] [A
+Training Epoch 1:  41%|████      | 126/306 [00:25<00:10, 17.18it/s, Loss=0.0578][A
+Training Epoch 1:  41%|████      | 126/306 [00:25<00:10, 17.18it/s, Loss=-0.0140][A
+Training Epoch 1:  42%|████▏     | 129/306 [00:25<00:10, 17.20it/s, Loss=-0.0140][A
+Training Epoch 1:  42%|████▏     | 129/306 [00:25<00:10, 17.20it/s, Loss=0.0489] [A
+Training Epoch 1:  42%|████▏     | 129/306 [00:25<00:10, 17.20it/s, Loss=-0.0154][A
+Training Epoch 1:  42%|████▏     | 129/306 [00:25<00:10, 17.20it/s, Loss=-0.0133][A
+Training Epoch 1:  43%|████▎     | 132/306 [00:25<00:10, 17.18it/s, Loss=-0.0133][A
+Training Epoch 1:  43%|████▎     | 132/306 [00:25<00:10, 17.18it/s, Loss=0.0634] [A
+Training Epoch 1:  43%|████▎     | 132/306 [00:25<00:10, 17.18it/s, Loss=0.0610][A
+Training Epoch 1:  43%|████▎     | 132/306 [00:25<00:10, 17.18it/s, Loss=0.0734][A
+Training Epoch 1:  44%|████▍     | 135/306 [00:25<00:09, 17.24it/s, Loss=0.0734][A
+Training Epoch 1:  44%|████▍     | 135/306 [00:26<00:09, 17.24it/s, Loss=-0.0103][A
+Training Epoch 1:  44%|████▍     | 135/306 [00:26<00:09, 17.24it/s, Loss=-0.0727][A
+Training Epoch 1:  44%|████▍     | 135/306 [00:26<00:09, 17.24it/s, Loss=0.0619] [A
+Training Epoch 1:  45%|████▌     | 138/306 [00:26<00:09, 17.24it/s, Loss=0.0619][A
+Training Epoch 1:  45%|████▌     | 138/306 [00:26<00:09, 17.24it/s, Loss=0.0201][A
+Training Epoch 1:  45%|████▌     | 138/306 [00:26<00:09, 17.24it/s, Loss=-0.0073][A
+Training Epoch 1:  45%|████▌     | 138/306 [00:26<00:09, 17.24it/s, Loss=-0.0223][A
+Training Epoch 1:  46%|████▌     | 141/306 [00:26<00:09, 17.20it/s, Loss=-0.0223][A
+Training Epoch 1:  46%|████▌     | 141/306 [00:26<00:09, 17.20it/s, Loss=0.0393] [A
+Training Epoch 1:  46%|████▌     | 141/306 [00:26<00:09, 17.20it/s, Loss=-0.0440][A
+Training Epoch 1:  46%|████▌     | 141/306 [00:26<00:09, 17.20it/s, Loss=-0.0013][A
+Training Epoch 1:  47%|████▋     | 144/306 [00:26<00:09, 17.20it/s, Loss=-0.0013][A
+Training Epoch 1:  47%|████▋     | 144/306 [00:26<00:09, 17.20it/s, Loss=0.0546] [A
+Training Epoch 1:  47%|████▋     | 144/306 [00:26<00:09, 17.20it/s, Loss=-0.0416][A
+Training Epoch 1:  47%|████▋     | 144/306 [00:26<00:09, 17.20it/s, Loss=0.0080] [A
+Training Epoch 1:  48%|████▊     | 147/306 [00:26<00:09, 17.29it/s, Loss=0.0080][A
+Training Epoch 1:  48%|████▊     | 147/306 [00:26<00:09, 17.29it/s, Loss=-0.0435][A
+Training Epoch 1:  48%|████▊     | 147/306 [00:26<00:09, 17.29it/s, Loss=-0.0329][A
+Training Epoch 1:  48%|████▊     | 147/306 [00:26<00:09, 17.29it/s, Loss=-0.0108][A
+Training Epoch 1:  49%|████▉     | 150/306 [00:26<00:09, 17.20it/s, Loss=-0.0108][A
+Training Epoch 1:  49%|████▉     | 150/306 [00:26<00:09, 17.20it/s, Loss=0.0606] [A
+Training Epoch 1:  49%|████▉     | 150/306 [00:26<00:09, 17.20it/s, Loss=-0.0249][A
+Training Epoch 1:  49%|████▉     | 150/306 [00:27<00:09, 17.20it/s, Loss=-0.0558][A
+Training Epoch 1:  50%|█████     | 153/306 [00:27<00:08, 17.18it/s, Loss=-0.0558][A
+Training Epoch 1:  50%|█████     | 153/306 [00:27<00:08, 17.18it/s, Loss=0.0034] [A
+Training Epoch 1:  50%|█████     | 153/306 [00:27<00:08, 17.18it/s, Loss=0.0421][A
+Training Epoch 1:  50%|█████     | 153/306 [00:27<00:08, 17.18it/s, Loss=0.0041][A
+Training Epoch 1:  51%|█████     | 156/306 [00:27<00:08, 17.23it/s, Loss=0.0041][A
+Training Epoch 1:  51%|█████     | 156/306 [00:27<00:08, 17.23it/s, Loss=-0.0027][A
+Training Epoch 1:  51%|█████     | 156/306 [00:27<00:08, 17.23it/s, Loss=-0.0088][A
+Training Epoch 1:  51%|█████     | 156/306 [00:27<00:08, 17.23it/s, Loss=0.0328] [A
+Training Epoch 1:  52%|█████▏    | 159/306 [00:27<00:08, 17.27it/s, Loss=0.0328][A
+Training Epoch 1:  52%|█████▏    | 159/306 [00:27<00:08, 17.27it/s, Loss=-0.0511][A
+Training Epoch 1:  52%|█████▏    | 159/306 [00:27<00:08, 17.27it/s, Loss=0.0932] [A
+Training Epoch 1:  52%|█████▏    | 159/306 [00:27<00:08, 17.27it/s, Loss=0.0034][A
+Training Epoch 1:  53%|█████▎    | 162/306 [00:27<00:08, 17.17it/s, Loss=0.0034][A
+Training Epoch 1:  53%|█████▎    | 162/306 [00:27<00:08, 17.17it/s, Loss=-0.0600][A
+Training Epoch 1:  53%|█████▎    | 162/306 [00:27<00:08, 17.17it/s, Loss=-0.0030][A
+Training Epoch 1:  53%|█████▎    | 162/306 [00:27<00:08, 17.17it/s, Loss=-0.0117][A
+Training Epoch 1:  54%|█████▍    | 165/306 [00:27<00:08, 17.25it/s, Loss=-0.0117][A
+Training Epoch 1:  54%|█████▍    | 165/306 [00:27<00:08, 17.25it/s, Loss=0.0781] [A
+Training Epoch 1:  54%|█████▍    | 165/306 [00:27<00:08, 17.25it/s, Loss=0.0254][A
+Training Epoch 1:  54%|█████▍    | 165/306 [00:27<00:08, 17.25it/s, Loss=0.0437][A
+Training Epoch 1:  55%|█████▍    | 168/306 [00:27<00:08, 17.17it/s, Loss=0.0437][A
+Training Epoch 1:  55%|█████▍    | 168/306 [00:27<00:08, 17.17it/s, Loss=-0.0031][A
+Training Epoch 1:  55%|█████▍    | 168/306 [00:27<00:08, 17.17it/s, Loss=-0.0201][A
+Training Epoch 1:  55%|█████▍    | 168/306 [00:28<00:08, 17.17it/s, Loss=0.0611] [A
+Training Epoch 1:  56%|█████▌    | 171/306 [00:28<00:07, 17.24it/s, Loss=0.0611][A
+Training Epoch 1:  56%|█████▌    | 171/306 [00:28<00:07, 17.24it/s, Loss=0.0058][A
+Training Epoch 1:  56%|█████▌    | 171/306 [00:28<00:07, 17.24it/s, Loss=0.0542][A
+Training Epoch 1:  56%|█████▌    | 171/306 [00:28<00:07, 17.24it/s, Loss=0.0270][A
+Training Epoch 1:  57%|█████▋    | 174/306 [00:28<00:07, 17.30it/s, Loss=0.0270][A
+Training Epoch 1:  57%|█████▋    | 174/306 [00:28<00:07, 17.30it/s, Loss=-0.0521][A
+Training Epoch 1:  57%|█████▋    | 174/306 [00:28<00:07, 17.30it/s, Loss=-0.0910][A
+Training Epoch 1:  57%|█████▋    | 174/306 [00:28<00:07, 17.30it/s, Loss=-0.0443][A
+Training Epoch 1:  58%|█████▊    | 177/306 [00:28<00:07, 17.23it/s, Loss=-0.0443][A
+Training Epoch 1:  58%|█████▊    | 177/306 [00:28<00:07, 17.23it/s, Loss=-0.0528][A
+Training Epoch 1:  58%|█████▊    | 177/306 [00:28<00:07, 17.23it/s, Loss=-0.0472][A
+Training Epoch 1:  58%|█████▊    | 177/306 [00:28<00:07, 17.23it/s, Loss=-0.0422][A
+Training Epoch 1:  59%|█████▉    | 180/306 [00:28<00:07, 17.28it/s, Loss=-0.0422][A
+Training Epoch 1:  59%|█████▉    | 180/306 [00:28<00:07, 17.28it/s, Loss=-0.0740][A
+Training Epoch 1:  59%|█████▉    | 180/306 [00:28<00:07, 17.28it/s, Loss=-0.0144][A
+Training Epoch 1:  59%|█████▉    | 180/306 [00:28<00:07, 17.28it/s, Loss=-0.0129][A
+Training Epoch 1:  60%|█████▉    | 183/306 [00:28<00:07, 17.29it/s, Loss=-0.0129][A
+Training Epoch 1:  60%|█████▉    | 183/306 [00:28<00:07, 17.29it/s, Loss=0.0375] [A
+Training Epoch 1:  60%|█████▉    | 183/306 [00:28<00:07, 17.29it/s, Loss=-0.0745][A
+Training Epoch 1:  60%|█████▉    | 183/306 [00:28<00:07, 17.29it/s, Loss=-0.0011][A
+Training Epoch 1:  61%|██████    | 186/306 [00:28<00:06, 17.15it/s, Loss=-0.0011][A
+Training Epoch 1:  61%|██████    | 186/306 [00:28<00:06, 17.15it/s, Loss=0.0253] [A
+Training Epoch 1:  61%|██████    | 186/306 [00:29<00:06, 17.15it/s, Loss=-0.0536][A
+Training Epoch 1:  61%|██████    | 186/306 [00:29<00:06, 17.15it/s, Loss=0.0072] [A
+Training Epoch 1:  62%|██████▏   | 189/306 [00:29<00:06, 17.19it/s, Loss=0.0072][A
+Training Epoch 1:  62%|██████▏   | 189/306 [00:29<00:06, 17.19it/s, Loss=-0.0032][A
+Training Epoch 1:  62%|██████▏   | 189/306 [00:29<00:06, 17.19it/s, Loss=-0.0063][A
+Training Epoch 1:  62%|██████▏   | 189/306 [00:29<00:06, 17.19it/s, Loss=0.0727] [A
+Training Epoch 1:  63%|██████▎   | 192/306 [00:29<00:06, 17.15it/s, Loss=0.0727][A
+Training Epoch 1:  63%|██████▎   | 192/306 [00:29<00:06, 17.15it/s, Loss=-0.0504][A
+Training Epoch 1:  63%|██████▎   | 192/306 [00:29<00:06, 17.15it/s, Loss=0.0212] [A
+Training Epoch 1:  63%|██████▎   | 192/306 [00:29<00:06, 17.15it/s, Loss=-0.0026][A
+Training Epoch 1:  64%|██████▎   | 195/306 [00:29<00:06, 17.21it/s, Loss=-0.0026][A
+Training Epoch 1:  64%|██████▎   | 195/306 [00:29<00:06, 17.21it/s, Loss=-0.0040][A
+Training Epoch 1:  64%|██████▎   | 195/306 [00:29<00:06, 17.21it/s, Loss=-0.0279][A
+Training Epoch 1:  64%|██████▎   | 195/306 [00:29<00:06, 17.21it/s, Loss=-0.0490][A
+Training Epoch 1:  65%|██████▍   | 198/306 [00:29<00:06, 17.24it/s, Loss=-0.0490][A
+Training Epoch 1:  65%|██████▍   | 198/306 [00:29<00:06, 17.24it/s, Loss=0.0462] [A
+Training Epoch 1:  65%|██████▍   | 198/306 [00:29<00:06, 17.24it/s, Loss=-0.0904][A
+Training Epoch 1:  65%|██████▍   | 198/306 [00:29<00:06, 17.24it/s, Loss=0.0745] [A
+Training Epoch 1:  66%|██████▌   | 201/306 [00:29<00:06, 17.13it/s, Loss=0.0745][A
+Training Epoch 1:  66%|██████▌   | 201/306 [00:29<00:06, 17.13it/s, Loss=0.0184][A
+Training Epoch 1:  66%|██████▌   | 201/306 [00:29<00:06, 17.13it/s, Loss=0.0184][A
+Training Epoch 1:  66%|██████▌   | 201/306 [00:29<00:06, 17.13it/s, Loss=0.0906][A
+Training Epoch 1:  67%|██████▋   | 204/306 [00:29<00:05, 17.18it/s, Loss=0.0906][A
+Training Epoch 1:  67%|██████▋   | 204/306 [00:30<00:05, 17.18it/s, Loss=-0.0398][A
+Training Epoch 1:  67%|██████▋   | 204/306 [00:30<00:05, 17.18it/s, Loss=0.0056] [A
+Training Epoch 1:  67%|██████▋   | 204/306 [00:30<00:05, 17.18it/s, Loss=-0.0002][A
+Training Epoch 1:  68%|██████▊   | 207/306 [00:30<00:05, 17.17it/s, Loss=-0.0002][A
+Training Epoch 1:  68%|██████▊   | 207/306 [00:30<00:05, 17.17it/s, Loss=0.0141] [A
+Training Epoch 1:  68%|██████▊   | 207/306 [00:30<00:05, 17.17it/s, Loss=0.0145][A
+Training Epoch 1:  68%|██████▊   | 207/306 [00:30<00:05, 17.17it/s, Loss=0.0506][A
+Training Epoch 1:  69%|██████▊   | 210/306 [00:30<00:05, 17.07it/s, Loss=0.0506][A
+Training Epoch 1:  69%|██████▊   | 210/306 [00:30<00:05, 17.07it/s, Loss=-0.0362][A
+Training Epoch 1:  69%|██████▊   | 210/306 [00:30<00:05, 17.07it/s, Loss=-0.0369][A
+Training Epoch 1:  69%|██████▊   | 210/306 [00:30<00:05, 17.07it/s, Loss=-0.0741][A
+Training Epoch 1:  70%|██████▉   | 213/306 [00:30<00:05, 17.16it/s, Loss=-0.0741][A
+Training Epoch 1:  70%|██████▉   | 213/306 [00:30<00:05, 17.16it/s, Loss=0.0334] [A
+Training Epoch 1:  70%|██████▉   | 213/306 [00:30<00:05, 17.16it/s, Loss=0.0352][A
+Training Epoch 1:  70%|██████▉   | 213/306 [00:30<00:05, 17.16it/s, Loss=0.0084][A
+Training Epoch 1:  71%|███████   | 216/306 [00:30<00:05, 17.11it/s, Loss=0.0084][A
+Training Epoch 1:  71%|███████   | 216/306 [00:30<00:05, 17.11it/s, Loss=0.0405][A
+Training Epoch 1:  71%|███████   | 216/306 [00:30<00:05, 17.11it/s, Loss=0.0128][A
+Training Epoch 1:  71%|███████   | 216/306 [00:30<00:05, 17.11it/s, Loss=0.0716][A
+Training Epoch 1:  72%|███████▏  | 219/306 [00:30<00:05, 17.19it/s, Loss=0.0716][A
+Training Epoch 1:  72%|███████▏  | 219/306 [00:30<00:05, 17.19it/s, Loss=0.0133][A
+Training Epoch 1:  72%|███████▏  | 219/306 [00:30<00:05, 17.19it/s, Loss=-0.0230][A
+Training Epoch 1:  72%|███████▏  | 219/306 [00:31<00:05, 17.19it/s, Loss=-0.0478][A
+Training Epoch 1:  73%|███████▎  | 222/306 [00:31<00:04, 17.27it/s, Loss=-0.0478][A
+Training Epoch 1:  73%|███████▎  | 222/306 [00:31<00:04, 17.27it/s, Loss=-0.0784][A
+Training Epoch 1:  73%|███████▎  | 222/306 [00:31<00:04, 17.27it/s, Loss=0.0520] [A
+Training Epoch 1:  73%|███████▎  | 222/306 [00:31<00:04, 17.27it/s, Loss=-0.0738][A
+Training Epoch 1:  74%|███████▎  | 225/306 [00:31<00:04, 17.22it/s, Loss=-0.0738][A
+Training Epoch 1:  74%|███████▎  | 225/306 [00:31<00:04, 17.22it/s, Loss=0.0301] [A
+Training Epoch 1:  74%|███████▎  | 225/306 [00:31<00:04, 17.22it/s, Loss=0.0967][A
+Training Epoch 1:  74%|███████▎  | 225/306 [00:31<00:04, 17.22it/s, Loss=0.0091][A
+Training Epoch 1:  75%|███████▍  | 228/306 [00:31<00:04, 17.29it/s, Loss=0.0091][A
+Training Epoch 1:  75%|███████▍  | 228/306 [00:31<00:04, 17.29it/s, Loss=0.0242][A
+Training Epoch 1:  75%|███████▍  | 228/306 [00:31<00:04, 17.29it/s, Loss=0.0488][A
+Training Epoch 1:  75%|███████▍  | 228/306 [00:31<00:04, 17.29it/s, Loss=-0.0388][A
+Training Epoch 1:  75%|███████▌  | 231/306 [00:31<00:04, 17.32it/s, Loss=-0.0388][A
+Training Epoch 1:  75%|███████▌  | 231/306 [00:31<00:04, 17.32it/s, Loss=0.0419] [A
+Training Epoch 1:  75%|███████▌  | 231/306 [00:31<00:04, 17.32it/s, Loss=-0.0144][A
+Training Epoch 1:  75%|███████▌  | 231/306 [00:31<00:04, 17.32it/s, Loss=0.0211] [A
+Training Epoch 1:  76%|███████▋  | 234/306 [00:31<00:04, 17.18it/s, Loss=0.0211][A
+Training Epoch 1:  76%|███████▋  | 234/306 [00:31<00:04, 17.18it/s, Loss=-0.0093][A
+Training Epoch 1:  76%|███████▋  | 234/306 [00:31<00:04, 17.18it/s, Loss=0.0478] [A
+Training Epoch 1:  76%|███████▋  | 234/306 [00:31<00:04, 17.18it/s, Loss=-0.0390][A
+Training Epoch 1:  77%|███████▋  | 237/306 [00:31<00:03, 17.26it/s, Loss=-0.0390][A
+Training Epoch 1:  77%|███████▋  | 237/306 [00:31<00:03, 17.26it/s, Loss=0.0985] [A
+Training Epoch 1:  77%|███████▋  | 237/306 [00:31<00:03, 17.26it/s, Loss=0.1155][A
+Training Epoch 1:  77%|███████▋  | 237/306 [00:32<00:03, 17.26it/s, Loss=-0.0953][A
+Training Epoch 1:  78%|███████▊  | 240/306 [00:32<00:03, 17.21it/s, Loss=-0.0953][A
+Training Epoch 1:  78%|███████▊  | 240/306 [00:32<00:03, 17.21it/s, Loss=-0.0548][A
+Training Epoch 1:  78%|███████▊  | 240/306 [00:32<00:03, 17.21it/s, Loss=0.0931] [A
+Training Epoch 1:  78%|███████▊  | 240/306 [00:32<00:03, 17.21it/s, Loss=0.0101][A
+Training Epoch 1:  79%|███████▉  | 243/306 [00:32<00:03, 17.23it/s, Loss=0.0101][A
+Training Epoch 1:  79%|███████▉  | 243/306 [00:32<00:03, 17.23it/s, Loss=-0.0455][A
+Training Epoch 1:  79%|███████▉  | 243/306 [00:32<00:03, 17.23it/s, Loss=-0.0127][A
+Training Epoch 1:  79%|███████▉  | 243/306 [00:32<00:03, 17.23it/s, Loss=-0.0109][A
+Training Epoch 1:  80%|████████  | 246/306 [00:32<00:03, 17.27it/s, Loss=-0.0109][A
+Training Epoch 1:  80%|████████  | 246/306 [00:32<00:03, 17.27it/s, Loss=-0.0568][A
+Training Epoch 1:  80%|████████  | 246/306 [00:32<00:03, 17.27it/s, Loss=-0.0443][A
+Training Epoch 1:  80%|████████  | 246/306 [00:32<00:03, 17.27it/s, Loss=-0.0699][A
+Training Epoch 1:  81%|████████▏ | 249/306 [00:32<00:03, 17.15it/s, Loss=-0.0699][A
+Training Epoch 1:  81%|████████▏ | 249/306 [00:32<00:03, 17.15it/s, Loss=-0.0167][A
+Training Epoch 1:  81%|████████▏ | 249/306 [00:32<00:03, 17.15it/s, Loss=-0.0210][A
+Training Epoch 1:  81%|████████▏ | 249/306 [00:32<00:03, 17.15it/s, Loss=0.0564] [A
+Training Epoch 1:  82%|████████▏ | 252/306 [00:32<00:03, 17.21it/s, Loss=0.0564][A
+Training Epoch 1:  82%|████████▏ | 252/306 [00:32<00:03, 17.21it/s, Loss=0.0056][A
+Training Epoch 1:  82%|████████▏ | 252/306 [00:32<00:03, 17.21it/s, Loss=0.0416][A
+Training Epoch 1:  82%|████████▏ | 252/306 [00:32<00:03, 17.21it/s, Loss=0.0420][A
+Training Epoch 1:  83%|████████▎ | 255/306 [00:32<00:02, 17.27it/s, Loss=0.0420][A
+Training Epoch 1:  83%|████████▎ | 255/306 [00:32<00:02, 17.27it/s, Loss=-0.0281][A
+Training Epoch 1:  83%|████████▎ | 255/306 [00:33<00:02, 17.27it/s, Loss=0.0242] [A
+Training Epoch 1:  83%|████████▎ | 255/306 [00:33<00:02, 17.27it/s, Loss=0.0899][A
+Training Epoch 1:  84%|████████▍ | 258/306 [00:33<00:02, 17.20it/s, Loss=0.0899][A
+Training Epoch 1:  84%|████████▍ | 258/306 [00:33<00:02, 17.20it/s, Loss=0.0178][A
+Training Epoch 1:  84%|████████▍ | 258/306 [00:33<00:02, 17.20it/s, Loss=-0.0477][A
+Training Epoch 1:  84%|████████▍ | 258/306 [00:33<00:02, 17.20it/s, Loss=-0.0358][A
+Training Epoch 1:  85%|████████▌ | 261/306 [00:33<00:02, 17.18it/s, Loss=-0.0358][A
+Training Epoch 1:  85%|████████▌ | 261/306 [00:33<00:02, 17.18it/s, Loss=0.0696] [A
+Training Epoch 1:  85%|████████▌ | 261/306 [00:33<00:02, 17.18it/s, Loss=0.0124][A
+Training Epoch 1:  85%|████████▌ | 261/306 [00:33<00:02, 17.18it/s, Loss=0.0357][A
+Training Epoch 1:  86%|████████▋ | 264/306 [00:33<00:02, 16.97it/s, Loss=0.0357][A
+Training Epoch 1:  86%|████████▋ | 264/306 [00:33<00:02, 16.97it/s, Loss=-0.0646][A
+Training Epoch 1:  86%|████████▋ | 264/306 [00:33<00:02, 16.97it/s, Loss=0.0347] [A
+Training Epoch 1:  86%|████████▋ | 264/306 [00:33<00:02, 16.97it/s, Loss=-0.0035][A
+Training Epoch 1:  87%|████████▋ | 267/306 [00:33<00:02, 17.11it/s, Loss=-0.0035][A
+Training Epoch 1:  87%|████████▋ | 267/306 [00:33<00:02, 17.11it/s, Loss=-0.0297][A
+Training Epoch 1:  87%|████████▋ | 267/306 [00:33<00:02, 17.11it/s, Loss=0.0279] [A
+Training Epoch 1:  87%|████████▋ | 267/306 [00:33<00:02, 17.11it/s, Loss=-0.0227][A
+Training Epoch 1:  88%|████████▊ | 270/306 [00:33<00:02, 17.18it/s, Loss=-0.0227][A
+Training Epoch 1:  88%|████████▊ | 270/306 [00:33<00:02, 17.18it/s, Loss=0.0282] [A
+Training Epoch 1:  88%|████████▊ | 270/306 [00:33<00:02, 17.18it/s, Loss=0.0454][A
+Training Epoch 1:  88%|████████▊ | 270/306 [00:34<00:02, 17.18it/s, Loss=-0.0614][A
+Training Epoch 1:  89%|████████▉ | 273/306 [00:34<00:01, 17.15it/s, Loss=-0.0614][A
+Training Epoch 1:  89%|████████▉ | 273/306 [00:34<00:01, 17.15it/s, Loss=-0.0777][A
+Training Epoch 1:  89%|████████▉ | 273/306 [00:34<00:01, 17.15it/s, Loss=-0.0037][A
+Training Epoch 1:  89%|████████▉ | 273/306 [00:34<00:01, 17.15it/s, Loss=-0.0161][A
+Training Epoch 1:  90%|█████████ | 276/306 [00:34<00:01, 17.40it/s, Loss=-0.0161][A
+Training Epoch 1:  90%|█████████ | 276/306 [00:34<00:01, 17.40it/s, Loss=-0.0436][A
+Training Epoch 1:  90%|█████████ | 276/306 [00:34<00:01, 17.40it/s, Loss=-0.0509][A
+Training Epoch 1:  90%|█████████ | 276/306 [00:34<00:01, 17.40it/s, Loss=-0.0075][A
+Training Epoch 1:  91%|█████████ | 279/306 [00:34<00:01, 17.68it/s, Loss=-0.0075][A
+Training Epoch 1:  91%|█████████ | 279/306 [00:34<00:01, 17.68it/s, Loss=-0.0082][A
+Training Epoch 1:  91%|█████████ | 279/306 [00:34<00:01, 17.68it/s, Loss=-0.0653][A
+Training Epoch 1:  91%|█████████ | 279/306 [00:34<00:01, 17.68it/s, Loss=-0.0532][A
+Training Epoch 1:  92%|█████████▏| 282/306 [00:34<00:01, 17.86it/s, Loss=-0.0532][A
+Training Epoch 1:  92%|█████████▏| 282/306 [00:34<00:01, 17.86it/s, Loss=-0.0081][A
+Training Epoch 1:  92%|█████████▏| 282/306 [00:34<00:01, 17.86it/s, Loss=-0.0237][A
+Training Epoch 1:  92%|█████████▏| 282/306 [00:34<00:01, 17.86it/s, Loss=-0.0566][A
+Training Epoch 1:  93%|█████████▎| 285/306 [00:34<00:01, 17.98it/s, Loss=-0.0566][A
+Training Epoch 1:  93%|█████████▎| 285/306 [00:34<00:01, 17.98it/s, Loss=-0.0493][A
+Training Epoch 1:  93%|█████████▎| 285/306 [00:34<00:01, 17.98it/s, Loss=-0.0125][A
+Training Epoch 1:  93%|█████████▎| 285/306 [00:34<00:01, 17.98it/s, Loss=0.0041] [A
+Training Epoch 1:  94%|█████████▍| 288/306 [00:34<00:00, 18.08it/s, Loss=0.0041][A
+Training Epoch 1:  94%|█████████▍| 288/306 [00:34<00:00, 18.08it/s, Loss=0.0259][A
+Training Epoch 1:  94%|█████████▍| 288/306 [00:34<00:00, 18.08it/s, Loss=-0.0866][A
+Training Epoch 1:  94%|█████████▍| 288/306 [00:34<00:00, 18.08it/s, Loss=-0.0669][A
+Training Epoch 1:  95%|█████████▌| 291/306 [00:34<00:00, 18.13it/s, Loss=-0.0669][A
+Training Epoch 1:  95%|█████████▌| 291/306 [00:35<00:00, 18.13it/s, Loss=-0.0522][A
+Training Epoch 1:  95%|█████████▌| 291/306 [00:35<00:00, 18.13it/s, Loss=-0.0665][A
+Training Epoch 1:  95%|█████████▌| 291/306 [00:35<00:00, 18.13it/s, Loss=-0.0012][A
+Training Epoch 1:  96%|█████████▌| 294/306 [00:35<00:00, 18.19it/s, Loss=-0.0012][A
+Training Epoch 1:  96%|█████████▌| 294/306 [00:35<00:00, 18.19it/s, Loss=-0.0681][A
+Training Epoch 1:  96%|█████████▌| 294/306 [00:35<00:00, 18.19it/s, Loss=-0.0457][A
+Training Epoch 1:  96%|█████████▌| 294/306 [00:35<00:00, 18.19it/s, Loss=-0.0152][A
+Training Epoch 1:  97%|█████████▋| 297/306 [00:35<00:00, 18.24it/s, Loss=-0.0152][A
+Training Epoch 1:  97%|█████████▋| 297/306 [00:35<00:00, 18.24it/s, Loss=0.0679] [A
+Training Epoch 1:  97%|█████████▋| 297/306 [00:35<00:00, 18.24it/s, Loss=-0.0806][A
+Training Epoch 1:  97%|█████████▋| 297/306 [00:35<00:00, 18.24it/s, Loss=0.0084] [A
+Training Epoch 1:  98%|█████████▊| 300/306 [00:35<00:00, 18.23it/s, Loss=0.0084][A
+Training Epoch 1:  98%|█████████▊| 300/306 [00:35<00:00, 18.23it/s, Loss=-0.0698][A
+Training Epoch 1:  98%|█████████▊| 300/306 [00:35<00:00, 18.23it/s, Loss=0.0039] [A
+Training Epoch 1:  98%|█████████▊| 300/306 [00:35<00:00, 18.23it/s, Loss=-0.0695][A
+Training Epoch 1:  99%|█████████▉| 303/306 [00:35<00:00, 18.27it/s, Loss=-0.0695][A
+Training Epoch 1:  99%|█████████▉| 303/306 [00:35<00:00, 18.27it/s, Loss=0.0303] [A
+Training Epoch 1:  99%|█████████▉| 303/306 [00:35<00:00, 18.27it/s, Loss=0.0380][A
+Training Epoch 1:  99%|█████████▉| 303/306 [00:35<00:00, 18.27it/s, Loss=0.0342][A
+Training Epoch 1: 100%|██████████| 306/306 [00:35<00:00, 18.29it/s, Loss=0.0342][A
+                                                                                [AINFO - optimized_trading_system -    📊 Predictions: DOWN=4721, NEUTRAL=0, UP=0
+INFO - optimized_trading_system -    📊 Targets:     DOWN=1402, NEUTRAL=1541, UP=1778
+WARNING - optimized_trading_system -    ⚠️  CLASS COLLAPSE DETECTED! Dominant class 0 has 100.0% of predictions (entropy: -0.000)
+INFO - optimized_trading_system - 
+================================================================================
+INFO - optimized_trading_system - 📊 EPOCH 1/5 - tft
+INFO - optimized_trading_system - ================================================================================
+INFO - optimized_trading_system - ⏱️  Progress: 20.0% | ETA: Calculating...
+INFO - optimized_trading_system - 📈 Training - Loss: 0.0525
+INFO - optimized_trading_system - 📉 Validation - Loss: -0.1827 | Best: -0.1827
+INFO - optimized_trading_system - 🎯 Direction Accuracy: 0.2970
+INFO - optimized_trading_system - 🔄 Stage: direction_only
+INFO - optimized_trading_system - 💾 Memory: GPU: 0.59GB/0.77GB
+INFO - optimized_trading_system - ⏰ Epoch Time: 0.00s | No Improvement: 0
+Training Progress:   0%|          | 0/5 [00:42<?, ?it/s, val_loss=-0.1827, best=-0.1827, dir_acc=0.297, ETA=Calculating...]Training Progress:  20%|██        | 1/5 [00:42<02:48, 42.21s/it, val_loss=-0.1827, best=-0.1827, dir_acc=0.297, ETA=Calculating...]INFO - utils.training_utils - Epoch 0 Metrics:
+INFO - utils.training_utils -   Train Loss: 0.0525
+INFO - utils.training_utils -   Val Loss: -0.1827
+INFO - utils.training_utils -   Val Accuracy: 0.2970
+INFO - utils.training_utils -   Balanced Accuracy: 0.3333
+INFO - utils.training_utils -   Macro F1: 0.1526
+INFO - utils.training_utils -   Matthews CC: 0.0000
+INFO - utils.training_utils -   Prediction Entropy: -0.000
+WARNING - utils.training_utils -   ⚠️  Class collapse detected!
+INFO - optimized_trading_system - 💾 NEW BEST MODEL! Val Loss: -0.1827
+
+Training Epoch 2:   0%|          | 0/306 [00:00<?, ?it/s][A
+Training Epoch 2:   0%|          | 0/306 [00:00<?, ?it/s, Loss=0.0596][A
+Training Epoch 2:   0%|          | 1/306 [00:00<00:43,  7.08it/s, Loss=0.0596][A
+Training Epoch 2:   0%|          | 1/306 [00:00<00:43,  7.08it/s, Loss=-0.0214][A
+Training Epoch 2:   0%|          | 1/306 [00:00<00:43,  7.08it/s, Loss=0.0296] [A
+Training Epoch 2:   1%|          | 3/306 [00:00<00:30,  9.92it/s, Loss=0.0296][A
+Training Epoch 2:   1%|          | 3/306 [00:00<00:30,  9.92it/s, Loss=0.0442][A
+Training Epoch 2:   1%|          | 3/306 [00:00<00:30,  9.92it/s, Loss=-0.0504][A
+Training Epoch 2:   1%|          | 3/306 [00:00<00:30,  9.92it/s, Loss=-0.0856][A
+Training Epoch 2:   2%|▏         | 6/306 [00:00<00:22, 13.27it/s, Loss=-0.0856][A
+Training Epoch 2:   2%|▏         | 6/306 [00:00<00:22, 13.27it/s, Loss=-0.0282][A
+Training Epoch 2:   2%|▏         | 6/306 [00:00<00:22, 13.27it/s, Loss=-0.0433][A
+Training Epoch 2:   2%|▏         | 6/306 [00:00<00:22, 13.27it/s, Loss=0.0307] [A
+Training Epoch 2:   3%|▎         | 9/306 [00:00<00:20, 14.69it/s, Loss=0.0307][A
+Training Epoch 2:   3%|▎         | 9/306 [00:00<00:20, 14.69it/s, Loss=0.0445][A
+Training Epoch 2:   3%|▎         | 9/306 [00:00<00:20, 14.69it/s, Loss=0.0211][A
+Training Epoch 2:   3%|▎         | 9/306 [00:00<00:20, 14.69it/s, Loss=-0.0615][A
+Training Epoch 2:   4%|▍         | 12/306 [00:00<00:18, 15.85it/s, Loss=-0.0615][A
+Training Epoch 2:   4%|▍         | 12/306 [00:00<00:18, 15.85it/s, Loss=0.0048] [A
+Training Epoch 2:   4%|▍         | 12/306 [00:00<00:18, 15.85it/s, Loss=0.0710][A
+Training Epoch 2:   4%|▍         | 12/306 [00:00<00:18, 15.85it/s, Loss=-0.0771][A
+Training Epoch 2:   5%|▍         | 15/306 [00:01<00:17, 16.75it/s, Loss=-0.0771][A
+Training Epoch 2:   5%|▍         | 15/306 [00:01<00:17, 16.75it/s, Loss=0.0346] [A
+Training Epoch 2:   5%|▍         | 15/306 [00:01<00:17, 16.75it/s, Loss=-0.1071][A
+Training Epoch 2:   5%|▍         | 15/306 [00:01<00:17, 16.75it/s, Loss=-0.0111][A
+Training Epoch 2:   6%|▌         | 18/306 [00:01<00:17, 16.86it/s, Loss=-0.0111][A
+Training Epoch 2:   6%|▌         | 18/306 [00:01<00:17, 16.86it/s, Loss=0.0401] [A
+Training Epoch 2:   6%|▌         | 18/306 [00:01<00:17, 16.86it/s, Loss=-0.0424][A
+Training Epoch 2:   6%|▌         | 18/306 [00:01<00:17, 16.86it/s, Loss=0.0137] [A
+Training Epoch 2:   7%|▋         | 21/306 [00:01<00:16, 16.96it/s, Loss=0.0137][A
+Training Epoch 2:   7%|▋         | 21/306 [00:01<00:16, 16.96it/s, Loss=0.0233][A
+Training Epoch 2:   7%|▋         | 21/306 [00:01<00:16, 16.96it/s, Loss=-0.0483][A
+Training Epoch 2:   7%|▋         | 21/306 [00:01<00:16, 16.96it/s, Loss=0.0433] [A
+Training Epoch 2:   8%|▊         | 24/306 [00:01<00:16, 16.97it/s, Loss=0.0433][A
+Training Epoch 2:   8%|▊         | 24/306 [00:01<00:16, 16.97it/s, Loss=-0.0324][A
+Training Epoch 2:   8%|▊         | 24/306 [00:01<00:16, 16.97it/s, Loss=0.0048] [A
+Training Epoch 2:   8%|▊         | 24/306 [00:01<00:16, 16.97it/s, Loss=-0.0254][A
+Training Epoch 2:   9%|▉         | 27/306 [00:01<00:16, 17.03it/s, Loss=-0.0254][A
+Training Epoch 2:   9%|▉         | 27/306 [00:01<00:16, 17.03it/s, Loss=-0.0304][A
+Training Epoch 2:   9%|▉         | 27/306 [00:01<00:16, 17.03it/s, Loss=-0.0103][A
+Training Epoch 2:   9%|▉         | 27/306 [00:01<00:16, 17.03it/s, Loss=-0.0221][A
+Training Epoch 2:  10%|▉         | 30/306 [00:01<00:16, 17.12it/s, Loss=-0.0221][A
+Training Epoch 2:  10%|▉         | 30/306 [00:01<00:16, 17.12it/s, Loss=0.1376] [A
+Training Epoch 2:  10%|▉         | 30/306 [00:01<00:16, 17.12it/s, Loss=-0.0147][A
+Training Epoch 2:  10%|▉         | 30/306 [00:02<00:16, 17.12it/s, Loss=0.0003] [A
+Training Epoch 2:  11%|█         | 33/306 [00:02<00:15, 17.08it/s, Loss=0.0003][A
+Training Epoch 2:  11%|█         | 33/306 [00:02<00:15, 17.08it/s, Loss=-0.0389][A
+Training Epoch 2:  11%|█         | 33/306 [00:02<00:15, 17.08it/s, Loss=0.0069] [A
+Training Epoch 2:  11%|█         | 33/306 [00:02<00:15, 17.08it/s, Loss=0.0802][A
+Training Epoch 2:  12%|█▏        | 36/306 [00:02<00:15, 17.16it/s, Loss=0.0802][A
+Training Epoch 2:  12%|█▏        | 36/306 [00:02<00:15, 17.16it/s, Loss=0.0635][A
+Training Epoch 2:  12%|█▏        | 36/306 [00:02<00:15, 17.16it/s, Loss=0.0214][A
+Training Epoch 2:  12%|█▏        | 36/306 [00:02<00:15, 17.16it/s, Loss=0.1093][A
+Training Epoch 2:  13%|█▎        | 39/306 [00:02<00:15, 17.21it/s, Loss=0.1093][A
+Training Epoch 2:  13%|█▎        | 39/306 [00:02<00:15, 17.21it/s, Loss=-0.0065][A
+Training Epoch 2:  13%|█▎        | 39/306 [00:02<00:15, 17.21it/s, Loss=-0.0685][A
+Training Epoch 2:  13%|█▎        | 39/306 [00:02<00:15, 17.21it/s, Loss=0.0305] [A
+Training Epoch 2:  14%|█▎        | 42/306 [00:02<00:15, 17.09it/s, Loss=0.0305][A
+Training Epoch 2:  14%|█▎        | 42/306 [00:02<00:15, 17.09it/s, Loss=0.0051][A
+Training Epoch 2:  14%|█▎        | 42/306 [00:02<00:15, 17.09it/s, Loss=-0.0262][A
+Training Epoch 2:  14%|█▎        | 42/306 [00:02<00:15, 17.09it/s, Loss=0.0233] [A
+Training Epoch 2:  15%|█▍        | 45/306 [00:02<00:15, 17.15it/s, Loss=0.0233][A
+Training Epoch 2:  15%|█▍        | 45/306 [00:02<00:15, 17.15it/s, Loss=-0.0118][A
+Training Epoch 2:  15%|█▍        | 45/306 [00:02<00:15, 17.15it/s, Loss=0.0798] [A
+Training Epoch 2:  15%|█▍        | 45/306 [00:02<00:15, 17.15it/s, Loss=0.0833][A
+Training Epoch 2:  16%|█▌        | 48/306 [00:02<00:15, 17.12it/s, Loss=0.0833][A
+Training Epoch 2:  16%|█▌        | 48/306 [00:02<00:15, 17.12it/s, Loss=0.0265][A
+Training Epoch 2:  16%|█▌        | 48/306 [00:03<00:15, 17.12it/s, Loss=0.0839][A
+Training Epoch 2:  16%|█▌        | 48/306 [00:03<00:15, 17.12it/s, Loss=0.0738][A
+Training Epoch 2:  17%|█▋        | 51/306 [00:03<00:14, 17.17it/s, Loss=0.0738][A
+Training Epoch 2:  17%|█▋        | 51/306 [00:03<00:14, 17.17it/s, Loss=-0.0423][A
+Training Epoch 2:  17%|█▋        | 51/306 [00:03<00:14, 17.17it/s, Loss=-0.1207][A
+Training Epoch 2:  17%|█▋        | 51/306 [00:03<00:14, 17.17it/s, Loss=0.0017] [A
+Training Epoch 2:  18%|█▊        | 54/306 [00:03<00:14, 17.05it/s, Loss=0.0017][A
+Training Epoch 2:  18%|█▊        | 54/306 [00:03<00:14, 17.05it/s, Loss=0.1375][A
+Training Epoch 2:  18%|█▊        | 54/306 [00:03<00:14, 17.05it/s, Loss=0.0935][A
+Training Epoch 2:  18%|█▊        | 54/306 [00:03<00:14, 17.05it/s, Loss=0.0733][A
+Training Epoch 2:  19%|█▊        | 57/306 [00:03<00:14, 17.00it/s, Loss=0.0733][A
+Training Epoch 2:  19%|█▊        | 57/306 [00:03<00:14, 17.00it/s, Loss=0.1666][A
+Training Epoch 2:  19%|█▊        | 57/306 [00:03<00:14, 17.00it/s, Loss=0.1878][A
+Training Epoch 2:  19%|█▊        | 57/306 [00:03<00:14, 17.00it/s, Loss=0.1659][A
+Training Epoch 2:  20%|█▉        | 60/306 [00:03<00:14, 17.06it/s, Loss=0.1659][A
+Training Epoch 2:  20%|█▉        | 60/306 [00:03<00:14, 17.06it/s, Loss=0.0779][A
+Training Epoch 2:  20%|█▉        | 60/306 [00:03<00:14, 17.06it/s, Loss=0.0391][A
+Training Epoch 2:  20%|█▉        | 60/306 [00:03<00:14, 17.06it/s, Loss=0.1037][A
+Training Epoch 2:  21%|██        | 63/306 [00:03<00:14, 17.14it/s, Loss=0.1037][A
+Training Epoch 2:  21%|██        | 63/306 [00:03<00:14, 17.14it/s, Loss=-0.1325][A
+Training Epoch 2:  21%|██        | 63/306 [00:03<00:14, 17.14it/s, Loss=0.0502] [A
+Training Epoch 2:  21%|██        | 63/306 [00:03<00:14, 17.14it/s, Loss=-0.0697][A
+Training Epoch 2:  22%|██▏       | 66/306 [00:03<00:14, 17.07it/s, Loss=-0.0697][A
+Training Epoch 2:  22%|██▏       | 66/306 [00:04<00:14, 17.07it/s, Loss=0.0520] [A
+Training Epoch 2:  22%|██▏       | 66/306 [00:04<00:14, 17.07it/s, Loss=0.0637][A
+Training Epoch 2:  22%|██▏       | 66/306 [00:04<00:14, 17.07it/s, Loss=-0.0065][A
+Training Epoch 2:  23%|██▎       | 69/306 [00:04<00:13, 17.16it/s, Loss=-0.0065][A
+Training Epoch 2:  23%|██▎       | 69/306 [00:04<00:13, 17.16it/s, Loss=-0.0259][A
+Training Epoch 2:  23%|██▎       | 69/306 [00:04<00:13, 17.16it/s, Loss=0.0182] [A
+Training Epoch 2:  23%|██▎       | 69/306 [00:04<00:13, 17.16it/s, Loss=-0.0677][A
+Training Epoch 2:  24%|██▎       | 72/306 [00:04<00:13, 17.76it/s, Loss=-0.0677][A
+Training Epoch 2:  24%|██▎       | 72/306 [00:04<00:13, 17.76it/s, Loss=0.0906] [A
+Training Epoch 2:  24%|██▎       | 72/306 [00:04<00:13, 17.76it/s, Loss=0.0687][A
+Training Epoch 2:  24%|██▎       | 72/306 [00:04<00:13, 17.76it/s, Loss=0.0244][A
+Training Epoch 2:  25%|██▍       | 75/306 [00:04<00:12, 17.79it/s, Loss=0.0244][A
+Training Epoch 2:  25%|██▍       | 75/306 [00:04<00:12, 17.79it/s, Loss=0.1054][A
+Training Epoch 2:  25%|██▍       | 75/306 [00:04<00:12, 17.79it/s, Loss=0.0431][A
+Training Epoch 2:  25%|██▍       | 75/306 [00:04<00:12, 17.79it/s, Loss=0.0620][A
+Training Epoch 2:  25%|██▌       | 78/306 [00:04<00:13, 17.48it/s, Loss=0.0620][A
+Training Epoch 2:  25%|██▌       | 78/306 [00:04<00:13, 17.48it/s, Loss=0.0112][A
+Training Epoch 2:  25%|██▌       | 78/306 [00:04<00:13, 17.48it/s, Loss=0.0636][A
+Training Epoch 2:  25%|██▌       | 78/306 [00:04<00:13, 17.48it/s, Loss=-0.0414][A
+Training Epoch 2:  26%|██▋       | 81/306 [00:04<00:12, 17.56it/s, Loss=-0.0414][A
+Training Epoch 2:  26%|██▋       | 81/306 [00:04<00:12, 17.56it/s, Loss=0.0400] [A
+Training Epoch 2:  26%|██▋       | 81/306 [00:04<00:12, 17.56it/s, Loss=0.0022][A
+Training Epoch 2:  26%|██▋       | 81/306 [00:04<00:12, 17.56it/s, Loss=0.0531][A
+Training Epoch 2:  27%|██▋       | 84/306 [00:04<00:12, 17.76it/s, Loss=0.0531][A
+Training Epoch 2:  27%|██▋       | 84/306 [00:05<00:12, 17.76it/s, Loss=0.1320][A
+Training Epoch 2:  27%|██▋       | 84/306 [00:05<00:12, 17.76it/s, Loss=0.1668][A
+Training Epoch 2:  27%|██▋       | 84/306 [00:05<00:12, 17.76it/s, Loss=0.1412][A
+Training Epoch 2:  28%|██▊       | 87/306 [00:05<00:11, 19.34it/s, Loss=0.1412][A
+Training Epoch 2:  28%|██▊       | 87/306 [00:05<00:11, 19.34it/s, Loss=0.0184][A
+Training Epoch 2:  28%|██▊       | 87/306 [00:05<00:11, 19.34it/s, Loss=0.0938][A
+Training Epoch 2:  28%|██▊       | 87/306 [00:05<00:11, 19.34it/s, Loss=0.0356][A
+Training Epoch 2:  29%|██▉       | 90/306 [00:05<00:09, 21.63it/s, Loss=0.0356][A
+Training Epoch 2:  29%|██▉       | 90/306 [00:05<00:09, 21.63it/s, Loss=-0.0373][A
+Training Epoch 2:  29%|██▉       | 90/306 [00:05<00:09, 21.63it/s, Loss=0.0214] [A
+Training Epoch 2:  29%|██▉       | 90/306 [00:05<00:09, 21.63it/s, Loss=-0.0185][A
+Training Epoch 2:  30%|███       | 93/306 [00:05<00:09, 23.10it/s, Loss=-0.0185][A
+Training Epoch 2:  30%|███       | 93/306 [00:05<00:09, 23.10it/s, Loss=-0.0016][A
+Training Epoch 2:  30%|███       | 93/306 [00:05<00:09, 23.10it/s, Loss=0.0434] [A
+Training Epoch 2:  30%|███       | 93/306 [00:05<00:09, 23.10it/s, Loss=0.0512][A
+Training Epoch 2:  31%|███▏      | 96/306 [00:05<00:08, 23.81it/s, Loss=0.0512][A
+Training Epoch 2:  31%|███▏      | 96/306 [00:05<00:08, 23.81it/s, Loss=-0.0113][A
+Training Epoch 2:  31%|███▏      | 96/306 [00:05<00:08, 23.81it/s, Loss=0.0109] [A
+Training Epoch 2:  31%|███▏      | 96/306 [00:05<00:08, 23.81it/s, Loss=-0.0362][A
+Training Epoch 2:  32%|███▏      | 99/306 [00:05<00:08, 23.77it/s, Loss=-0.0362][A
+Training Epoch 2:  32%|███▏      | 99/306 [00:05<00:08, 23.77it/s, Loss=0.0856] [A
+Training Epoch 2:  32%|███▏      | 99/306 [00:05<00:08, 23.77it/s, Loss=0.1369][A
+Training Epoch 2:  32%|███▏      | 99/306 [00:05<00:08, 23.77it/s, Loss=0.0565][A
+Training Epoch 2:  33%|███▎      | 102/306 [00:05<00:09, 21.37it/s, Loss=0.0565][A
+Training Epoch 2:  33%|███▎      | 102/306 [00:05<00:09, 21.37it/s, Loss=0.0864][A
+Training Epoch 2:  33%|███▎      | 102/306 [00:05<00:09, 21.37it/s, Loss=0.0739][A
+Training Epoch 2:  33%|███▎      | 102/306 [00:05<00:09, 21.37it/s, Loss=0.1138][A
+Training Epoch 2:  34%|███▍      | 105/306 [00:05<00:10, 19.99it/s, Loss=0.1138][A
+Training Epoch 2:  34%|███▍      | 105/306 [00:05<00:10, 19.99it/s, Loss=0.0711][A
+Training Epoch 2:  34%|███▍      | 105/306 [00:05<00:10, 19.99it/s, Loss=0.0824][A
+Training Epoch 2:  34%|███▍      | 105/306 [00:06<00:10, 19.99it/s, Loss=0.0408][A
+Training Epoch 2:  35%|███▌      | 108/306 [00:06<00:10, 19.10it/s, Loss=0.0408][A
+Training Epoch 2:  35%|███▌      | 108/306 [00:06<00:10, 19.10it/s, Loss=-0.0521][A
+Training Epoch 2:  35%|███▌      | 108/306 [00:06<00:10, 19.10it/s, Loss=0.0105] [A
+Training Epoch 2:  35%|███▌      | 108/306 [00:06<00:10, 19.10it/s, Loss=-0.0034][A
+Training Epoch 2:  36%|███▋      | 111/306 [00:06<00:10, 18.54it/s, Loss=-0.0034][A
+Training Epoch 2:  36%|███▋      | 111/306 [00:06<00:10, 18.54it/s, Loss=-0.0248][A
+Training Epoch 2:  36%|███▋      | 111/306 [00:06<00:10, 18.54it/s, Loss=-0.0288][A
+Training Epoch 2:  36%|███▋      | 111/306 [00:06<00:10, 18.54it/s, Loss=0.0838] [A
+Training Epoch 2:  37%|███▋      | 114/306 [00:06<00:09, 19.62it/s, Loss=0.0838][A
+Training Epoch 2:  37%|███▋      | 114/306 [00:06<00:09, 19.62it/s, Loss=0.0578][A
+Training Epoch 2:  37%|███▋      | 114/306 [00:06<00:09, 19.62it/s, Loss=0.0842][A
+Training Epoch 2:  37%|███▋      | 114/306 [00:06<00:09, 19.62it/s, Loss=0.0642][A
+Training Epoch 2:  38%|███▊      | 117/306 [00:06<00:10, 18.83it/s, Loss=0.0642][A
+Training Epoch 2:  38%|███▊      | 117/306 [00:06<00:10, 18.83it/s, Loss=-0.0269][A
+Training Epoch 2:  38%|███▊      | 117/306 [00:06<00:10, 18.83it/s, Loss=0.0002] [A
+Training Epoch 2:  38%|███▊      | 117/306 [00:06<00:10, 18.83it/s, Loss=-0.0605][A
+Training Epoch 2:  39%|███▉      | 120/306 [00:06<00:10, 18.46it/s, Loss=-0.0605][A
+Training Epoch 2:  39%|███▉      | 120/306 [00:06<00:10, 18.46it/s, Loss=-0.0056][A
+Training Epoch 2:  39%|███▉      | 120/306 [00:06<00:10, 18.46it/s, Loss=0.1097] [A
+Training Epoch 2:  39%|███▉      | 120/306 [00:06<00:10, 18.46it/s, Loss=0.0452][A
+Training Epoch 2:  40%|████      | 123/306 [00:06<00:10, 18.05it/s, Loss=0.0452][A
+Training Epoch 2:  40%|████      | 123/306 [00:06<00:10, 18.05it/s, Loss=0.0270][A
+Training Epoch 2:  40%|████      | 123/306 [00:06<00:10, 18.05it/s, Loss=0.0231][A
+Training Epoch 2:  40%|████      | 123/306 [00:07<00:10, 18.05it/s, Loss=0.0560][A
+Training Epoch 2:  41%|████      | 126/306 [00:07<00:10, 17.83it/s, Loss=0.0560][A
+Training Epoch 2:  41%|████      | 126/306 [00:07<00:10, 17.83it/s, Loss=-0.0265][A
+Training Epoch 2:  41%|████      | 126/306 [00:07<00:10, 17.83it/s, Loss=0.0278] [A
+Training Epoch 2:  41%|████      | 126/306 [00:07<00:10, 17.83it/s, Loss=-0.0893][A
+Training Epoch 2:  42%|████▏     | 129/306 [00:07<00:09, 17.72it/s, Loss=-0.0893][A
+Training Epoch 2:  42%|████▏     | 129/306 [00:07<00:09, 17.72it/s, Loss=0.0238] [A
+Training Epoch 2:  42%|████▏     | 129/306 [00:07<00:09, 17.72it/s, Loss=0.0581][A
+Training Epoch 2:  42%|████▏     | 129/306 [00:07<00:09, 17.72it/s, Loss=0.0500][A
+Training Epoch 2:  43%|████▎     | 132/306 [00:07<00:09, 17.53it/s, Loss=0.0500][A
+Training Epoch 2:  43%|████▎     | 132/306 [00:07<00:09, 17.53it/s, Loss=0.0610][A
+Training Epoch 2:  43%|████▎     | 132/306 [00:07<00:09, 17.53it/s, Loss=0.0137][A
+Training Epoch 2:  43%|████▎     | 132/306 [00:07<00:09, 17.53it/s, Loss=0.1442][A
+Training Epoch 2:  44%|████▍     | 135/306 [00:07<00:09, 17.46it/s, Loss=0.1442][A
+Training Epoch 2:  44%|████▍     | 135/306 [00:07<00:09, 17.46it/s, Loss=-0.0343][A
+Training Epoch 2:  44%|████▍     | 135/306 [00:07<00:09, 17.46it/s, Loss=0.0229] [A
+Training Epoch 2:  44%|████▍     | 135/306 [00:07<00:09, 17.46it/s, Loss=0.0081][A
+Training Epoch 2:  45%|████▌     | 138/306 [00:07<00:09, 17.42it/s, Loss=0.0081][A
+Training Epoch 2:  45%|████▌     | 138/306 [00:07<00:09, 17.42it/s, Loss=0.0438][A
+Training Epoch 2:  45%|████▌     | 138/306 [00:07<00:09, 17.42it/s, Loss=0.0441][A
+Training Epoch 2:  45%|████▌     | 138/306 [00:07<00:09, 17.42it/s, Loss=0.0116][A
+Training Epoch 2:  46%|████▌     | 141/306 [00:07<00:09, 17.34it/s, Loss=0.0116][A
+Training Epoch 2:  46%|████▌     | 141/306 [00:07<00:09, 17.34it/s, Loss=0.0767][A
+Training Epoch 2:  46%|████▌     | 141/306 [00:08<00:09, 17.34it/s, Loss=-0.0465][A
+Training Epoch 2:  46%|████▌     | 141/306 [00:08<00:09, 17.34it/s, Loss=-0.0092][A
+Training Epoch 2:  47%|████▋     | 144/306 [00:08<00:09, 17.40it/s, Loss=-0.0092][A
+Training Epoch 2:  47%|████▋     | 144/306 [00:08<00:09, 17.40it/s, Loss=-0.0051][A
+Training Epoch 2:  47%|████▋     | 144/306 [00:08<00:09, 17.40it/s, Loss=-0.0138][A
+Training Epoch 2:  47%|████▋     | 144/306 [00:08<00:09, 17.40it/s, Loss=-0.0055][A
+Training Epoch 2:  48%|████▊     | 147/306 [00:08<00:09, 17.34it/s, Loss=-0.0055][A
+Training Epoch 2:  48%|████▊     | 147/306 [00:08<00:09, 17.34it/s, Loss=0.0613] [A
+Training Epoch 2:  48%|████▊     | 147/306 [00:08<00:09, 17.34it/s, Loss=0.0085][A
+Training Epoch 2:  48%|████▊     | 147/306 [00:08<00:09, 17.34it/s, Loss=0.0299][A
+Training Epoch 2:  49%|████▉     | 150/306 [00:08<00:09, 17.27it/s, Loss=0.0299][A
+Training Epoch 2:  49%|████▉     | 150/306 [00:08<00:09, 17.27it/s, Loss=-0.0222][A
+Training Epoch 2:  49%|████▉     | 150/306 [00:08<00:09, 17.27it/s, Loss=-0.0003][A
+Training Epoch 2:  49%|████▉     | 150/306 [00:08<00:09, 17.27it/s, Loss=0.0303] [A
+Training Epoch 2:  50%|█████     | 153/306 [00:08<00:08, 17.46it/s, Loss=0.0303][A
+Training Epoch 2:  50%|█████     | 153/306 [00:08<00:08, 17.46it/s, Loss=0.0392][A
+Training Epoch 2:  50%|█████     | 153/306 [00:08<00:08, 17.46it/s, Loss=-0.0112][A
+Training Epoch 2:  50%|█████     | 153/306 [00:08<00:08, 17.46it/s, Loss=-0.0521][A
+Training Epoch 2:  51%|█████     | 156/306 [00:08<00:07, 19.21it/s, Loss=-0.0521][A
+Training Epoch 2:  51%|█████     | 156/306 [00:08<00:07, 19.21it/s, Loss=0.1205] [A
+Training Epoch 2:  51%|█████     | 156/306 [00:08<00:07, 19.21it/s, Loss=0.0898][A
+Training Epoch 2:  51%|█████     | 156/306 [00:08<00:07, 19.21it/s, Loss=0.0721][A
+Training Epoch 2:  52%|█████▏    | 159/306 [00:08<00:07, 19.47it/s, Loss=0.0721][A
+Training Epoch 2:  52%|█████▏    | 159/306 [00:08<00:07, 19.47it/s, Loss=0.0481][A
+Training Epoch 2:  52%|█████▏    | 159/306 [00:08<00:07, 19.47it/s, Loss=0.0747][A
+Training Epoch 2:  52%|█████▏    | 159/306 [00:09<00:07, 19.47it/s, Loss=-0.0146][A
+Training Epoch 2:  53%|█████▎    | 162/306 [00:09<00:07, 19.31it/s, Loss=-0.0146][A
+Training Epoch 2:  53%|█████▎    | 162/306 [00:09<00:07, 19.31it/s, Loss=-0.0904][A
+Training Epoch 2:  53%|█████▎    | 162/306 [00:09<00:07, 19.31it/s, Loss=-0.0476][A
+Training Epoch 2:  53%|█████▎    | 162/306 [00:09<00:07, 19.31it/s, Loss=-0.0044][A
+Training Epoch 2:  54%|█████▍    | 165/306 [00:09<00:07, 19.12it/s, Loss=-0.0044][A
+Training Epoch 2:  54%|█████▍    | 165/306 [00:09<00:07, 19.12it/s, Loss=0.0544] [A
+Training Epoch 2:  54%|█████▍    | 165/306 [00:09<00:07, 19.12it/s, Loss=0.0315][A
+Training Epoch 2:  54%|█████▍    | 165/306 [00:09<00:07, 19.12it/s, Loss=0.0182][A
+Training Epoch 2:  55%|█████▍    | 168/306 [00:09<00:07, 18.73it/s, Loss=0.0182][A
+Training Epoch 2:  55%|█████▍    | 168/306 [00:09<00:07, 18.73it/s, Loss=-0.0080][A
+Training Epoch 2:  55%|█████▍    | 168/306 [00:09<00:07, 18.73it/s, Loss=-0.0446][A
+Training Epoch 2:  55%|█████▍    | 168/306 [00:09<00:07, 18.73it/s, Loss=-0.0089][A
+Training Epoch 2:  56%|█████▌    | 171/306 [00:09<00:07, 18.30it/s, Loss=-0.0089][A
+Training Epoch 2:  56%|█████▌    | 171/306 [00:09<00:07, 18.30it/s, Loss=-0.0333][A
+Training Epoch 2:  56%|█████▌    | 171/306 [00:09<00:07, 18.30it/s, Loss=-0.0017][A
+Training Epoch 2:  56%|█████▌    | 171/306 [00:09<00:07, 18.30it/s, Loss=-0.0278][A
+Training Epoch 2:  57%|█████▋    | 174/306 [00:09<00:07, 17.97it/s, Loss=-0.0278][A
+Training Epoch 2:  57%|█████▋    | 174/306 [00:09<00:07, 17.97it/s, Loss=0.0022] [A
+Training Epoch 2:  57%|█████▋    | 174/306 [00:09<00:07, 17.97it/s, Loss=-0.0299][A
+Training Epoch 2:  57%|█████▋    | 174/306 [00:09<00:07, 17.97it/s, Loss=-0.0237][A
+Training Epoch 2:  58%|█████▊    | 177/306 [00:09<00:07, 17.75it/s, Loss=-0.0237][A
+Training Epoch 2:  58%|█████▊    | 177/306 [00:09<00:07, 17.75it/s, Loss=-0.0273][A
+Training Epoch 2:  58%|█████▊    | 177/306 [00:09<00:07, 17.75it/s, Loss=0.0176] [A
+Training Epoch 2:  58%|█████▊    | 177/306 [00:10<00:07, 17.75it/s, Loss=0.0529][A
+Training Epoch 2:  59%|█████▉    | 180/306 [00:10<00:07, 17.49it/s, Loss=0.0529][A
+Training Epoch 2:  59%|█████▉    | 180/306 [00:10<00:07, 17.49it/s, Loss=0.0099][A
+Training Epoch 2:  59%|█████▉    | 180/306 [00:10<00:07, 17.49it/s, Loss=-0.0574][A
+Training Epoch 2:  59%|█████▉    | 180/306 [00:10<00:07, 17.49it/s, Loss=-0.0386][A
+Training Epoch 2:  60%|█████▉    | 183/306 [00:10<00:07, 17.35it/s, Loss=-0.0386][A
+Training Epoch 2:  60%|█████▉    | 183/306 [00:10<00:07, 17.35it/s, Loss=-0.0304][A
+Training Epoch 2:  60%|█████▉    | 183/306 [00:10<00:07, 17.35it/s, Loss=0.0550] [A
+Training Epoch 2:  60%|█████▉    | 183/306 [00:10<00:07, 17.35it/s, Loss=-0.0061][A
+Training Epoch 2:  61%|██████    | 186/306 [00:10<00:06, 17.31it/s, Loss=-0.0061][A
+Training Epoch 2:  61%|██████    | 186/306 [00:10<00:06, 17.31it/s, Loss=-0.0637][A
+Training Epoch 2:  61%|██████    | 186/306 [00:10<00:06, 17.31it/s, Loss=0.0147] [A
+Training Epoch 2:  61%|██████    | 186/306 [00:10<00:06, 17.31it/s, Loss=-0.0656][A
+Training Epoch 2:  62%|██████▏   | 189/306 [00:10<00:06, 17.30it/s, Loss=-0.0656][A
+Training Epoch 2:  62%|██████▏   | 189/306 [00:10<00:06, 17.30it/s, Loss=-0.0275][A
+Training Epoch 2:  62%|██████▏   | 189/306 [00:10<00:06, 17.30it/s, Loss=0.0148] [A
+Training Epoch 2:  62%|██████▏   | 189/306 [00:10<00:06, 17.30it/s, Loss=-0.0077][A
+Training Epoch 2:  63%|██████▎   | 192/306 [00:10<00:06, 17.38it/s, Loss=-0.0077][A
+Training Epoch 2:  63%|██████▎   | 192/306 [00:10<00:06, 17.38it/s, Loss=-0.0228][A
+Training Epoch 2:  63%|██████▎   | 192/306 [00:10<00:06, 17.38it/s, Loss=0.0715] [A
+Training Epoch 2:  63%|██████▎   | 192/306 [00:10<00:06, 17.38it/s, Loss=0.0128][A
+Training Epoch 2:  64%|██████▎   | 195/306 [00:10<00:06, 17.33it/s, Loss=0.0128][A
+Training Epoch 2:  64%|██████▎   | 195/306 [00:11<00:06, 17.33it/s, Loss=-0.0390][A
+Training Epoch 2:  64%|██████▎   | 195/306 [00:11<00:06, 17.33it/s, Loss=0.0216] [A
+Training Epoch 2:  64%|██████▎   | 195/306 [00:11<00:06, 17.33it/s, Loss=-0.0542][A
+Training Epoch 2:  65%|██████▍   | 198/306 [00:11<00:06, 17.33it/s, Loss=-0.0542][A
+Training Epoch 2:  65%|██████▍   | 198/306 [00:11<00:06, 17.33it/s, Loss=0.0387] [A
+Training Epoch 2:  65%|██████▍   | 198/306 [00:11<00:06, 17.33it/s, Loss=-0.0216][A
+Training Epoch 2:  65%|██████▍   | 198/306 [00:11<00:06, 17.33it/s, Loss=0.0151] [A
+Training Epoch 2:  66%|██████▌   | 201/306 [00:11<00:05, 18.07it/s, Loss=0.0151][A
+Training Epoch 2:  66%|██████▌   | 201/306 [00:11<00:05, 18.07it/s, Loss=0.0447][A
+Training Epoch 2:  66%|██████▌   | 201/306 [00:11<00:05, 18.07it/s, Loss=0.0228][A
+Training Epoch 2:  66%|██████▌   | 201/306 [00:11<00:05, 18.07it/s, Loss=-0.0229][A
+Training Epoch 2:  67%|██████▋   | 204/306 [00:11<00:05, 18.27it/s, Loss=-0.0229][A
+Training Epoch 2:  67%|██████▋   | 204/306 [00:11<00:05, 18.27it/s, Loss=0.0140] [A
+Training Epoch 2:  67%|██████▋   | 204/306 [00:11<00:05, 18.27it/s, Loss=-0.0017][A
+Training Epoch 2:  67%|██████▋   | 204/306 [00:11<00:05, 18.27it/s, Loss=0.0726] [A
+Training Epoch 2:  68%|██████▊   | 207/306 [00:11<00:05, 17.78it/s, Loss=0.0726][A
+Training Epoch 2:  68%|██████▊   | 207/306 [00:11<00:05, 17.78it/s, Loss=0.0596][A
+Training Epoch 2:  68%|██████▊   | 207/306 [00:11<00:05, 17.78it/s, Loss=-0.0454][A
+Training Epoch 2:  68%|██████▊   | 207/306 [00:11<00:05, 17.78it/s, Loss=-0.0432][A
+Training Epoch 2:  69%|██████▊   | 210/306 [00:11<00:05, 17.43it/s, Loss=-0.0432][A
+Training Epoch 2:  69%|██████▊   | 210/306 [00:11<00:05, 17.43it/s, Loss=-0.0124][A
+Training Epoch 2:  69%|██████▊   | 210/306 [00:11<00:05, 17.43it/s, Loss=-0.0197][A
+Training Epoch 2:  69%|██████▊   | 210/306 [00:11<00:05, 17.43it/s, Loss=-0.0423][A
+Training Epoch 2:  70%|██████▉   | 213/306 [00:11<00:05, 17.36it/s, Loss=-0.0423][A
+Training Epoch 2:  70%|██████▉   | 213/306 [00:12<00:05, 17.36it/s, Loss=-0.0295][A
+Training Epoch 2:  70%|██████▉   | 213/306 [00:12<00:05, 17.36it/s, Loss=-0.1092][A
+Training Epoch 2:  70%|██████▉   | 213/306 [00:12<00:05, 17.36it/s, Loss=-0.0822][A
+Training Epoch 2:  71%|███████   | 216/306 [00:12<00:05, 17.31it/s, Loss=-0.0822][A
+Training Epoch 2:  71%|███████   | 216/306 [00:12<00:05, 17.31it/s, Loss=-0.0483][A
+Training Epoch 2:  71%|███████   | 216/306 [00:12<00:05, 17.31it/s, Loss=0.0335] [A
+Training Epoch 2:  71%|███████   | 216/306 [00:12<00:05, 17.31it/s, Loss=-0.0494][A
+Training Epoch 2:  72%|███████▏  | 219/306 [00:12<00:05, 17.26it/s, Loss=-0.0494][A
+Training Epoch 2:  72%|███████▏  | 219/306 [00:12<00:05, 17.26it/s, Loss=-0.0224][A
+Training Epoch 2:  72%|███████▏  | 219/306 [00:12<00:05, 17.26it/s, Loss=-0.0072][A
+Training Epoch 2:  72%|███████▏  | 219/306 [00:12<00:05, 17.26it/s, Loss=-0.0312][A
+Training Epoch 2:  73%|███████▎  | 222/306 [00:12<00:04, 17.25it/s, Loss=-0.0312][A
+Training Epoch 2:  73%|███████▎  | 222/306 [00:12<00:04, 17.25it/s, Loss=0.0123] [A
+Training Epoch 2:  73%|███████▎  | 222/306 [00:12<00:04, 17.25it/s, Loss=-0.0177][A
+Training Epoch 2:  73%|███████▎  | 222/306 [00:12<00:04, 17.25it/s, Loss=-0.0834][A
+Training Epoch 2:  74%|███████▎  | 225/306 [00:12<00:04, 17.21it/s, Loss=-0.0834][A
+Training Epoch 2:  74%|███████▎  | 225/306 [00:12<00:04, 17.21it/s, Loss=-0.0312][A
+Training Epoch 2:  74%|███████▎  | 225/306 [00:12<00:04, 17.21it/s, Loss=0.0154] [A
+Training Epoch 2:  74%|███████▎  | 225/306 [00:12<00:04, 17.21it/s, Loss=-0.0248][A
+Training Epoch 2:  75%|███████▍  | 228/306 [00:12<00:04, 17.11it/s, Loss=-0.0248][A
+Training Epoch 2:  75%|███████▍  | 228/306 [00:12<00:04, 17.11it/s, Loss=-0.0627][A
+Training Epoch 2:  75%|███████▍  | 228/306 [00:12<00:04, 17.11it/s, Loss=-0.0829][A
+Training Epoch 2:  75%|███████▍  | 228/306 [00:13<00:04, 17.11it/s, Loss=-0.0627][A
+Training Epoch 2:  75%|███████▌  | 231/306 [00:13<00:04, 17.08it/s, Loss=-0.0627][A
+Training Epoch 2:  75%|███████▌  | 231/306 [00:13<00:04, 17.08it/s, Loss=-0.0541][A
+Training Epoch 2:  75%|███████▌  | 231/306 [00:13<00:04, 17.08it/s, Loss=0.0530] [A
+Training Epoch 2:  75%|███████▌  | 231/306 [00:13<00:04, 17.08it/s, Loss=-0.0257][A
+Training Epoch 2:  76%|███████▋  | 234/306 [00:13<00:04, 17.13it/s, Loss=-0.0257][A
+Training Epoch 2:  76%|███████▋  | 234/306 [00:13<00:04, 17.13it/s, Loss=0.0315] [A
+Training Epoch 2:  76%|███████▋  | 234/306 [00:13<00:04, 17.13it/s, Loss=-0.1066][A
+Training Epoch 2:  76%|███████▋  | 234/306 [00:13<00:04, 17.13it/s, Loss=-0.0480][A
+Training Epoch 2:  77%|███████▋  | 237/306 [00:13<00:04, 17.17it/s, Loss=-0.0480][A
+Training Epoch 2:  77%|███████▋  | 237/306 [00:13<00:04, 17.17it/s, Loss=-0.0750][A
+Training Epoch 2:  77%|███████▋  | 237/306 [00:13<00:04, 17.17it/s, Loss=-0.0810][A
+Training Epoch 2:  77%|███████▋  | 237/306 [00:13<00:04, 17.17it/s, Loss=-0.0593][A
+Training Epoch 2:  78%|███████▊  | 240/306 [00:13<00:03, 17.14it/s, Loss=-0.0593][A
+Training Epoch 2:  78%|███████▊  | 240/306 [00:13<00:03, 17.14it/s, Loss=-0.0336][A
+Training Epoch 2:  78%|███████▊  | 240/306 [00:13<00:03, 17.14it/s, Loss=-0.1207][A
+Training Epoch 2:  78%|███████▊  | 240/306 [00:13<00:03, 17.14it/s, Loss=-0.0092][A
+Training Epoch 2:  79%|███████▉  | 243/306 [00:13<00:03, 17.13it/s, Loss=-0.0092][A
+Training Epoch 2:  79%|███████▉  | 243/306 [00:13<00:03, 17.13it/s, Loss=0.0454] [A
+Training Epoch 2:  79%|███████▉  | 243/306 [00:13<00:03, 17.13it/s, Loss=-0.0872][A
+Training Epoch 2:  79%|███████▉  | 243/306 [00:13<00:03, 17.13it/s, Loss=-0.1062][A
+Training Epoch 2:  80%|████████  | 246/306 [00:13<00:03, 17.12it/s, Loss=-0.1062][A
+Training Epoch 2:  80%|████████  | 246/306 [00:13<00:03, 17.12it/s, Loss=-0.0353][A
+Training Epoch 2:  80%|████████  | 246/306 [00:13<00:03, 17.12it/s, Loss=-0.0270][A
+Training Epoch 2:  80%|████████  | 246/306 [00:14<00:03, 17.12it/s, Loss=-0.0275][A
+Training Epoch 2:  81%|████████▏ | 249/306 [00:14<00:03, 17.12it/s, Loss=-0.0275][A
+Training Epoch 2:  81%|████████▏ | 249/306 [00:14<00:03, 17.12it/s, Loss=-0.0291][A
+Training Epoch 2:  81%|████████▏ | 249/306 [00:14<00:03, 17.12it/s, Loss=-0.0307][A
+Training Epoch 2:  81%|████████▏ | 249/306 [00:14<00:03, 17.12it/s, Loss=-0.0065][A
+Training Epoch 2:  82%|████████▏ | 252/306 [00:14<00:03, 17.12it/s, Loss=-0.0065][A
+Training Epoch 2:  82%|████████▏ | 252/306 [00:14<00:03, 17.12it/s, Loss=0.0092] [A
+Training Epoch 2:  82%|████████▏ | 252/306 [00:14<00:03, 17.12it/s, Loss=0.0125][A
+Training Epoch 2:  82%|████████▏ | 252/306 [00:14<00:03, 17.12it/s, Loss=-0.0378][A
+Training Epoch 2:  83%|████████▎ | 255/306 [00:14<00:02, 17.14it/s, Loss=-0.0378][A
+Training Epoch 2:  83%|████████▎ | 255/306 [00:14<00:02, 17.14it/s, Loss=-0.0373][A
+Training Epoch 2:  83%|████████▎ | 255/306 [00:14<00:02, 17.14it/s, Loss=-0.0696][A
+Training Epoch 2:  83%|████████▎ | 255/306 [00:14<00:02, 17.14it/s, Loss=-0.0668][A
+Training Epoch 2:  84%|████████▍ | 258/306 [00:14<00:02, 17.13it/s, Loss=-0.0668][A
+Training Epoch 2:  84%|████████▍ | 258/306 [00:14<00:02, 17.13it/s, Loss=-0.0155][A
+Training Epoch 2:  84%|████████▍ | 258/306 [00:14<00:02, 17.13it/s, Loss=0.0043] [A
+Training Epoch 2:  84%|████████▍ | 258/306 [00:14<00:02, 17.13it/s, Loss=0.0504][A
+Training Epoch 2:  85%|████████▌ | 261/306 [00:14<00:02, 17.15it/s, Loss=0.0504][A
+Training Epoch 2:  85%|████████▌ | 261/306 [00:14<00:02, 17.15it/s, Loss=-0.0575][A
+Training Epoch 2:  85%|████████▌ | 261/306 [00:14<00:02, 17.15it/s, Loss=0.0034] [A
+Training Epoch 2:  85%|████████▌ | 261/306 [00:14<00:02, 17.15it/s, Loss=-0.0364][A
+Training Epoch 2:  86%|████████▋ | 264/306 [00:14<00:02, 17.16it/s, Loss=-0.0364][A
+Training Epoch 2:  86%|████████▋ | 264/306 [00:14<00:02, 17.16it/s, Loss=0.0500] [A
+Training Epoch 2:  86%|████████▋ | 264/306 [00:15<00:02, 17.16it/s, Loss=-0.0337][A
+Training Epoch 2:  86%|████████▋ | 264/306 [00:15<00:02, 17.16it/s, Loss=-0.0419][A
+Training Epoch 2:  87%|████████▋ | 267/306 [00:15<00:02, 17.18it/s, Loss=-0.0419][A
+Training Epoch 2:  87%|████████▋ | 267/306 [00:15<00:02, 17.18it/s, Loss=0.0948] [A
+Training Epoch 2:  87%|████████▋ | 267/306 [00:15<00:02, 17.18it/s, Loss=0.0039][A
+Training Epoch 2:  87%|████████▋ | 267/306 [00:15<00:02, 17.18it/s, Loss=-0.0003][A
+Training Epoch 2:  88%|████████▊ | 270/306 [00:15<00:02, 17.15it/s, Loss=-0.0003][A
+Training Epoch 2:  88%|████████▊ | 270/306 [00:15<00:02, 17.15it/s, Loss=0.0264] [A
+Training Epoch 2:  88%|████████▊ | 270/306 [00:15<00:02, 17.15it/s, Loss=-0.0481][A
+Training Epoch 2:  88%|████████▊ | 270/306 [00:15<00:02, 17.15it/s, Loss=0.0256] [A
+Training Epoch 2:  89%|████████▉ | 273/306 [00:15<00:01, 17.17it/s, Loss=0.0256][A
+Training Epoch 2:  89%|████████▉ | 273/306 [00:15<00:01, 17.17it/s, Loss=-0.0166][A
+Training Epoch 2:  89%|████████▉ | 273/306 [00:15<00:01, 17.17it/s, Loss=-0.0685][A
+Training Epoch 2:  89%|████████▉ | 273/306 [00:15<00:01, 17.17it/s, Loss=0.0821] [A
+Training Epoch 2:  90%|█████████ | 276/306 [00:15<00:01, 17.35it/s, Loss=0.0821][A
+Training Epoch 2:  90%|█████████ | 276/306 [00:15<00:01, 17.35it/s, Loss=-0.0510][A
+Training Epoch 2:  90%|█████████ | 276/306 [00:15<00:01, 17.35it/s, Loss=0.0004] [A
+Training Epoch 2:  90%|█████████ | 276/306 [00:15<00:01, 17.35it/s, Loss=0.0223][A
+Training Epoch 2:  91%|█████████ | 279/306 [00:15<00:01, 17.60it/s, Loss=0.0223][A
+Training Epoch 2:  91%|█████████ | 279/306 [00:15<00:01, 17.60it/s, Loss=0.0199][A
+Training Epoch 2:  91%|█████████ | 279/306 [00:15<00:01, 17.60it/s, Loss=-0.0079][A
+Training Epoch 2:  91%|█████████ | 279/306 [00:15<00:01, 17.60it/s, Loss=-0.0191][A
+Training Epoch 2:  92%|█████████▏| 282/306 [00:15<00:01, 17.75it/s, Loss=-0.0191][A
+Training Epoch 2:  92%|█████████▏| 282/306 [00:16<00:01, 17.75it/s, Loss=0.0117] [A
+Training Epoch 2:  92%|█████████▏| 282/306 [00:16<00:01, 17.75it/s, Loss=-0.0355][A
+Training Epoch 2:  92%|█████████▏| 282/306 [00:16<00:01, 17.75it/s, Loss=0.0493] [A
+Training Epoch 2:  93%|█████████▎| 285/306 [00:16<00:01, 17.87it/s, Loss=0.0493][A
+Training Epoch 2:  93%|█████████▎| 285/306 [00:16<00:01, 17.87it/s, Loss=0.0053][A
+Training Epoch 2:  93%|█████████▎| 285/306 [00:16<00:01, 17.87it/s, Loss=-0.0759][A
+Training Epoch 2:  93%|█████████▎| 285/306 [00:16<00:01, 17.87it/s, Loss=-0.0899][A
+Training Epoch 2:  94%|█████████▍| 288/306 [00:16<00:01, 17.86it/s, Loss=-0.0899][A
+Training Epoch 2:  94%|█████████▍| 288/306 [00:16<00:01, 17.86it/s, Loss=0.0127] [A
+Training Epoch 2:  94%|█████████▍| 288/306 [00:16<00:01, 17.86it/s, Loss=0.0238][A
+Training Epoch 2:  94%|█████████▍| 288/306 [00:16<00:01, 17.86it/s, Loss=-0.0040][A
+Training Epoch 2:  95%|█████████▌| 291/306 [00:16<00:00, 17.95it/s, Loss=-0.0040][A
+Training Epoch 2:  95%|█████████▌| 291/306 [00:16<00:00, 17.95it/s, Loss=0.0099] [A
+Training Epoch 2:  95%|█████████▌| 291/306 [00:16<00:00, 17.95it/s, Loss=0.0523][A
+Training Epoch 2:  95%|█████████▌| 291/306 [00:16<00:00, 17.95it/s, Loss=0.0088][A
+Training Epoch 2:  96%|█████████▌| 294/306 [00:16<00:00, 17.96it/s, Loss=0.0088][A
+Training Epoch 2:  96%|█████████▌| 294/306 [00:16<00:00, 17.96it/s, Loss=0.0038][A
+Training Epoch 2:  96%|█████████▌| 294/306 [00:16<00:00, 17.96it/s, Loss=0.0806][A
+Training Epoch 2:  96%|█████████▌| 294/306 [00:16<00:00, 17.96it/s, Loss=-0.0139][A
+Training Epoch 2:  97%|█████████▋| 297/306 [00:16<00:00, 18.02it/s, Loss=-0.0139][A
+Training Epoch 2:  97%|█████████▋| 297/306 [00:16<00:00, 18.02it/s, Loss=-0.0589][A
+Training Epoch 2:  97%|█████████▋| 297/306 [00:16<00:00, 18.02it/s, Loss=0.0743] [A
+Training Epoch 2:  97%|█████████▋| 297/306 [00:16<00:00, 18.02it/s, Loss=-0.0421][A
+Training Epoch 2:  98%|█████████▊| 300/306 [00:16<00:00, 18.09it/s, Loss=-0.0421][A
+Training Epoch 2:  98%|█████████▊| 300/306 [00:17<00:00, 18.09it/s, Loss=0.0093] [A
+Training Epoch 2:  98%|█████████▊| 300/306 [00:17<00:00, 18.09it/s, Loss=-0.0565][A
+Training Epoch 2:  98%|█████████▊| 300/306 [00:17<00:00, 18.09it/s, Loss=-0.0497][A
+Training Epoch 2:  99%|█████████▉| 303/306 [00:17<00:00, 18.14it/s, Loss=-0.0497][A
+Training Epoch 2:  99%|█████████▉| 303/306 [00:17<00:00, 18.14it/s, Loss=0.0628] [A
+Training Epoch 2:  99%|█████████▉| 303/306 [00:17<00:00, 18.14it/s, Loss=-0.0799][A
+Training Epoch 2:  99%|█████████▉| 303/306 [00:17<00:00, 18.14it/s, Loss=-0.0108][A
+Training Epoch 2: 100%|██████████| 306/306 [00:17<00:00, 18.16it/s, Loss=-0.0108][A
+                                                                                 [AINFO - optimized_trading_system -    📊 Predictions: DOWN=0, NEUTRAL=2449, UP=2272
+INFO - optimized_trading_system -    📊 Targets:     DOWN=1402, NEUTRAL=1541, UP=1778
+INFO - optimized_trading_system - 
+================================================================================
+INFO - optimized_trading_system - 📊 EPOCH 2/5 - tft
+INFO - optimized_trading_system - ================================================================================
+INFO - optimized_trading_system - ⏱️  Progress: 40.0% | ETA: 2025-10-05 01:37:24.375137
+INFO - optimized_trading_system - 📈 Training - Loss: 0.0069
+INFO - optimized_trading_system - 📉 Validation - Loss: -0.2122 | Best: -0.2122
+INFO - optimized_trading_system - 🎯 Direction Accuracy: 0.3451
+INFO - optimized_trading_system - 🔄 Stage: direction_only
+INFO - optimized_trading_system - 💾 Memory: GPU: 0.59GB/2.28GB
+INFO - optimized_trading_system - ⏰ Epoch Time: 30.68s | No Improvement: 0
+Training Progress:  20%|██        | 1/5 [01:01<02:48, 42.21s/it, val_loss=-0.2122, best=-0.2122, dir_acc=0.345, ETA=01:37:24]      Training Progress:  40%|████      | 2/5 [01:01<01:25, 28.65s/it, val_loss=-0.2122, best=-0.2122, dir_acc=0.345, ETA=01:37:24]INFO - utils.training_utils - Epoch 1 Metrics:
+INFO - utils.training_utils -   Train Loss: 0.0069
+INFO - utils.training_utils -   Val Loss: -0.2122
+INFO - utils.training_utils -   Val Accuracy: 0.3451
+INFO - utils.training_utils -   Balanced Accuracy: 0.3290
+INFO - utils.training_utils -   Macro F1: 0.2702
+INFO - utils.training_utils -   Matthews CC: -0.0096
+INFO - utils.training_utils -   Prediction Entropy: 0.692
+INFO - optimized_trading_system - 💾 NEW BEST MODEL! Val Loss: -0.2122
+
+Training Epoch 3:   0%|          | 0/306 [00:00<?, ?it/s][A
+Training Epoch 3:   0%|          | 0/306 [00:00<?, ?it/s, Loss=0.0136][A
+Training Epoch 3:   0%|          | 0/306 [00:00<?, ?it/s, Loss=-0.1002][A
+Training Epoch 3:   1%|          | 2/306 [00:00<00:17, 17.23it/s, Loss=-0.1002][A
+Training Epoch 3:   1%|          | 2/306 [00:00<00:17, 17.23it/s, Loss=-0.0024][A
+Training Epoch 3:   1%|          | 2/306 [00:00<00:17, 17.23it/s, Loss=-0.0417][A
+Training Epoch 3:   1%|▏         | 4/306 [00:00<00:19, 15.28it/s, Loss=-0.0417][A
+Training Epoch 3:   1%|▏         | 4/306 [00:00<00:19, 15.28it/s, Loss=-0.0484][A
+Training Epoch 3:   1%|▏         | 4/306 [00:00<00:19, 15.28it/s, Loss=-0.0382][A
+Training Epoch 3:   2%|▏         | 6/306 [00:00<00:19, 15.01it/s, Loss=-0.0382][A
+Training Epoch 3:   2%|▏         | 6/306 [00:00<00:19, 15.01it/s, Loss=0.0672] [A
+Training Epoch 3:   2%|▏         | 6/306 [00:00<00:19, 15.01it/s, Loss=0.0035][A
+Training Epoch 3:   2%|▏         | 6/306 [00:00<00:19, 15.01it/s, Loss=-0.0302][A
+Training Epoch 3:   3%|▎         | 9/306 [00:00<00:18, 16.00it/s, Loss=-0.0302][A
+Training Epoch 3:   3%|▎         | 9/306 [00:00<00:18, 16.00it/s, Loss=-0.0199][A
+Training Epoch 3:   3%|▎         | 9/306 [00:00<00:18, 16.00it/s, Loss=0.1249] [A
+Training Epoch 3:   3%|▎         | 9/306 [00:00<00:18, 16.00it/s, Loss=-0.0172][A
+Training Epoch 3:   4%|▍         | 12/306 [00:00<00:17, 16.33it/s, Loss=-0.0172][A
+Training Epoch 3:   4%|▍         | 12/306 [00:00<00:17, 16.33it/s, Loss=-0.0276][A
+Training Epoch 3:   4%|▍         | 12/306 [00:00<00:17, 16.33it/s, Loss=0.0552] [A
+Training Epoch 3:   4%|▍         | 12/306 [00:00<00:17, 16.33it/s, Loss=0.0921][A
+Training Epoch 3:   5%|▍         | 15/306 [00:00<00:17, 16.56it/s, Loss=0.0921][A
+Training Epoch 3:   5%|▍         | 15/306 [00:00<00:17, 16.56it/s, Loss=-0.0124][A
+Training Epoch 3:   5%|▍         | 15/306 [00:01<00:17, 16.56it/s, Loss=0.0207] [A
+Training Epoch 3:   5%|▍         | 15/306 [00:01<00:17, 16.56it/s, Loss=0.0542][A
+Training Epoch 3:   6%|▌         | 18/306 [00:01<00:17, 16.73it/s, Loss=0.0542][A
+Training Epoch 3:   6%|▌         | 18/306 [00:01<00:17, 16.73it/s, Loss=-0.0129][A
+Training Epoch 3:   6%|▌         | 18/306 [00:01<00:17, 16.73it/s, Loss=0.0126] [A
+Training Epoch 3:   6%|▌         | 18/306 [00:01<00:17, 16.73it/s, Loss=0.1104][A
+Training Epoch 3:   7%|▋         | 21/306 [00:01<00:16, 16.81it/s, Loss=0.1104][A
+Training Epoch 3:   7%|▋         | 21/306 [00:01<00:16, 16.81it/s, Loss=-0.0768][A
+Training Epoch 3:   7%|▋         | 21/306 [00:01<00:16, 16.81it/s, Loss=-0.0436][A
+Training Epoch 3:   7%|▋         | 21/306 [00:01<00:16, 16.81it/s, Loss=-0.1048][A
+Training Epoch 3:   8%|▊         | 24/306 [00:01<00:16, 16.97it/s, Loss=-0.1048][A
+Training Epoch 3:   8%|▊         | 24/306 [00:01<00:16, 16.97it/s, Loss=-0.0809][A
+Training Epoch 3:   8%|▊         | 24/306 [00:01<00:16, 16.97it/s, Loss=-0.0167][A
+Training Epoch 3:   8%|▊         | 24/306 [00:01<00:16, 16.97it/s, Loss=-0.0907][A
+Training Epoch 3:   9%|▉         | 27/306 [00:01<00:16, 17.07it/s, Loss=-0.0907][A
+Training Epoch 3:   9%|▉         | 27/306 [00:01<00:16, 17.07it/s, Loss=0.1322] [A
+Training Epoch 3:   9%|▉         | 27/306 [00:01<00:16, 17.07it/s, Loss=-0.1013][A
+Training Epoch 3:   9%|▉         | 27/306 [00:01<00:16, 17.07it/s, Loss=-0.0280][A
+Training Epoch 3:  10%|▉         | 30/306 [00:01<00:16, 17.13it/s, Loss=-0.0280][A
+Training Epoch 3:  10%|▉         | 30/306 [00:01<00:16, 17.13it/s, Loss=0.0592] [A
+Training Epoch 3:  10%|▉         | 30/306 [00:01<00:16, 17.13it/s, Loss=-0.0309][A
+Training Epoch 3:  10%|▉         | 30/306 [00:01<00:16, 17.13it/s, Loss=-0.0204][A
+Training Epoch 3:  11%|█         | 33/306 [00:01<00:15, 17.18it/s, Loss=-0.0204][A
+Training Epoch 3:  11%|█         | 33/306 [00:02<00:15, 17.18it/s, Loss=-0.0090][A
+Training Epoch 3:  11%|█         | 33/306 [00:02<00:15, 17.18it/s, Loss=-0.0195][A
+Training Epoch 3:  11%|█         | 33/306 [00:02<00:15, 17.18it/s, Loss=0.0466] [A
+Training Epoch 3:  12%|█▏        | 36/306 [00:02<00:15, 17.19it/s, Loss=0.0466][A
+Training Epoch 3:  12%|█▏        | 36/306 [00:02<00:15, 17.19it/s, Loss=-0.1516][A
+Training Epoch 3:  12%|█▏        | 36/306 [00:02<00:15, 17.19it/s, Loss=0.0787] [A
+Training Epoch 3:  12%|█▏        | 36/306 [00:02<00:15, 17.19it/s, Loss=-0.0368][A
+Training Epoch 3:  13%|█▎        | 39/306 [00:02<00:15, 17.25it/s, Loss=-0.0368][A
+Training Epoch 3:  13%|█▎        | 39/306 [00:02<00:15, 17.25it/s, Loss=0.0421] [A
+Training Epoch 3:  13%|█▎        | 39/306 [00:02<00:15, 17.25it/s, Loss=-0.0289][A
+Training Epoch 3:  13%|█▎        | 39/306 [00:02<00:15, 17.25it/s, Loss=0.0187] [A
+Training Epoch 3:  14%|█▎        | 42/306 [00:02<00:15, 17.29it/s, Loss=0.0187][A
+Training Epoch 3:  14%|█▎        | 42/306 [00:02<00:15, 17.29it/s, Loss=0.1087][A
+Training Epoch 3:  14%|█▎        | 42/306 [00:02<00:15, 17.29it/s, Loss=-0.0116][A
+Training Epoch 3:  14%|█▎        | 42/306 [00:02<00:15, 17.29it/s, Loss=-0.0356][A
+Training Epoch 3:  15%|█▍        | 45/306 [00:02<00:15, 17.26it/s, Loss=-0.0356][A
+Training Epoch 3:  15%|█▍        | 45/306 [00:02<00:15, 17.26it/s, Loss=0.0051] [A
+Training Epoch 3:  15%|█▍        | 45/306 [00:02<00:15, 17.26it/s, Loss=-0.0124][A
+Training Epoch 3:  15%|█▍        | 45/306 [00:02<00:15, 17.26it/s, Loss=-0.0565][A
+Training Epoch 3:  16%|█▌        | 48/306 [00:02<00:14, 17.27it/s, Loss=-0.0565][A
+Training Epoch 3:  16%|█▌        | 48/306 [00:02<00:14, 17.27it/s, Loss=0.0626] [A
+Training Epoch 3:  16%|█▌        | 48/306 [00:02<00:14, 17.27it/s, Loss=0.0739][A
+Training Epoch 3:  16%|█▌        | 48/306 [00:03<00:14, 17.27it/s, Loss=-0.0183][A
+Training Epoch 3:  17%|█▋        | 51/306 [00:03<00:14, 17.27it/s, Loss=-0.0183][A
+Training Epoch 3:  17%|█▋        | 51/306 [00:03<00:14, 17.27it/s, Loss=-0.0653][A
+Training Epoch 3:  17%|█▋        | 51/306 [00:03<00:14, 17.27it/s, Loss=-0.0912][A
+Training Epoch 3:  17%|█▋        | 51/306 [00:03<00:14, 17.27it/s, Loss=-0.0873][A
+Training Epoch 3:  18%|█▊        | 54/306 [00:03<00:14, 17.19it/s, Loss=-0.0873][A
+Training Epoch 3:  18%|█▊        | 54/306 [00:03<00:14, 17.19it/s, Loss=0.0021] [A
+Training Epoch 3:  18%|█▊        | 54/306 [00:03<00:14, 17.19it/s, Loss=0.0834][A
+Training Epoch 3:  18%|█▊        | 54/306 [00:03<00:14, 17.19it/s, Loss=0.1204][A
+Training Epoch 3:  19%|█▊        | 57/306 [00:03<00:14, 17.20it/s, Loss=0.1204][A
+Training Epoch 3:  19%|█▊        | 57/306 [00:03<00:14, 17.20it/s, Loss=0.0206][A
+Training Epoch 3:  19%|█▊        | 57/306 [00:03<00:14, 17.20it/s, Loss=0.0864][A
+Training Epoch 3:  19%|█▊        | 57/306 [00:03<00:14, 17.20it/s, Loss=-0.0230][A
+Training Epoch 3:  20%|█▉        | 60/306 [00:03<00:14, 17.22it/s, Loss=-0.0230][A
+Training Epoch 3:  20%|█▉        | 60/306 [00:03<00:14, 17.22it/s, Loss=0.0862] [A
+Training Epoch 3:  20%|█▉        | 60/306 [00:03<00:14, 17.22it/s, Loss=0.0842][A
+Training Epoch 3:  20%|█▉        | 60/306 [00:03<00:14, 17.22it/s, Loss=0.0260][A
+Training Epoch 3:  21%|██        | 63/306 [00:03<00:14, 17.24it/s, Loss=0.0260][A
+Training Epoch 3:  21%|██        | 63/306 [00:03<00:14, 17.24it/s, Loss=0.1884][A
+Training Epoch 3:  21%|██        | 63/306 [00:03<00:14, 17.24it/s, Loss=-0.0006][A
+Training Epoch 3:  21%|██        | 63/306 [00:03<00:14, 17.24it/s, Loss=0.0655] [A
+Training Epoch 3:  22%|██▏       | 66/306 [00:03<00:13, 17.25it/s, Loss=0.0655][A
+Training Epoch 3:  22%|██▏       | 66/306 [00:03<00:13, 17.25it/s, Loss=0.1369][A
+Training Epoch 3:  22%|██▏       | 66/306 [00:03<00:13, 17.25it/s, Loss=0.0118][A
+Training Epoch 3:  22%|██▏       | 66/306 [00:04<00:13, 17.25it/s, Loss=0.0294][A
+Training Epoch 3:  23%|██▎       | 69/306 [00:04<00:13, 17.18it/s, Loss=0.0294][A
+Training Epoch 3:  23%|██▎       | 69/306 [00:04<00:13, 17.18it/s, Loss=0.0742][A
+Training Epoch 3:  23%|██▎       | 69/306 [00:04<00:13, 17.18it/s, Loss=-0.0276][A
+Training Epoch 3:  23%|██▎       | 69/306 [00:04<00:13, 17.18it/s, Loss=0.0124] [A
+Training Epoch 3:  24%|██▎       | 72/306 [00:04<00:13, 17.19it/s, Loss=0.0124][A
+Training Epoch 3:  24%|██▎       | 72/306 [00:04<00:13, 17.19it/s, Loss=0.1737][A
+Training Epoch 3:  24%|██▎       | 72/306 [00:04<00:13, 17.19it/s, Loss=0.0788][A
+Training Epoch 3:  24%|██▎       | 72/306 [00:04<00:13, 17.19it/s, Loss=0.2080][A
+Training Epoch 3:  25%|██▍       | 75/306 [00:04<00:13, 17.22it/s, Loss=0.2080][A
+Training Epoch 3:  25%|██▍       | 75/306 [00:04<00:13, 17.22it/s, Loss=0.0746][A
+Training Epoch 3:  25%|██▍       | 75/306 [00:04<00:13, 17.22it/s, Loss=0.0774][A
+Training Epoch 3:  25%|██▍       | 75/306 [00:04<00:13, 17.22it/s, Loss=0.0451][A
+Training Epoch 3:  25%|██▌       | 78/306 [00:04<00:13, 17.21it/s, Loss=0.0451][A
+Training Epoch 3:  25%|██▌       | 78/306 [00:04<00:13, 17.21it/s, Loss=-0.0708][A
+Training Epoch 3:  25%|██▌       | 78/306 [00:04<00:13, 17.21it/s, Loss=0.0260] [A
+Training Epoch 3:  25%|██▌       | 78/306 [00:04<00:13, 17.21it/s, Loss=0.1092][A
+Training Epoch 3:  26%|██▋       | 81/306 [00:04<00:13, 17.24it/s, Loss=0.1092][A
+Training Epoch 3:  26%|██▋       | 81/306 [00:04<00:13, 17.24it/s, Loss=0.1196][A
+Training Epoch 3:  26%|██▋       | 81/306 [00:04<00:13, 17.24it/s, Loss=0.0245][A
+Training Epoch 3:  26%|██▋       | 81/306 [00:04<00:13, 17.24it/s, Loss=-0.0126][A
+Training Epoch 3:  27%|██▋       | 84/306 [00:04<00:12, 17.24it/s, Loss=-0.0126][A
+Training Epoch 3:  27%|██▋       | 84/306 [00:04<00:12, 17.24it/s, Loss=0.0358] [A
+Training Epoch 3:  27%|██▋       | 84/306 [00:05<00:12, 17.24it/s, Loss=0.1214][A
+Training Epoch 3:  27%|██▋       | 84/306 [00:05<00:12, 17.24it/s, Loss=0.0637][A
+Training Epoch 3:  28%|██▊       | 87/306 [00:05<00:12, 17.27it/s, Loss=0.0637][A
+Training Epoch 3:  28%|██▊       | 87/306 [00:05<00:12, 17.27it/s, Loss=0.0559][A
+Training Epoch 3:  28%|██▊       | 87/306 [00:05<00:12, 17.27it/s, Loss=-0.0202][A
+Training Epoch 3:  28%|██▊       | 87/306 [00:05<00:12, 17.27it/s, Loss=0.0702] [A
+Training Epoch 3:  29%|██▉       | 90/306 [00:05<00:12, 17.26it/s, Loss=0.0702][A
+Training Epoch 3:  29%|██▉       | 90/306 [00:05<00:12, 17.26it/s, Loss=-0.0461][A
+Training Epoch 3:  29%|██▉       | 90/306 [00:05<00:12, 17.26it/s, Loss=0.0568] [A
+Training Epoch 3:  29%|██▉       | 90/306 [00:05<00:12, 17.26it/s, Loss=0.0440][A
+Training Epoch 3:  30%|███       | 93/306 [00:05<00:12, 17.25it/s, Loss=0.0440][A
+Training Epoch 3:  30%|███       | 93/306 [00:05<00:12, 17.25it/s, Loss=0.0312][A
+Training Epoch 3:  30%|███       | 93/306 [00:05<00:12, 17.25it/s, Loss=0.0241][A
+Training Epoch 3:  30%|███       | 93/306 [00:05<00:12, 17.25it/s, Loss=0.0343][A
+Training Epoch 3:  31%|███▏      | 96/306 [00:05<00:12, 17.25it/s, Loss=0.0343][A
+Training Epoch 3:  31%|███▏      | 96/306 [00:05<00:12, 17.25it/s, Loss=0.1173][A
+Training Epoch 3:  31%|███▏      | 96/306 [00:05<00:12, 17.25it/s, Loss=-0.0256][A
+Training Epoch 3:  31%|███▏      | 96/306 [00:05<00:12, 17.25it/s, Loss=0.0944] [A
+Training Epoch 3:  32%|███▏      | 99/306 [00:05<00:12, 17.24it/s, Loss=0.0944][A
+Training Epoch 3:  32%|███▏      | 99/306 [00:05<00:12, 17.24it/s, Loss=-0.0070][A
+Training Epoch 3:  32%|███▏      | 99/306 [00:05<00:12, 17.24it/s, Loss=-0.0273][A
+Training Epoch 3:  32%|███▏      | 99/306 [00:05<00:12, 17.24it/s, Loss=-0.0010][A
+Training Epoch 3:  33%|███▎      | 102/306 [00:05<00:11, 17.24it/s, Loss=-0.0010][A
+Training Epoch 3:  33%|███▎      | 102/306 [00:06<00:11, 17.24it/s, Loss=0.0636] [A
+Training Epoch 3:  33%|███▎      | 102/306 [00:06<00:11, 17.24it/s, Loss=-0.0106][A
+Training Epoch 3:  33%|███▎      | 102/306 [00:06<00:11, 17.24it/s, Loss=0.0861] [A
+Training Epoch 3:  34%|███▍      | 105/306 [00:06<00:11, 17.24it/s, Loss=0.0861][A
+Training Epoch 3:  34%|███▍      | 105/306 [00:06<00:11, 17.24it/s, Loss=-0.0040][A
+Training Epoch 3:  34%|███▍      | 105/306 [00:06<00:11, 17.24it/s, Loss=0.0935] [A
+Training Epoch 3:  34%|███▍      | 105/306 [00:06<00:11, 17.24it/s, Loss=0.0257][A
+Training Epoch 3:  35%|███▌      | 108/306 [00:06<00:11, 17.26it/s, Loss=0.0257][A
+Training Epoch 3:  35%|███▌      | 108/306 [00:06<00:11, 17.26it/s, Loss=-0.0335][A
+Training Epoch 3:  35%|███▌      | 108/306 [00:06<00:11, 17.26it/s, Loss=-0.0014][A
+Training Epoch 3:  35%|███▌      | 108/306 [00:06<00:11, 17.26it/s, Loss=0.0347] [A
+Training Epoch 3:  36%|███▋      | 111/306 [00:06<00:11, 17.30it/s, Loss=0.0347][A
+Training Epoch 3:  36%|███▋      | 111/306 [00:06<00:11, 17.30it/s, Loss=0.0578][A
+Training Epoch 3:  36%|███▋      | 111/306 [00:06<00:11, 17.30it/s, Loss=-0.0835][A
+Training Epoch 3:  36%|███▋      | 111/306 [00:06<00:11, 17.30it/s, Loss=0.0224] [A
+Training Epoch 3:  37%|███▋      | 114/306 [00:06<00:11, 17.26it/s, Loss=0.0224][A
+Training Epoch 3:  37%|███▋      | 114/306 [00:06<00:11, 17.26it/s, Loss=-0.0157][A
+Training Epoch 3:  37%|███▋      | 114/306 [00:06<00:11, 17.26it/s, Loss=0.0623] [A
+Training Epoch 3:  37%|███▋      | 114/306 [00:06<00:11, 17.26it/s, Loss=0.0624][A
+Training Epoch 3:  38%|███▊      | 117/306 [00:06<00:10, 17.24it/s, Loss=0.0624][A
+Training Epoch 3:  38%|███▊      | 117/306 [00:06<00:10, 17.24it/s, Loss=-0.0282][A
+Training Epoch 3:  38%|███▊      | 117/306 [00:06<00:10, 17.24it/s, Loss=0.0526] [A
+Training Epoch 3:  38%|███▊      | 117/306 [00:07<00:10, 17.24it/s, Loss=-0.0111][A
+Training Epoch 3:  39%|███▉      | 120/306 [00:07<00:10, 17.24it/s, Loss=-0.0111][A
+Training Epoch 3:  39%|███▉      | 120/306 [00:07<00:10, 17.24it/s, Loss=0.0585] [A
+Training Epoch 3:  39%|███▉      | 120/306 [00:07<00:10, 17.24it/s, Loss=0.0573][A
+Training Epoch 3:  39%|███▉      | 120/306 [00:07<00:10, 17.24it/s, Loss=0.0356][A
+Training Epoch 3:  40%|████      | 123/306 [00:07<00:10, 17.21it/s, Loss=0.0356][A
+Training Epoch 3:  40%|████      | 123/306 [00:07<00:10, 17.21it/s, Loss=0.0541][A
+Training Epoch 3:  40%|████      | 123/306 [00:07<00:10, 17.21it/s, Loss=0.0053][A
+Training Epoch 3:  40%|████      | 123/306 [00:07<00:10, 17.21it/s, Loss=0.0472][A
+Training Epoch 3:  41%|████      | 126/306 [00:07<00:10, 17.69it/s, Loss=0.0472][A
+Training Epoch 3:  41%|████      | 126/306 [00:07<00:10, 17.69it/s, Loss=-0.0027][A
+Training Epoch 3:  41%|████      | 126/306 [00:07<00:10, 17.69it/s, Loss=0.0773] [A
+Training Epoch 3:  41%|████      | 126/306 [00:07<00:10, 17.69it/s, Loss=0.0208][A
+Training Epoch 3:  42%|████▏     | 129/306 [00:07<00:10, 17.46it/s, Loss=0.0208][A
+Training Epoch 3:  42%|████▏     | 129/306 [00:07<00:10, 17.46it/s, Loss=-0.0168][A
+Training Epoch 3:  42%|████▏     | 129/306 [00:07<00:10, 17.46it/s, Loss=-0.0009][A
+Training Epoch 3:  42%|████▏     | 129/306 [00:07<00:10, 17.46it/s, Loss=0.0126] [A
+Training Epoch 3:  43%|████▎     | 132/306 [00:07<00:10, 17.34it/s, Loss=0.0126][A
+Training Epoch 3:  43%|████▎     | 132/306 [00:07<00:10, 17.34it/s, Loss=0.0549][A
+Training Epoch 3:  43%|████▎     | 132/306 [00:07<00:10, 17.34it/s, Loss=0.0090][A
+Training Epoch 3:  43%|████▎     | 132/306 [00:07<00:10, 17.34it/s, Loss=-0.0110][A
+Training Epoch 3:  44%|████▍     | 135/306 [00:07<00:09, 17.30it/s, Loss=-0.0110][A
+Training Epoch 3:  44%|████▍     | 135/306 [00:07<00:09, 17.30it/s, Loss=-0.0071][A
+Training Epoch 3:  44%|████▍     | 135/306 [00:07<00:09, 17.30it/s, Loss=0.0085] [A
+Training Epoch 3:  44%|████▍     | 135/306 [00:08<00:09, 17.30it/s, Loss=-0.0135][A
+Training Epoch 3:  45%|████▌     | 138/306 [00:08<00:09, 17.27it/s, Loss=-0.0135][A
+Training Epoch 3:  45%|████▌     | 138/306 [00:08<00:09, 17.27it/s, Loss=0.0279] [A
+Training Epoch 3:  45%|████▌     | 138/306 [00:08<00:09, 17.27it/s, Loss=0.0654][A
+Training Epoch 3:  45%|████▌     | 138/306 [00:08<00:09, 17.27it/s, Loss=0.1178][A
+Training Epoch 3:  46%|████▌     | 141/306 [00:08<00:09, 17.21it/s, Loss=0.1178][A
+Training Epoch 3:  46%|████▌     | 141/306 [00:08<00:09, 17.21it/s, Loss=0.0457][A
+Training Epoch 3:  46%|████▌     | 141/306 [00:08<00:09, 17.21it/s, Loss=0.0207][A
+Training Epoch 3:  46%|████▌     | 141/306 [00:08<00:09, 17.21it/s, Loss=-0.0017][A
+Training Epoch 3:  47%|████▋     | 144/306 [00:08<00:09, 17.17it/s, Loss=-0.0017][A
+Training Epoch 3:  47%|████▋     | 144/306 [00:08<00:09, 17.17it/s, Loss=-0.0314][A
+Training Epoch 3:  47%|████▋     | 144/306 [00:08<00:09, 17.17it/s, Loss=-0.0616][A
+Training Epoch 3:  47%|████▋     | 144/306 [00:08<00:09, 17.17it/s, Loss=-0.1215][A
+Training Epoch 3:  48%|████▊     | 147/306 [00:08<00:09, 17.09it/s, Loss=-0.1215][A
+Training Epoch 3:  48%|████▊     | 147/306 [00:08<00:09, 17.09it/s, Loss=0.0418] [A
+Training Epoch 3:  48%|████▊     | 147/306 [00:08<00:09, 17.09it/s, Loss=-0.0034][A
+Training Epoch 3:  48%|████▊     | 147/306 [00:08<00:09, 17.09it/s, Loss=0.0722] [A
+Training Epoch 3:  49%|████▉     | 150/306 [00:08<00:09, 17.12it/s, Loss=0.0722][A
+Training Epoch 3:  49%|████▉     | 150/306 [00:08<00:09, 17.12it/s, Loss=0.0620][A
+Training Epoch 3:  49%|████▉     | 150/306 [00:08<00:09, 17.12it/s, Loss=0.0233][A
+Training Epoch 3:  49%|████▉     | 150/306 [00:08<00:09, 17.12it/s, Loss=0.0520][A
+Training Epoch 3:  50%|█████     | 153/306 [00:08<00:08, 17.11it/s, Loss=0.0520][A
+Training Epoch 3:  50%|█████     | 153/306 [00:08<00:08, 17.11it/s, Loss=-0.0836][A
+Training Epoch 3:  50%|█████     | 153/306 [00:09<00:08, 17.11it/s, Loss=0.0224] [A
+Training Epoch 3:  50%|█████     | 153/306 [00:09<00:08, 17.11it/s, Loss=0.0525][A
+Training Epoch 3:  51%|█████     | 156/306 [00:09<00:08, 17.03it/s, Loss=0.0525][A
+Training Epoch 3:  51%|█████     | 156/306 [00:09<00:08, 17.03it/s, Loss=0.0282][A
+Training Epoch 3:  51%|█████     | 156/306 [00:09<00:08, 17.03it/s, Loss=-0.0405][A
+Training Epoch 3:  51%|█████     | 156/306 [00:09<00:08, 17.03it/s, Loss=-0.0727][A
+Training Epoch 3:  52%|█████▏    | 159/306 [00:09<00:08, 17.09it/s, Loss=-0.0727][A
+Training Epoch 3:  52%|█████▏    | 159/306 [00:09<00:08, 17.09it/s, Loss=-0.0137][A
+Training Epoch 3:  52%|█████▏    | 159/306 [00:09<00:08, 17.09it/s, Loss=-0.0683][A
+Training Epoch 3:  52%|█████▏    | 159/306 [00:09<00:08, 17.09it/s, Loss=-0.0516][A
+Training Epoch 3:  53%|█████▎    | 162/306 [00:09<00:08, 17.11it/s, Loss=-0.0516][A
+Training Epoch 3:  53%|█████▎    | 162/306 [00:09<00:08, 17.11it/s, Loss=0.0328] [A
+Training Epoch 3:  53%|█████▎    | 162/306 [00:09<00:08, 17.11it/s, Loss=-0.0959][A
+Training Epoch 3:  53%|█████▎    | 162/306 [00:09<00:08, 17.11it/s, Loss=0.0251] [A
+Training Epoch 3:  54%|█████▍    | 165/306 [00:09<00:08, 17.14it/s, Loss=0.0251][A
+Training Epoch 3:  54%|█████▍    | 165/306 [00:09<00:08, 17.14it/s, Loss=-0.0055][A
+Training Epoch 3:  54%|█████▍    | 165/306 [00:09<00:08, 17.14it/s, Loss=0.0281] [A
+Training Epoch 3:  54%|█████▍    | 165/306 [00:09<00:08, 17.14it/s, Loss=-0.0130][A
+Training Epoch 3:  55%|█████▍    | 168/306 [00:09<00:08, 17.21it/s, Loss=-0.0130][A
+Training Epoch 3:  55%|█████▍    | 168/306 [00:09<00:08, 17.21it/s, Loss=0.0666] [A
+Training Epoch 3:  55%|█████▍    | 168/306 [00:09<00:08, 17.21it/s, Loss=-0.1232][A
+Training Epoch 3:  55%|█████▍    | 168/306 [00:09<00:08, 17.21it/s, Loss=-0.0352][A
+Training Epoch 3:  56%|█████▌    | 171/306 [00:09<00:07, 17.16it/s, Loss=-0.0352][A
+Training Epoch 3:  56%|█████▌    | 171/306 [00:10<00:07, 17.16it/s, Loss=0.0145] [A
+Training Epoch 3:  56%|█████▌    | 171/306 [00:10<00:07, 17.16it/s, Loss=0.0325][A
+Training Epoch 3:  56%|█████▌    | 171/306 [00:10<00:07, 17.16it/s, Loss=0.0433][A
+Training Epoch 3:  57%|█████▋    | 174/306 [00:10<00:07, 17.12it/s, Loss=0.0433][A
+Training Epoch 3:  57%|█████▋    | 174/306 [00:10<00:07, 17.12it/s, Loss=0.1653][A
+Training Epoch 3:  57%|█████▋    | 174/306 [00:10<00:07, 17.12it/s, Loss=0.0721][A
+Training Epoch 3:  57%|█████▋    | 174/306 [00:10<00:07, 17.12it/s, Loss=0.0928][A
+Training Epoch 3:  58%|█████▊    | 177/306 [00:10<00:07, 17.17it/s, Loss=0.0928][A
+Training Epoch 3:  58%|█████▊    | 177/306 [00:10<00:07, 17.17it/s, Loss=-0.0020][A
+Training Epoch 3:  58%|█████▊    | 177/306 [00:10<00:07, 17.17it/s, Loss=0.0313] [A
+Training Epoch 3:  58%|█████▊    | 177/306 [00:10<00:07, 17.17it/s, Loss=-0.0475][A
+Training Epoch 3:  59%|█████▉    | 180/306 [00:10<00:07, 17.09it/s, Loss=-0.0475][A
+Training Epoch 3:  59%|█████▉    | 180/306 [00:10<00:07, 17.09it/s, Loss=0.0518] [A
+Training Epoch 3:  59%|█████▉    | 180/306 [00:10<00:07, 17.09it/s, Loss=0.0744][A
+Training Epoch 3:  59%|█████▉    | 180/306 [00:10<00:07, 17.09it/s, Loss=0.0086][A
+Training Epoch 3:  60%|█████▉    | 183/306 [00:10<00:07, 17.04it/s, Loss=0.0086][A
+Training Epoch 3:  60%|█████▉    | 183/306 [00:10<00:07, 17.04it/s, Loss=0.0839][A
+Training Epoch 3:  60%|█████▉    | 183/306 [00:10<00:07, 17.04it/s, Loss=0.1077][A
+Training Epoch 3:  60%|█████▉    | 183/306 [00:10<00:07, 17.04it/s, Loss=0.0314][A
+Training Epoch 3:  61%|██████    | 186/306 [00:10<00:07, 17.08it/s, Loss=0.0314][A
+Training Epoch 3:  61%|██████    | 186/306 [00:10<00:07, 17.08it/s, Loss=0.0682][A
+Training Epoch 3:  61%|██████    | 186/306 [00:10<00:07, 17.08it/s, Loss=0.0910][A
+Training Epoch 3:  61%|██████    | 186/306 [00:11<00:07, 17.08it/s, Loss=0.0700][A
+Training Epoch 3:  62%|██████▏   | 189/306 [00:11<00:06, 17.07it/s, Loss=0.0700][A
+Training Epoch 3:  62%|██████▏   | 189/306 [00:11<00:06, 17.07it/s, Loss=0.0359][A
+Training Epoch 3:  62%|██████▏   | 189/306 [00:11<00:06, 17.07it/s, Loss=0.0708][A
+Training Epoch 3:  62%|██████▏   | 189/306 [00:11<00:06, 17.07it/s, Loss=0.0524][A
+Training Epoch 3:  63%|██████▎   | 192/306 [00:11<00:06, 17.08it/s, Loss=0.0524][A
+Training Epoch 3:  63%|██████▎   | 192/306 [00:11<00:06, 17.08it/s, Loss=0.1424][A
+Training Epoch 3:  63%|██████▎   | 192/306 [00:11<00:06, 17.08it/s, Loss=0.1300][A
+Training Epoch 3:  63%|██████▎   | 192/306 [00:11<00:06, 17.08it/s, Loss=-0.0089][A
+Training Epoch 3:  64%|██████▎   | 195/306 [00:11<00:06, 17.12it/s, Loss=-0.0089][A
+Training Epoch 3:  64%|██████▎   | 195/306 [00:11<00:06, 17.12it/s, Loss=0.1726] [A
+Training Epoch 3:  64%|██████▎   | 195/306 [00:11<00:06, 17.12it/s, Loss=0.0135][A
+Training Epoch 3:  64%|██████▎   | 195/306 [00:11<00:06, 17.12it/s, Loss=0.0507][A
+Training Epoch 3:  65%|██████▍   | 198/306 [00:11<00:06, 17.15it/s, Loss=0.0507][A
+Training Epoch 3:  65%|██████▍   | 198/306 [00:11<00:06, 17.15it/s, Loss=0.1668][A
+Training Epoch 3:  65%|██████▍   | 198/306 [00:11<00:06, 17.15it/s, Loss=0.0377][A
+Training Epoch 3:  65%|██████▍   | 198/306 [00:11<00:06, 17.15it/s, Loss=0.0108][A
+Training Epoch 3:  66%|██████▌   | 201/306 [00:11<00:06, 17.20it/s, Loss=0.0108][A
+Training Epoch 3:  66%|██████▌   | 201/306 [00:11<00:06, 17.20it/s, Loss=0.0442][A
+Training Epoch 3:  66%|██████▌   | 201/306 [00:11<00:06, 17.20it/s, Loss=0.0462][A
+Training Epoch 3:  66%|██████▌   | 201/306 [00:11<00:06, 17.20it/s, Loss=0.0498][A
+Training Epoch 3:  67%|██████▋   | 204/306 [00:11<00:05, 17.21it/s, Loss=0.0498][A
+Training Epoch 3:  67%|██████▋   | 204/306 [00:11<00:05, 17.21it/s, Loss=0.1092][A
+Training Epoch 3:  67%|██████▋   | 204/306 [00:11<00:05, 17.21it/s, Loss=-0.0004][A
+Training Epoch 3:  67%|██████▋   | 204/306 [00:12<00:05, 17.21it/s, Loss=0.0434] [A
+Training Epoch 3:  68%|██████▊   | 207/306 [00:12<00:05, 17.24it/s, Loss=0.0434][A
+Training Epoch 3:  68%|██████▊   | 207/306 [00:12<00:05, 17.24it/s, Loss=0.0079][A
+Training Epoch 3:  68%|██████▊   | 207/306 [00:12<00:05, 17.24it/s, Loss=0.0469][A
+Training Epoch 3:  68%|██████▊   | 207/306 [00:12<00:05, 17.24it/s, Loss=-0.0159][A
+Training Epoch 3:  69%|██████▊   | 210/306 [00:12<00:05, 17.23it/s, Loss=-0.0159][A
+Training Epoch 3:  69%|██████▊   | 210/306 [00:12<00:05, 17.23it/s, Loss=0.1011] [A
+Training Epoch 3:  69%|██████▊   | 210/306 [00:12<00:05, 17.23it/s, Loss=0.0236][A
+Training Epoch 3:  69%|██████▊   | 210/306 [00:12<00:05, 17.23it/s, Loss=0.1253][A
+Training Epoch 3:  70%|██████▉   | 213/306 [00:12<00:05, 17.22it/s, Loss=0.1253][A
+Training Epoch 3:  70%|██████▉   | 213/306 [00:12<00:05, 17.22it/s, Loss=0.0777][A
+Training Epoch 3:  70%|██████▉   | 213/306 [00:12<00:05, 17.22it/s, Loss=-0.0445][A
+Training Epoch 3:  70%|██████▉   | 213/306 [00:12<00:05, 17.22it/s, Loss=0.0011] [A
+Training Epoch 3:  71%|███████   | 216/306 [00:12<00:05, 17.22it/s, Loss=0.0011][A
+Training Epoch 3:  71%|███████   | 216/306 [00:12<00:05, 17.22it/s, Loss=0.1063][A
+Training Epoch 3:  71%|███████   | 216/306 [00:12<00:05, 17.22it/s, Loss=0.0019][A
+Training Epoch 3:  71%|███████   | 216/306 [00:12<00:05, 17.22it/s, Loss=0.0204][A
+Training Epoch 3:  72%|███████▏  | 219/306 [00:12<00:05, 17.21it/s, Loss=0.0204][A
+Training Epoch 3:  72%|███████▏  | 219/306 [00:12<00:05, 17.21it/s, Loss=-0.0741][A
+Training Epoch 3:  72%|███████▏  | 219/306 [00:12<00:05, 17.21it/s, Loss=0.1015] [A
+Training Epoch 3:  72%|███████▏  | 219/306 [00:12<00:05, 17.21it/s, Loss=-0.1023][A
+Training Epoch 3:  73%|███████▎  | 222/306 [00:12<00:04, 17.28it/s, Loss=-0.1023][A
+Training Epoch 3:  73%|███████▎  | 222/306 [00:12<00:04, 17.28it/s, Loss=0.0763] [A
+Training Epoch 3:  73%|███████▎  | 222/306 [00:13<00:04, 17.28it/s, Loss=-0.0159][A
+Training Epoch 3:  73%|███████▎  | 222/306 [00:13<00:04, 17.28it/s, Loss=0.0066] [A
+Training Epoch 3:  74%|███████▎  | 225/306 [00:13<00:04, 17.28it/s, Loss=0.0066][A
+Training Epoch 3:  74%|███████▎  | 225/306 [00:13<00:04, 17.28it/s, Loss=0.0419][A
+Training Epoch 3:  74%|███████▎  | 225/306 [00:13<00:04, 17.28it/s, Loss=-0.0295][A
+Training Epoch 3:  74%|███████▎  | 225/306 [00:13<00:04, 17.28it/s, Loss=0.0265] [A
+Training Epoch 3:  75%|███████▍  | 228/306 [00:13<00:04, 18.77it/s, Loss=0.0265][A
+Training Epoch 3:  75%|███████▍  | 228/306 [00:13<00:04, 18.77it/s, Loss=0.0336][A
+Training Epoch 3:  75%|███████▍  | 228/306 [00:13<00:04, 18.77it/s, Loss=0.0101][A
+Training Epoch 3:  75%|███████▍  | 228/306 [00:13<00:04, 18.77it/s, Loss=0.0303][A
+Training Epoch 3:  75%|███████▌  | 231/306 [00:13<00:03, 18.92it/s, Loss=0.0303][A
+Training Epoch 3:  75%|███████▌  | 231/306 [00:13<00:03, 18.92it/s, Loss=-0.0085][A
+Training Epoch 3:  75%|███████▌  | 231/306 [00:13<00:03, 18.92it/s, Loss=0.0364] [A
+Training Epoch 3:  75%|███████▌  | 231/306 [00:13<00:03, 18.92it/s, Loss=0.1091][A
+Training Epoch 3:  76%|███████▋  | 234/306 [00:13<00:03, 18.22it/s, Loss=0.1091][A
+Training Epoch 3:  76%|███████▋  | 234/306 [00:13<00:03, 18.22it/s, Loss=0.0047][A
+Training Epoch 3:  76%|███████▋  | 234/306 [00:13<00:03, 18.22it/s, Loss=0.0758][A
+Training Epoch 3:  76%|███████▋  | 234/306 [00:13<00:03, 18.22it/s, Loss=-0.0344][A
+Training Epoch 3:  77%|███████▋  | 237/306 [00:13<00:03, 17.91it/s, Loss=-0.0344][A
+Training Epoch 3:  77%|███████▋  | 237/306 [00:13<00:03, 17.91it/s, Loss=0.0548] [A
+Training Epoch 3:  77%|███████▋  | 237/306 [00:13<00:03, 17.91it/s, Loss=0.0198][A
+Training Epoch 3:  77%|███████▋  | 237/306 [00:13<00:03, 17.91it/s, Loss=0.0159][A
+Training Epoch 3:  78%|███████▊  | 240/306 [00:13<00:03, 17.64it/s, Loss=0.0159][A
+Training Epoch 3:  78%|███████▊  | 240/306 [00:13<00:03, 17.64it/s, Loss=0.0062][A
+Training Epoch 3:  78%|███████▊  | 240/306 [00:14<00:03, 17.64it/s, Loss=-0.0232][A
+Training Epoch 3:  78%|███████▊  | 240/306 [00:14<00:03, 17.64it/s, Loss=0.0520] [A
+Training Epoch 3:  79%|███████▉  | 243/306 [00:14<00:03, 17.45it/s, Loss=0.0520][A
+Training Epoch 3:  79%|███████▉  | 243/306 [00:14<00:03, 17.45it/s, Loss=-0.0222][A
+Training Epoch 3:  79%|███████▉  | 243/306 [00:14<00:03, 17.45it/s, Loss=0.0573] [A
+Training Epoch 3:  79%|███████▉  | 243/306 [00:14<00:03, 17.45it/s, Loss=0.0362][A
+Training Epoch 3:  80%|████████  | 246/306 [00:14<00:03, 17.36it/s, Loss=0.0362][A
+Training Epoch 3:  80%|████████  | 246/306 [00:14<00:03, 17.36it/s, Loss=0.0438][A
+Training Epoch 3:  80%|████████  | 246/306 [00:14<00:03, 17.36it/s, Loss=-0.0037][A
+Training Epoch 3:  80%|████████  | 246/306 [00:14<00:03, 17.36it/s, Loss=-0.0645][A
+Training Epoch 3:  81%|████████▏ | 249/306 [00:14<00:03, 17.32it/s, Loss=-0.0645][A
+Training Epoch 3:  81%|████████▏ | 249/306 [00:14<00:03, 17.32it/s, Loss=-0.0114][A
+Training Epoch 3:  81%|████████▏ | 249/306 [00:14<00:03, 17.32it/s, Loss=-0.0459][A
+Training Epoch 3:  81%|████████▏ | 249/306 [00:14<00:03, 17.32it/s, Loss=0.0283] [A
+Training Epoch 3:  82%|████████▏ | 252/306 [00:14<00:03, 17.28it/s, Loss=0.0283][A
+Training Epoch 3:  82%|████████▏ | 252/306 [00:14<00:03, 17.28it/s, Loss=-0.0324][A
+Training Epoch 3:  82%|████████▏ | 252/306 [00:14<00:03, 17.28it/s, Loss=0.0052] [A
+Training Epoch 3:  82%|████████▏ | 252/306 [00:14<00:03, 17.28it/s, Loss=-0.0672][A
+Training Epoch 3:  83%|████████▎ | 255/306 [00:14<00:02, 17.29it/s, Loss=-0.0672][A
+Training Epoch 3:  83%|████████▎ | 255/306 [00:14<00:02, 17.29it/s, Loss=-0.0240][A
+Training Epoch 3:  83%|████████▎ | 255/306 [00:14<00:02, 17.29it/s, Loss=0.0080] [A
+Training Epoch 3:  83%|████████▎ | 255/306 [00:14<00:02, 17.29it/s, Loss=0.0043][A
+Training Epoch 3:  84%|████████▍ | 258/306 [00:14<00:02, 17.26it/s, Loss=0.0043][A
+Training Epoch 3:  84%|████████▍ | 258/306 [00:15<00:02, 17.26it/s, Loss=0.0750][A
+Training Epoch 3:  84%|████████▍ | 258/306 [00:15<00:02, 17.26it/s, Loss=0.0030][A
+Training Epoch 3:  84%|████████▍ | 258/306 [00:15<00:02, 17.26it/s, Loss=0.0141][A
+Training Epoch 3:  85%|████████▌ | 261/306 [00:15<00:02, 17.22it/s, Loss=0.0141][A
+Training Epoch 3:  85%|████████▌ | 261/306 [00:15<00:02, 17.22it/s, Loss=-0.0039][A
+Training Epoch 3:  85%|████████▌ | 261/306 [00:15<00:02, 17.22it/s, Loss=-0.0289][A
+Training Epoch 3:  85%|████████▌ | 261/306 [00:15<00:02, 17.22it/s, Loss=-0.0049][A
+Training Epoch 3:  86%|████████▋ | 264/306 [00:15<00:02, 17.28it/s, Loss=-0.0049][A
+Training Epoch 3:  86%|████████▋ | 264/306 [00:15<00:02, 17.28it/s, Loss=0.0350] [A
+Training Epoch 3:  86%|████████▋ | 264/306 [00:15<00:02, 17.28it/s, Loss=-0.0473][A
+Training Epoch 3:  86%|████████▋ | 264/306 [00:15<00:02, 17.28it/s, Loss=0.0274] [A
+Training Epoch 3:  87%|████████▋ | 267/306 [00:15<00:02, 17.25it/s, Loss=0.0274][A
+Training Epoch 3:  87%|████████▋ | 267/306 [00:15<00:02, 17.25it/s, Loss=0.0036][A
+Training Epoch 3:  87%|████████▋ | 267/306 [00:15<00:02, 17.25it/s, Loss=-0.0401][A
+Training Epoch 3:  87%|████████▋ | 267/306 [00:15<00:02, 17.25it/s, Loss=-0.0307][A
+Training Epoch 3:  88%|████████▊ | 270/306 [00:15<00:02, 17.25it/s, Loss=-0.0307][A
+Training Epoch 3:  88%|████████▊ | 270/306 [00:15<00:02, 17.25it/s, Loss=-0.0631][A
+Training Epoch 3:  88%|████████▊ | 270/306 [00:15<00:02, 17.25it/s, Loss=-0.0415][A
+Training Epoch 3:  88%|████████▊ | 270/306 [00:15<00:02, 17.25it/s, Loss=0.0000] [A
+Training Epoch 3:  89%|████████▉ | 273/306 [00:15<00:01, 17.28it/s, Loss=0.0000][A
+Training Epoch 3:  89%|████████▉ | 273/306 [00:15<00:01, 17.28it/s, Loss=-0.1260][A
+Training Epoch 3:  89%|████████▉ | 273/306 [00:15<00:01, 17.28it/s, Loss=-0.0679][A
+Training Epoch 3:  89%|████████▉ | 273/306 [00:16<00:01, 17.28it/s, Loss=-0.0030][A
+Training Epoch 3:  90%|█████████ | 276/306 [00:16<00:01, 17.43it/s, Loss=-0.0030][A
+Training Epoch 3:  90%|█████████ | 276/306 [00:16<00:01, 17.43it/s, Loss=-0.0685][A
+Training Epoch 3:  90%|█████████ | 276/306 [00:16<00:01, 17.43it/s, Loss=-0.0945][A
+Training Epoch 3:  90%|█████████ | 276/306 [00:16<00:01, 17.43it/s, Loss=-0.0249][A
+Training Epoch 3:  91%|█████████ | 279/306 [00:16<00:01, 17.56it/s, Loss=-0.0249][A
+Training Epoch 3:  91%|█████████ | 279/306 [00:16<00:01, 17.56it/s, Loss=-0.0509][A
+Training Epoch 3:  91%|█████████ | 279/306 [00:16<00:01, 17.56it/s, Loss=-0.0154][A
+Training Epoch 3:  91%|█████████ | 279/306 [00:16<00:01, 17.56it/s, Loss=0.0440] [A
+Training Epoch 3:  92%|█████████▏| 282/306 [00:16<00:01, 17.76it/s, Loss=0.0440][A
+Training Epoch 3:  92%|█████████▏| 282/306 [00:16<00:01, 17.76it/s, Loss=-0.0532][A
+Training Epoch 3:  92%|█████████▏| 282/306 [00:16<00:01, 17.76it/s, Loss=0.0176] [A
+Training Epoch 3:  92%|█████████▏| 282/306 [00:16<00:01, 17.76it/s, Loss=-0.0269][A
+Training Epoch 3:  93%|█████████▎| 285/306 [00:16<00:01, 17.88it/s, Loss=-0.0269][A
+Training Epoch 3:  93%|█████████▎| 285/306 [00:16<00:01, 17.88it/s, Loss=-0.0749][A
+Training Epoch 3:  93%|█████████▎| 285/306 [00:16<00:01, 17.88it/s, Loss=0.0423] [A
+Training Epoch 3:  93%|█████████▎| 285/306 [00:16<00:01, 17.88it/s, Loss=0.0131][A
+Training Epoch 3:  94%|█████████▍| 288/306 [00:16<00:01, 17.96it/s, Loss=0.0131][A
+Training Epoch 3:  94%|█████████▍| 288/306 [00:16<00:01, 17.96it/s, Loss=-0.0768][A
+Training Epoch 3:  94%|█████████▍| 288/306 [00:16<00:01, 17.96it/s, Loss=-0.0047][A
+Training Epoch 3:  94%|█████████▍| 288/306 [00:16<00:01, 17.96it/s, Loss=-0.0660][A
+Training Epoch 3:  95%|█████████▌| 291/306 [00:16<00:00, 18.02it/s, Loss=-0.0660][A
+Training Epoch 3:  95%|█████████▌| 291/306 [00:16<00:00, 18.02it/s, Loss=0.0305] [A
+Training Epoch 3:  95%|█████████▌| 291/306 [00:16<00:00, 18.02it/s, Loss=0.0250][A
+Training Epoch 3:  95%|█████████▌| 291/306 [00:17<00:00, 18.02it/s, Loss=0.0468][A
+Training Epoch 3:  96%|█████████▌| 294/306 [00:17<00:00, 17.97it/s, Loss=0.0468][A
+Training Epoch 3:  96%|█████████▌| 294/306 [00:17<00:00, 17.97it/s, Loss=-0.0089][A
+Training Epoch 3:  96%|█████████▌| 294/306 [00:17<00:00, 17.97it/s, Loss=0.0089] [A
+Training Epoch 3:  96%|█████████▌| 294/306 [00:17<00:00, 17.97it/s, Loss=0.0019][A
+Training Epoch 3:  97%|█████████▋| 297/306 [00:17<00:00, 17.87it/s, Loss=0.0019][A
+Training Epoch 3:  97%|█████████▋| 297/306 [00:17<00:00, 17.87it/s, Loss=-0.0180][A
+Training Epoch 3:  97%|█████████▋| 297/306 [00:17<00:00, 17.87it/s, Loss=-0.1081][A
+Training Epoch 3:  97%|█████████▋| 297/306 [00:17<00:00, 17.87it/s, Loss=-0.0682][A
+Training Epoch 3:  98%|█████████▊| 300/306 [00:17<00:00, 17.90it/s, Loss=-0.0682][A
+Training Epoch 3:  98%|█████████▊| 300/306 [00:17<00:00, 17.90it/s, Loss=-0.0135][A
+Training Epoch 3:  98%|█████████▊| 300/306 [00:17<00:00, 17.90it/s, Loss=-0.0344][A
+Training Epoch 3:  98%|█████████▊| 300/306 [00:17<00:00, 17.90it/s, Loss=-0.0964][A
+Training Epoch 3:  99%|█████████▉| 303/306 [00:17<00:00, 17.90it/s, Loss=-0.0964][A
+Training Epoch 3:  99%|█████████▉| 303/306 [00:17<00:00, 17.90it/s, Loss=-0.0239][A
+Training Epoch 3:  99%|█████████▉| 303/306 [00:17<00:00, 17.90it/s, Loss=0.0029] [A
+Training Epoch 3:  99%|█████████▉| 303/306 [00:17<00:00, 17.90it/s, Loss=-0.0236][A
+Training Epoch 3: 100%|██████████| 306/306 [00:17<00:00, 17.89it/s, Loss=-0.0236][A
+                                                                                 [AINFO - optimized_trading_system -    📊 Predictions: DOWN=0, NEUTRAL=4721, UP=0
+INFO - optimized_trading_system -    📊 Targets:     DOWN=1402, NEUTRAL=1541, UP=1778
+WARNING - optimized_trading_system -    ⚠️  CLASS COLLAPSE DETECTED! Dominant class 1 has 100.0% of predictions (entropy: -0.000)
+INFO - optimized_trading_system - 
+================================================================================
+INFO - optimized_trading_system - 📊 EPOCH 3/5 - tft
+INFO - optimized_trading_system - ================================================================================
+INFO - optimized_trading_system - ⏱️  Progress: 60.0% | ETA: 2025-10-05 01:37:04.795051
+INFO - optimized_trading_system - 📈 Training - Loss: 0.0154
+INFO - optimized_trading_system - 📉 Validation - Loss: -0.2197 | Best: -0.2197
+INFO - optimized_trading_system - 🎯 Direction Accuracy: 0.3264
+INFO - optimized_trading_system - 🔄 Stage: direction_only
+INFO - optimized_trading_system - 💾 Memory: GPU: 0.59GB/2.28GB
+INFO - optimized_trading_system - ⏰ Epoch Time: 26.76s | No Improvement: 0
+Training Progress:  40%|████      | 2/5 [01:20<01:25, 28.65s/it, val_loss=-0.2197, best=-0.2197, dir_acc=0.326, ETA=01:37:04]Training Progress:  60%|██████    | 3/5 [01:20<00:48, 24.21s/it, val_loss=-0.2197, best=-0.2197, dir_acc=0.326, ETA=01:37:04]INFO - utils.training_utils - Epoch 2 Metrics:
+INFO - utils.training_utils -   Train Loss: 0.0154
+INFO - utils.training_utils -   Val Loss: -0.2197
+INFO - utils.training_utils -   Val Accuracy: 0.3264
+INFO - utils.training_utils -   Balanced Accuracy: 0.3333
+INFO - utils.training_utils -   Macro F1: 0.1641
+INFO - utils.training_utils -   Matthews CC: 0.0000
+INFO - utils.training_utils -   Prediction Entropy: -0.000
+WARNING - utils.training_utils -   ⚠️  Class collapse detected!
+INFO - optimized_trading_system - 💾 NEW BEST MODEL! Val Loss: -0.2197
+
+Training Epoch 4:   0%|          | 0/306 [00:00<?, ?it/s][A
+Training Epoch 4:   0%|          | 0/306 [00:00<?, ?it/s, Loss=-0.0171][A
+Training Epoch 4:   0%|          | 0/306 [00:00<?, ?it/s, Loss=0.0433] [A
+Training Epoch 4:   1%|          | 2/306 [00:00<00:23, 13.11it/s, Loss=0.0433][A
+Training Epoch 4:   1%|          | 2/306 [00:00<00:23, 13.11it/s, Loss=0.0184][A
+Training Epoch 4:   1%|          | 2/306 [00:00<00:23, 13.11it/s, Loss=-0.0027][A
+Training Epoch 4:   1%|▏         | 4/306 [00:00<00:23, 12.67it/s, Loss=-0.0027][A
+Training Epoch 4:   1%|▏         | 4/306 [00:00<00:23, 12.67it/s, Loss=0.0870] [A
+Training Epoch 4:   1%|▏         | 4/306 [00:00<00:23, 12.67it/s, Loss=0.0878][A
+Training Epoch 4:   2%|▏         | 6/306 [00:00<00:22, 13.61it/s, Loss=0.0878][A
+Training Epoch 4:   2%|▏         | 6/306 [00:00<00:22, 13.61it/s, Loss=-0.0783][A
+Training Epoch 4:   2%|▏         | 6/306 [00:00<00:22, 13.61it/s, Loss=0.0464] [A
+Training Epoch 4:   2%|▏         | 6/306 [00:00<00:22, 13.61it/s, Loss=-0.0105][A
+Training Epoch 4:   3%|▎         | 9/306 [00:00<00:19, 14.93it/s, Loss=-0.0105][A
+Training Epoch 4:   3%|▎         | 9/306 [00:00<00:19, 14.93it/s, Loss=-0.0266][A
+Training Epoch 4:   3%|▎         | 9/306 [00:00<00:19, 14.93it/s, Loss=-0.0125][A
+Training Epoch 4:   3%|▎         | 9/306 [00:00<00:19, 14.93it/s, Loss=-0.0303][A
+Training Epoch 4:   4%|▍         | 12/306 [00:00<00:18, 16.27it/s, Loss=-0.0303][A
+Training Epoch 4:   4%|▍         | 12/306 [00:00<00:18, 16.27it/s, Loss=0.0219] [A
+Training Epoch 4:   4%|▍         | 12/306 [00:00<00:18, 16.27it/s, Loss=-0.0790][A
+Training Epoch 4:   4%|▍         | 12/306 [00:00<00:18, 16.27it/s, Loss=0.0438] [A
+Training Epoch 4:   5%|▍         | 15/306 [00:00<00:17, 16.75it/s, Loss=0.0438][A
+Training Epoch 4:   5%|▍         | 15/306 [00:01<00:17, 16.75it/s, Loss=-0.0640][A
+Training Epoch 4:   5%|▍         | 15/306 [00:01<00:17, 16.75it/s, Loss=-0.0370][A
+Training Epoch 4:   5%|▍         | 15/306 [00:01<00:17, 16.75it/s, Loss=0.0031] [A
+Training Epoch 4:   6%|▌         | 18/306 [00:01<00:17, 16.81it/s, Loss=0.0031][A
+Training Epoch 4:   6%|▌         | 18/306 [00:01<00:17, 16.81it/s, Loss=-0.0559][A
+Training Epoch 4:   6%|▌         | 18/306 [00:01<00:17, 16.81it/s, Loss=-0.0487][A
+Training Epoch 4:   6%|▌         | 18/306 [00:01<00:17, 16.81it/s, Loss=-0.0083][A
+Training Epoch 4:   7%|▋         | 21/306 [00:01<00:16, 16.78it/s, Loss=-0.0083][A
+Training Epoch 4:   7%|▋         | 21/306 [00:01<00:16, 16.78it/s, Loss=-0.0128][A
+Training Epoch 4:   7%|▋         | 21/306 [00:01<00:16, 16.78it/s, Loss=0.0314] [A
+Training Epoch 4:   7%|▋         | 21/306 [00:01<00:16, 16.78it/s, Loss=0.0124][A
+Training Epoch 4:   8%|▊         | 24/306 [00:01<00:16, 16.81it/s, Loss=0.0124][A
+Training Epoch 4:   8%|▊         | 24/306 [00:01<00:16, 16.81it/s, Loss=0.0079][A
+Training Epoch 4:   8%|▊         | 24/306 [00:01<00:16, 16.81it/s, Loss=-0.0048][A
+Training Epoch 4:   8%|▊         | 24/306 [00:01<00:16, 16.81it/s, Loss=0.0406] [A
+Training Epoch 4:   9%|▉         | 27/306 [00:01<00:14, 18.61it/s, Loss=0.0406][A
+Training Epoch 4:   9%|▉         | 27/306 [00:01<00:14, 18.61it/s, Loss=-0.0412][A
+Training Epoch 4:   9%|▉         | 27/306 [00:01<00:14, 18.61it/s, Loss=-0.0575][A
+Training Epoch 4:   9%|▉         | 27/306 [00:01<00:14, 18.61it/s, Loss=0.0198] [A
+Training Epoch 4:  10%|▉         | 30/306 [00:01<00:14, 18.61it/s, Loss=0.0198][A
+Training Epoch 4:  10%|▉         | 30/306 [00:01<00:14, 18.61it/s, Loss=-0.0203][A
+Training Epoch 4:  10%|▉         | 30/306 [00:01<00:14, 18.61it/s, Loss=0.0108] [A
+Training Epoch 4:  10%|▉         | 30/306 [00:01<00:14, 18.61it/s, Loss=-0.0008][A
+Training Epoch 4:  11%|█         | 33/306 [00:01<00:14, 18.24it/s, Loss=-0.0008][A
+Training Epoch 4:  11%|█         | 33/306 [00:01<00:14, 18.24it/s, Loss=-0.0565][A
+Training Epoch 4:  11%|█         | 33/306 [00:02<00:14, 18.24it/s, Loss=0.0105] [A
+Training Epoch 4:  11%|█         | 33/306 [00:02<00:14, 18.24it/s, Loss=-0.0129][A
+Training Epoch 4:  12%|█▏        | 36/306 [00:02<00:14, 18.00it/s, Loss=-0.0129][A
+Training Epoch 4:  12%|█▏        | 36/306 [00:02<00:14, 18.00it/s, Loss=-0.0040][A
+Training Epoch 4:  12%|█▏        | 36/306 [00:02<00:14, 18.00it/s, Loss=0.0011] [A
+Training Epoch 4:  12%|█▏        | 36/306 [00:02<00:14, 18.00it/s, Loss=-0.0604][A
+Training Epoch 4:  13%|█▎        | 39/306 [00:02<00:15, 17.72it/s, Loss=-0.0604][A
+Training Epoch 4:  13%|█▎        | 39/306 [00:02<00:15, 17.72it/s, Loss=0.0421] [A
+Training Epoch 4:  13%|█▎        | 39/306 [00:02<00:15, 17.72it/s, Loss=-0.1099][A
+Training Epoch 4:  13%|█▎        | 39/306 [00:02<00:15, 17.72it/s, Loss=-0.0094][A
+Training Epoch 4:  14%|█▎        | 42/306 [00:02<00:15, 17.58it/s, Loss=-0.0094][A
+Training Epoch 4:  14%|█▎        | 42/306 [00:02<00:15, 17.58it/s, Loss=-0.0750][A
+Training Epoch 4:  14%|█▎        | 42/306 [00:02<00:15, 17.58it/s, Loss=-0.0887][A
+Training Epoch 4:  14%|█▎        | 42/306 [00:02<00:15, 17.58it/s, Loss=0.0264] [A
+Training Epoch 4:  15%|█▍        | 45/306 [00:02<00:14, 17.46it/s, Loss=0.0264][A
+Training Epoch 4:  15%|█▍        | 45/306 [00:02<00:14, 17.46it/s, Loss=-0.1068][A
+Training Epoch 4:  15%|█▍        | 45/306 [00:02<00:14, 17.46it/s, Loss=-0.0396][A
+Training Epoch 4:  15%|█▍        | 45/306 [00:02<00:14, 17.46it/s, Loss=-0.0270][A
+Training Epoch 4:  16%|█▌        | 48/306 [00:02<00:14, 17.41it/s, Loss=-0.0270][A
+Training Epoch 4:  16%|█▌        | 48/306 [00:02<00:14, 17.41it/s, Loss=-0.0049][A
+Training Epoch 4:  16%|█▌        | 48/306 [00:02<00:14, 17.41it/s, Loss=0.0954] [A
+Training Epoch 4:  16%|█▌        | 48/306 [00:02<00:14, 17.41it/s, Loss=-0.0400][A
+Training Epoch 4:  17%|█▋        | 51/306 [00:02<00:14, 17.32it/s, Loss=-0.0400][A
+Training Epoch 4:  17%|█▋        | 51/306 [00:03<00:14, 17.32it/s, Loss=0.0955] [A
+Training Epoch 4:  17%|█▋        | 51/306 [00:03<00:14, 17.32it/s, Loss=-0.0573][A
+Training Epoch 4:  17%|█▋        | 51/306 [00:03<00:14, 17.32it/s, Loss=-0.0316][A
+Training Epoch 4:  18%|█▊        | 54/306 [00:03<00:14, 17.27it/s, Loss=-0.0316][A
+Training Epoch 4:  18%|█▊        | 54/306 [00:03<00:14, 17.27it/s, Loss=0.0166] [A
+Training Epoch 4:  18%|█▊        | 54/306 [00:03<00:14, 17.27it/s, Loss=0.0030][A
+Training Epoch 4:  18%|█▊        | 54/306 [00:03<00:14, 17.27it/s, Loss=0.0239][A
+Training Epoch 4:  19%|█▊        | 57/306 [00:03<00:14, 17.21it/s, Loss=0.0239][A
+Training Epoch 4:  19%|█▊        | 57/306 [00:03<00:14, 17.21it/s, Loss=0.0801][A
+Training Epoch 4:  19%|█▊        | 57/306 [00:03<00:14, 17.21it/s, Loss=0.0279][A
+Training Epoch 4:  19%|█▊        | 57/306 [00:03<00:14, 17.21it/s, Loss=0.0411][A
+Training Epoch 4:  20%|█▉        | 60/306 [00:03<00:14, 17.22it/s, Loss=0.0411][A
+Training Epoch 4:  20%|█▉        | 60/306 [00:03<00:14, 17.22it/s, Loss=-0.0196][A
+Training Epoch 4:  20%|█▉        | 60/306 [00:03<00:14, 17.22it/s, Loss=-0.0876][A
+Training Epoch 4:  20%|█▉        | 60/306 [00:03<00:14, 17.22it/s, Loss=0.0804] [A
+Training Epoch 4:  21%|██        | 63/306 [00:03<00:14, 17.27it/s, Loss=0.0804][A
+Training Epoch 4:  21%|██        | 63/306 [00:03<00:14, 17.27it/s, Loss=-0.0533][A
+Training Epoch 4:  21%|██        | 63/306 [00:03<00:14, 17.27it/s, Loss=-0.0756][A
+Training Epoch 4:  21%|██        | 63/306 [00:03<00:14, 17.27it/s, Loss=-0.0824][A
+Training Epoch 4:  22%|██▏       | 66/306 [00:03<00:13, 17.24it/s, Loss=-0.0824][A
+Training Epoch 4:  22%|██▏       | 66/306 [00:03<00:13, 17.24it/s, Loss=-0.0627][A
+Training Epoch 4:  22%|██▏       | 66/306 [00:03<00:13, 17.24it/s, Loss=0.0193] [A
+Training Epoch 4:  22%|██▏       | 66/306 [00:04<00:13, 17.24it/s, Loss=-0.0749][A
+Training Epoch 4:  23%|██▎       | 69/306 [00:04<00:13, 17.16it/s, Loss=-0.0749][A
+Training Epoch 4:  23%|██▎       | 69/306 [00:04<00:13, 17.16it/s, Loss=-0.0259][A
+Training Epoch 4:  23%|██▎       | 69/306 [00:04<00:13, 17.16it/s, Loss=-0.0414][A
+Training Epoch 4:  23%|██▎       | 69/306 [00:04<00:13, 17.16it/s, Loss=-0.0659][A
+Training Epoch 4:  24%|██▎       | 72/306 [00:04<00:13, 17.15it/s, Loss=-0.0659][A
+Training Epoch 4:  24%|██▎       | 72/306 [00:04<00:13, 17.15it/s, Loss=0.0385] [A
+Training Epoch 4:  24%|██▎       | 72/306 [00:04<00:13, 17.15it/s, Loss=0.0339][A
+Training Epoch 4:  24%|██▎       | 72/306 [00:04<00:13, 17.15it/s, Loss=0.0258][A
+Training Epoch 4:  25%|██▍       | 75/306 [00:04<00:13, 17.09it/s, Loss=0.0258][A
+Training Epoch 4:  25%|██▍       | 75/306 [00:04<00:13, 17.09it/s, Loss=0.0194][A
+Training Epoch 4:  25%|██▍       | 75/306 [00:04<00:13, 17.09it/s, Loss=0.0469][A
+Training Epoch 4:  25%|██▍       | 75/306 [00:04<00:13, 17.09it/s, Loss=-0.0152][A
+Training Epoch 4:  25%|██▌       | 78/306 [00:04<00:13, 17.08it/s, Loss=-0.0152][A
+Training Epoch 4:  25%|██▌       | 78/306 [00:04<00:13, 17.08it/s, Loss=0.0092] [A
+Training Epoch 4:  25%|██▌       | 78/306 [00:04<00:13, 17.08it/s, Loss=-0.0533][A
+Training Epoch 4:  25%|██▌       | 78/306 [00:04<00:13, 17.08it/s, Loss=-0.0300][A
+Training Epoch 4:  26%|██▋       | 81/306 [00:04<00:13, 16.97it/s, Loss=-0.0300][A
+Training Epoch 4:  26%|██▋       | 81/306 [00:04<00:13, 16.97it/s, Loss=-0.0432][A
+Training Epoch 4:  26%|██▋       | 81/306 [00:04<00:13, 16.97it/s, Loss=-0.0362][A
+Training Epoch 4:  26%|██▋       | 81/306 [00:04<00:13, 16.97it/s, Loss=-0.0708][A
+Training Epoch 4:  27%|██▋       | 84/306 [00:04<00:13, 17.02it/s, Loss=-0.0708][A
+Training Epoch 4:  27%|██▋       | 84/306 [00:04<00:13, 17.02it/s, Loss=0.0250] [A
+Training Epoch 4:  27%|██▋       | 84/306 [00:05<00:13, 17.02it/s, Loss=-0.0671][A
+Training Epoch 4:  27%|██▋       | 84/306 [00:05<00:13, 17.02it/s, Loss=-0.0718][A
+Training Epoch 4:  28%|██▊       | 87/306 [00:05<00:12, 17.07it/s, Loss=-0.0718][A
+Training Epoch 4:  28%|██▊       | 87/306 [00:05<00:12, 17.07it/s, Loss=-0.0764][A
+Training Epoch 4:  28%|██▊       | 87/306 [00:05<00:12, 17.07it/s, Loss=-0.0483][A
+Training Epoch 4:  28%|██▊       | 87/306 [00:05<00:12, 17.07it/s, Loss=0.1497] [A
+Training Epoch 4:  29%|██▉       | 90/306 [00:05<00:12, 17.05it/s, Loss=0.1497][A
+Training Epoch 4:  29%|██▉       | 90/306 [00:05<00:12, 17.05it/s, Loss=0.0470][A
+Training Epoch 4:  29%|██▉       | 90/306 [00:05<00:12, 17.05it/s, Loss=0.0416][A
+Training Epoch 4:  29%|██▉       | 90/306 [00:05<00:12, 17.05it/s, Loss=0.0159][A
+Training Epoch 4:  30%|███       | 93/306 [00:05<00:12, 17.01it/s, Loss=0.0159][A
+Training Epoch 4:  30%|███       | 93/306 [00:05<00:12, 17.01it/s, Loss=-0.0259][A
+Training Epoch 4:  30%|███       | 93/306 [00:05<00:12, 17.01it/s, Loss=0.0338] [A
+Training Epoch 4:  30%|███       | 93/306 [00:05<00:12, 17.01it/s, Loss=0.0443][A
+Training Epoch 4:  31%|███▏      | 96/306 [00:05<00:12, 17.13it/s, Loss=0.0443][A
+Training Epoch 4:  31%|███▏      | 96/306 [00:05<00:12, 17.13it/s, Loss=0.0140][A
+Training Epoch 4:  31%|███▏      | 96/306 [00:05<00:12, 17.13it/s, Loss=-0.0635][A
+Training Epoch 4:  31%|███▏      | 96/306 [00:05<00:12, 17.13it/s, Loss=-0.0223][A
+Training Epoch 4:  32%|███▏      | 99/306 [00:05<00:12, 17.18it/s, Loss=-0.0223][A
+Training Epoch 4:  32%|███▏      | 99/306 [00:05<00:12, 17.18it/s, Loss=0.0300] [A
+Training Epoch 4:  32%|███▏      | 99/306 [00:05<00:12, 17.18it/s, Loss=0.0463][A
+Training Epoch 4:  32%|███▏      | 99/306 [00:05<00:12, 17.18it/s, Loss=0.0860][A
+Training Epoch 4:  33%|███▎      | 102/306 [00:05<00:11, 17.20it/s, Loss=0.0860][A
+Training Epoch 4:  33%|███▎      | 102/306 [00:06<00:11, 17.20it/s, Loss=-0.0532][A
+Training Epoch 4:  33%|███▎      | 102/306 [00:06<00:11, 17.20it/s, Loss=-0.0187][A
+Training Epoch 4:  33%|███▎      | 102/306 [00:06<00:11, 17.20it/s, Loss=-0.0289][A
+Training Epoch 4:  34%|███▍      | 105/306 [00:06<00:11, 17.24it/s, Loss=-0.0289][A
+Training Epoch 4:  34%|███▍      | 105/306 [00:06<00:11, 17.24it/s, Loss=0.0260] [A
+Training Epoch 4:  34%|███▍      | 105/306 [00:06<00:11, 17.24it/s, Loss=-0.0071][A
+Training Epoch 4:  34%|███▍      | 105/306 [00:06<00:11, 17.24it/s, Loss=-0.0333][A
+Training Epoch 4:  35%|███▌      | 108/306 [00:06<00:11, 17.18it/s, Loss=-0.0333][A
+Training Epoch 4:  35%|███▌      | 108/306 [00:06<00:11, 17.18it/s, Loss=-0.0699][A
+Training Epoch 4:  35%|███▌      | 108/306 [00:06<00:11, 17.18it/s, Loss=0.0036] [A
+Training Epoch 4:  35%|███▌      | 108/306 [00:06<00:11, 17.18it/s, Loss=-0.0680][A
+Training Epoch 4:  36%|███▋      | 111/306 [00:06<00:11, 17.17it/s, Loss=-0.0680][A
+Training Epoch 4:  36%|███▋      | 111/306 [00:06<00:11, 17.17it/s, Loss=-0.0469][A
+Training Epoch 4:  36%|███▋      | 111/306 [00:06<00:11, 17.17it/s, Loss=0.0265] [A
+Training Epoch 4:  36%|███▋      | 111/306 [00:06<00:11, 17.17it/s, Loss=-0.0334][A
+Training Epoch 4:  37%|███▋      | 114/306 [00:06<00:11, 17.13it/s, Loss=-0.0334][A
+Training Epoch 4:  37%|███▋      | 114/306 [00:06<00:11, 17.13it/s, Loss=-0.0343][A
+Training Epoch 4:  37%|███▋      | 114/306 [00:06<00:11, 17.13it/s, Loss=0.0181] [A
+Training Epoch 4:  37%|███▋      | 114/306 [00:06<00:11, 17.13it/s, Loss=-0.0578][A
+Training Epoch 4:  38%|███▊      | 117/306 [00:06<00:11, 17.06it/s, Loss=-0.0578][A
+Training Epoch 4:  38%|███▊      | 117/306 [00:06<00:11, 17.06it/s, Loss=0.0220] [A
+Training Epoch 4:  38%|███▊      | 117/306 [00:06<00:11, 17.06it/s, Loss=-0.0832][A
+Training Epoch 4:  38%|███▊      | 117/306 [00:07<00:11, 17.06it/s, Loss=0.0105] [A
+Training Epoch 4:  39%|███▉      | 120/306 [00:07<00:10, 17.08it/s, Loss=0.0105][A
+Training Epoch 4:  39%|███▉      | 120/306 [00:07<00:10, 17.08it/s, Loss=0.0452][A
+Training Epoch 4:  39%|███▉      | 120/306 [00:07<00:10, 17.08it/s, Loss=-0.1025][A
+Training Epoch 4:  39%|███▉      | 120/306 [00:07<00:10, 17.08it/s, Loss=-0.0678][A
+Training Epoch 4:  40%|████      | 123/306 [00:07<00:10, 17.03it/s, Loss=-0.0678][A
+Training Epoch 4:  40%|████      | 123/306 [00:07<00:10, 17.03it/s, Loss=-0.0349][A
+Training Epoch 4:  40%|████      | 123/306 [00:07<00:10, 17.03it/s, Loss=0.0202] [A
+Training Epoch 4:  40%|████      | 123/306 [00:07<00:10, 17.03it/s, Loss=0.0099][A
+Training Epoch 4:  41%|████      | 126/306 [00:07<00:10, 17.00it/s, Loss=0.0099][A
+Training Epoch 4:  41%|████      | 126/306 [00:07<00:10, 17.00it/s, Loss=0.0091][A
+Training Epoch 4:  41%|████      | 126/306 [00:07<00:10, 17.00it/s, Loss=-0.0963][A
+Training Epoch 4:  41%|████      | 126/306 [00:07<00:10, 17.00it/s, Loss=-0.1287][A
+Training Epoch 4:  42%|████▏     | 129/306 [00:07<00:10, 17.03it/s, Loss=-0.1287][A
+Training Epoch 4:  42%|████▏     | 129/306 [00:07<00:10, 17.03it/s, Loss=-0.0340][A
+Training Epoch 4:  42%|████▏     | 129/306 [00:07<00:10, 17.03it/s, Loss=-0.0161][A
+Training Epoch 4:  42%|████▏     | 129/306 [00:07<00:10, 17.03it/s, Loss=-0.0706][A
+Training Epoch 4:  43%|████▎     | 132/306 [00:07<00:10, 16.95it/s, Loss=-0.0706][A
+Training Epoch 4:  43%|████▎     | 132/306 [00:07<00:10, 16.95it/s, Loss=-0.0080][A
+Training Epoch 4:  43%|████▎     | 132/306 [00:07<00:10, 16.95it/s, Loss=0.0464] [A
+Training Epoch 4:  43%|████▎     | 132/306 [00:07<00:10, 16.95it/s, Loss=-0.0353][A
+Training Epoch 4:  44%|████▍     | 135/306 [00:07<00:10, 17.01it/s, Loss=-0.0353][A
+Training Epoch 4:  44%|████▍     | 135/306 [00:07<00:10, 17.01it/s, Loss=-0.0228][A
+Training Epoch 4:  44%|████▍     | 135/306 [00:07<00:10, 17.01it/s, Loss=-0.0615][A
+Training Epoch 4:  44%|████▍     | 135/306 [00:08<00:10, 17.01it/s, Loss=-0.0619][A
+Training Epoch 4:  45%|████▌     | 138/306 [00:08<00:09, 16.90it/s, Loss=-0.0619][A
+Training Epoch 4:  45%|████▌     | 138/306 [00:08<00:09, 16.90it/s, Loss=-0.0689][A
+Training Epoch 4:  45%|████▌     | 138/306 [00:08<00:09, 16.90it/s, Loss=0.0087] [A
+Training Epoch 4:  45%|████▌     | 138/306 [00:08<00:09, 16.90it/s, Loss=-0.0784][A
+Training Epoch 4:  46%|████▌     | 141/306 [00:08<00:09, 16.86it/s, Loss=-0.0784][A
+Training Epoch 4:  46%|████▌     | 141/306 [00:08<00:09, 16.86it/s, Loss=0.0591] [A
+Training Epoch 4:  46%|████▌     | 141/306 [00:08<00:09, 16.86it/s, Loss=0.0372][A
+Training Epoch 4:  46%|████▌     | 141/306 [00:08<00:09, 16.86it/s, Loss=0.0056][A
+Training Epoch 4:  47%|████▋     | 144/306 [00:08<00:09, 16.91it/s, Loss=0.0056][A
+Training Epoch 4:  47%|████▋     | 144/306 [00:08<00:09, 16.91it/s, Loss=0.0119][A
+Training Epoch 4:  47%|████▋     | 144/306 [00:08<00:09, 16.91it/s, Loss=-0.0136][A
+Training Epoch 4:  47%|████▋     | 144/306 [00:08<00:09, 16.91it/s, Loss=0.0001] [A
+Training Epoch 4:  48%|████▊     | 147/306 [00:08<00:09, 16.87it/s, Loss=0.0001][A
+Training Epoch 4:  48%|████▊     | 147/306 [00:08<00:09, 16.87it/s, Loss=0.0399][A
+Training Epoch 4:  48%|████▊     | 147/306 [00:08<00:09, 16.87it/s, Loss=0.0361][A
+Training Epoch 4:  48%|████▊     | 147/306 [00:08<00:09, 16.87it/s, Loss=-0.0271][A
+Training Epoch 4:  49%|████▉     | 150/306 [00:08<00:09, 16.84it/s, Loss=-0.0271][A
+Training Epoch 4:  49%|████▉     | 150/306 [00:08<00:09, 16.84it/s, Loss=-0.0178][A
+Training Epoch 4:  49%|████▉     | 150/306 [00:08<00:09, 16.84it/s, Loss=-0.0329][A
+Training Epoch 4:  49%|████▉     | 150/306 [00:08<00:09, 16.84it/s, Loss=-0.0188][A
+Training Epoch 4:  50%|█████     | 153/306 [00:08<00:09, 16.84it/s, Loss=-0.0188][A
+Training Epoch 4:  50%|█████     | 153/306 [00:09<00:09, 16.84it/s, Loss=-0.0313][A
+Training Epoch 4:  50%|█████     | 153/306 [00:09<00:09, 16.84it/s, Loss=-0.0437][A
+Training Epoch 4:  50%|█████     | 153/306 [00:09<00:09, 16.84it/s, Loss=0.0225] [A
+Training Epoch 4:  51%|█████     | 156/306 [00:09<00:08, 16.90it/s, Loss=0.0225][A
+Training Epoch 4:  51%|█████     | 156/306 [00:09<00:08, 16.90it/s, Loss=0.0063][A
+Training Epoch 4:  51%|█████     | 156/306 [00:09<00:08, 16.90it/s, Loss=0.0092][A
+Training Epoch 4:  51%|█████     | 156/306 [00:09<00:08, 16.90it/s, Loss=-0.0123][A
+Training Epoch 4:  52%|█████▏    | 159/306 [00:09<00:08, 16.94it/s, Loss=-0.0123][A
+Training Epoch 4:  52%|█████▏    | 159/306 [00:09<00:08, 16.94it/s, Loss=-0.0348][A
+Training Epoch 4:  52%|█████▏    | 159/306 [00:09<00:08, 16.94it/s, Loss=-0.0484][A
+Training Epoch 4:  52%|█████▏    | 159/306 [00:09<00:08, 16.94it/s, Loss=-0.0553][A
+Training Epoch 4:  53%|█████▎    | 162/306 [00:09<00:08, 16.92it/s, Loss=-0.0553][A
+Training Epoch 4:  53%|█████▎    | 162/306 [00:09<00:08, 16.92it/s, Loss=-0.0603][A
+Training Epoch 4:  53%|█████▎    | 162/306 [00:09<00:08, 16.92it/s, Loss=-0.0780][A
+Training Epoch 4:  53%|█████▎    | 162/306 [00:09<00:08, 16.92it/s, Loss=-0.0951][A
+Training Epoch 4:  54%|█████▍    | 165/306 [00:09<00:08, 16.88it/s, Loss=-0.0951][A
+Training Epoch 4:  54%|█████▍    | 165/306 [00:09<00:08, 16.88it/s, Loss=-0.0419][A
+Training Epoch 4:  54%|█████▍    | 165/306 [00:09<00:08, 16.88it/s, Loss=-0.0140][A
+Training Epoch 4:  54%|█████▍    | 165/306 [00:09<00:08, 16.88it/s, Loss=-0.1208][A
+Training Epoch 4:  55%|█████▍    | 168/306 [00:09<00:08, 16.91it/s, Loss=-0.1208][A
+Training Epoch 4:  55%|█████▍    | 168/306 [00:09<00:08, 16.91it/s, Loss=-0.0794][A
+Training Epoch 4:  55%|█████▍    | 168/306 [00:09<00:08, 16.91it/s, Loss=-0.0158][A
+Training Epoch 4:  55%|█████▍    | 168/306 [00:10<00:08, 16.91it/s, Loss=-0.0707][A
+Training Epoch 4:  56%|█████▌    | 171/306 [00:10<00:07, 16.92it/s, Loss=-0.0707][A
+Training Epoch 4:  56%|█████▌    | 171/306 [00:10<00:07, 16.92it/s, Loss=-0.0748][A
+Training Epoch 4:  56%|█████▌    | 171/306 [00:10<00:07, 16.92it/s, Loss=-0.0779][A
+Training Epoch 4:  56%|█████▌    | 171/306 [00:10<00:07, 16.92it/s, Loss=-0.0302][A
+Training Epoch 4:  57%|█████▋    | 174/306 [00:10<00:07, 16.94it/s, Loss=-0.0302][A
+Training Epoch 4:  57%|█████▋    | 174/306 [00:10<00:07, 16.94it/s, Loss=-0.0365][A
+Training Epoch 4:  57%|█████▋    | 174/306 [00:10<00:07, 16.94it/s, Loss=-0.0963][A
+Training Epoch 4:  57%|█████▋    | 174/306 [00:10<00:07, 16.94it/s, Loss=-0.1082][A
+Training Epoch 4:  58%|█████▊    | 177/306 [00:10<00:07, 16.95it/s, Loss=-0.1082][A
+Training Epoch 4:  58%|█████▊    | 177/306 [00:10<00:07, 16.95it/s, Loss=0.0249] [A
+Training Epoch 4:  58%|█████▊    | 177/306 [00:10<00:07, 16.95it/s, Loss=-0.0331][A
+Training Epoch 4:  58%|█████▊    | 177/306 [00:10<00:07, 16.95it/s, Loss=-0.0782][A
+Training Epoch 4:  59%|█████▉    | 180/306 [00:10<00:07, 16.99it/s, Loss=-0.0782][A
+Training Epoch 4:  59%|█████▉    | 180/306 [00:10<00:07, 16.99it/s, Loss=0.0327] [A
+Training Epoch 4:  59%|█████▉    | 180/306 [00:10<00:07, 16.99it/s, Loss=0.0527][A
+Training Epoch 4:  59%|█████▉    | 180/306 [00:10<00:07, 16.99it/s, Loss=-0.0502][A
+Training Epoch 4:  60%|█████▉    | 183/306 [00:10<00:07, 17.02it/s, Loss=-0.0502][A
+Training Epoch 4:  60%|█████▉    | 183/306 [00:10<00:07, 17.02it/s, Loss=-0.0431][A
+Training Epoch 4:  60%|█████▉    | 183/306 [00:10<00:07, 17.02it/s, Loss=-0.0199][A
+Training Epoch 4:  60%|█████▉    | 183/306 [00:10<00:07, 17.02it/s, Loss=-0.0975][A
+Training Epoch 4:  61%|██████    | 186/306 [00:10<00:07, 17.11it/s, Loss=-0.0975][A
+Training Epoch 4:  61%|██████    | 186/306 [00:10<00:07, 17.11it/s, Loss=-0.0350][A
+Training Epoch 4:  61%|██████    | 186/306 [00:11<00:07, 17.11it/s, Loss=0.0989] [A
+Training Epoch 4:  61%|██████    | 186/306 [00:11<00:07, 17.11it/s, Loss=-0.0550][A
+Training Epoch 4:  62%|██████▏   | 189/306 [00:11<00:06, 17.21it/s, Loss=-0.0550][A
+Training Epoch 4:  62%|██████▏   | 189/306 [00:11<00:06, 17.21it/s, Loss=0.0818] [A
+Training Epoch 4:  62%|██████▏   | 189/306 [00:11<00:06, 17.21it/s, Loss=-0.0502][A
+Training Epoch 4:  62%|██████▏   | 189/306 [00:11<00:06, 17.21it/s, Loss=0.0473] [A
+Training Epoch 4:  63%|██████▎   | 192/306 [00:11<00:06, 17.25it/s, Loss=0.0473][A
+Training Epoch 4:  63%|██████▎   | 192/306 [00:11<00:06, 17.25it/s, Loss=-0.0428][A
+Training Epoch 4:  63%|██████▎   | 192/306 [00:11<00:06, 17.25it/s, Loss=-0.1103][A
+Training Epoch 4:  63%|██████▎   | 192/306 [00:11<00:06, 17.25it/s, Loss=-0.0936][A
+Training Epoch 4:  64%|██████▎   | 195/306 [00:11<00:06, 17.15it/s, Loss=-0.0936][A
+Training Epoch 4:  64%|██████▎   | 195/306 [00:11<00:06, 17.15it/s, Loss=-0.0822][A
+Training Epoch 4:  64%|██████▎   | 195/306 [00:11<00:06, 17.15it/s, Loss=-0.0133][A
+Training Epoch 4:  64%|██████▎   | 195/306 [00:11<00:06, 17.15it/s, Loss=-0.0490][A
+Training Epoch 4:  65%|██████▍   | 198/306 [00:11<00:06, 17.11it/s, Loss=-0.0490][A
+Training Epoch 4:  65%|██████▍   | 198/306 [00:11<00:06, 17.11it/s, Loss=0.0013] [A
+Training Epoch 4:  65%|██████▍   | 198/306 [00:11<00:06, 17.11it/s, Loss=-0.0255][A
+Training Epoch 4:  65%|██████▍   | 198/306 [00:11<00:06, 17.11it/s, Loss=-0.0643][A
+Training Epoch 4:  66%|██████▌   | 201/306 [00:11<00:06, 17.10it/s, Loss=-0.0643][A
+Training Epoch 4:  66%|██████▌   | 201/306 [00:11<00:06, 17.10it/s, Loss=0.0090] [A
+Training Epoch 4:  66%|██████▌   | 201/306 [00:11<00:06, 17.10it/s, Loss=0.0566][A
+Training Epoch 4:  66%|██████▌   | 201/306 [00:11<00:06, 17.10it/s, Loss=-0.0658][A
+Training Epoch 4:  67%|██████▋   | 204/306 [00:11<00:05, 17.08it/s, Loss=-0.0658][A
+Training Epoch 4:  67%|██████▋   | 204/306 [00:12<00:05, 17.08it/s, Loss=-0.0427][A
+Training Epoch 4:  67%|██████▋   | 204/306 [00:12<00:05, 17.08it/s, Loss=-0.0173][A
+Training Epoch 4:  67%|██████▋   | 204/306 [00:12<00:05, 17.08it/s, Loss=-0.0477][A
+Training Epoch 4:  68%|██████▊   | 207/306 [00:12<00:05, 17.09it/s, Loss=-0.0477][A
+Training Epoch 4:  68%|██████▊   | 207/306 [00:12<00:05, 17.09it/s, Loss=0.0308] [A
+Training Epoch 4:  68%|██████▊   | 207/306 [00:12<00:05, 17.09it/s, Loss=0.0181][A
+Training Epoch 4:  68%|██████▊   | 207/306 [00:12<00:05, 17.09it/s, Loss=-0.0085][A
+Training Epoch 4:  69%|██████▊   | 210/306 [00:12<00:05, 17.41it/s, Loss=-0.0085][A
+Training Epoch 4:  69%|██████▊   | 210/306 [00:12<00:05, 17.41it/s, Loss=0.0419] [A
+Training Epoch 4:  69%|██████▊   | 210/306 [00:12<00:05, 17.41it/s, Loss=0.0509][A
+Training Epoch 4:  69%|██████▊   | 210/306 [00:12<00:05, 17.41it/s, Loss=0.0229][A
+Training Epoch 4:  70%|██████▉   | 213/306 [00:12<00:05, 17.70it/s, Loss=0.0229][A
+Training Epoch 4:  70%|██████▉   | 213/306 [00:12<00:05, 17.70it/s, Loss=-0.0540][A
+Training Epoch 4:  70%|██████▉   | 213/306 [00:12<00:05, 17.70it/s, Loss=-0.0651][A
+Training Epoch 4:  70%|██████▉   | 213/306 [00:12<00:05, 17.70it/s, Loss=-0.0320][A
+Training Epoch 4:  71%|███████   | 216/306 [00:12<00:05, 17.55it/s, Loss=-0.0320][A
+Training Epoch 4:  71%|███████   | 216/306 [00:12<00:05, 17.55it/s, Loss=0.0258] [A
+Training Epoch 4:  71%|███████   | 216/306 [00:12<00:05, 17.55it/s, Loss=-0.0570][A
+Training Epoch 4:  71%|███████   | 216/306 [00:12<00:05, 17.55it/s, Loss=0.0443] [A
+Training Epoch 4:  72%|███████▏  | 219/306 [00:12<00:04, 17.43it/s, Loss=0.0443][A
+Training Epoch 4:  72%|███████▏  | 219/306 [00:12<00:04, 17.43it/s, Loss=0.1214][A
+Training Epoch 4:  72%|███████▏  | 219/306 [00:12<00:04, 17.43it/s, Loss=0.1073][A
+Training Epoch 4:  72%|███████▏  | 219/306 [00:12<00:04, 17.43it/s, Loss=0.1830][A
+Training Epoch 4:  73%|███████▎  | 222/306 [00:12<00:04, 17.47it/s, Loss=0.1830][A
+Training Epoch 4:  73%|███████▎  | 222/306 [00:13<00:04, 17.47it/s, Loss=0.1599][A
+Training Epoch 4:  73%|███████▎  | 222/306 [00:13<00:04, 17.47it/s, Loss=-0.0340][A
+Training Epoch 4:  73%|███████▎  | 222/306 [00:13<00:04, 17.47it/s, Loss=0.0164] [A
+Training Epoch 4:  74%|███████▎  | 225/306 [00:13<00:04, 17.42it/s, Loss=0.0164][A
+Training Epoch 4:  74%|███████▎  | 225/306 [00:13<00:04, 17.42it/s, Loss=-0.0672][A
+Training Epoch 4:  74%|███████▎  | 225/306 [00:13<00:04, 17.42it/s, Loss=0.0858] [A
+Training Epoch 4:  74%|███████▎  | 225/306 [00:13<00:04, 17.42it/s, Loss=0.0037][A
+Training Epoch 4:  75%|███████▍  | 228/306 [00:13<00:04, 17.33it/s, Loss=0.0037][A
+Training Epoch 4:  75%|███████▍  | 228/306 [00:13<00:04, 17.33it/s, Loss=-0.0061][A
+Training Epoch 4:  75%|███████▍  | 228/306 [00:13<00:04, 17.33it/s, Loss=0.0566] [A
+Training Epoch 4:  75%|███████▍  | 228/306 [00:13<00:04, 17.33it/s, Loss=-0.0706][A
+Training Epoch 4:  75%|███████▌  | 231/306 [00:13<00:03, 18.81it/s, Loss=-0.0706][A
+Training Epoch 4:  75%|███████▌  | 231/306 [00:13<00:03, 18.81it/s, Loss=0.1456] [A
+Training Epoch 4:  75%|███████▌  | 231/306 [00:13<00:03, 18.81it/s, Loss=0.0706][A
+Training Epoch 4:  75%|███████▌  | 231/306 [00:13<00:03, 18.81it/s, Loss=-0.0122][A
+Training Epoch 4:  76%|███████▋  | 234/306 [00:13<00:03, 18.77it/s, Loss=-0.0122][A
+Training Epoch 4:  76%|███████▋  | 234/306 [00:13<00:03, 18.77it/s, Loss=0.0998] [A
+Training Epoch 4:  76%|███████▋  | 234/306 [00:13<00:03, 18.77it/s, Loss=-0.0258][A
+Training Epoch 4:  76%|███████▋  | 234/306 [00:13<00:03, 18.77it/s, Loss=-0.0292][A
+Training Epoch 4:  77%|███████▋  | 237/306 [00:13<00:03, 18.24it/s, Loss=-0.0292][A
+Training Epoch 4:  77%|███████▋  | 237/306 [00:13<00:03, 18.24it/s, Loss=0.0873] [A
+Training Epoch 4:  77%|███████▋  | 237/306 [00:13<00:03, 18.24it/s, Loss=-0.0104][A
+Training Epoch 4:  77%|███████▋  | 237/306 [00:13<00:03, 18.24it/s, Loss=-0.0536][A
+Training Epoch 4:  78%|███████▊  | 240/306 [00:13<00:03, 17.94it/s, Loss=-0.0536][A
+Training Epoch 4:  78%|███████▊  | 240/306 [00:14<00:03, 17.94it/s, Loss=0.1319] [A
+Training Epoch 4:  78%|███████▊  | 240/306 [00:14<00:03, 17.94it/s, Loss=0.0554][A
+Training Epoch 4:  78%|███████▊  | 240/306 [00:14<00:03, 17.94it/s, Loss=0.1084][A
+Training Epoch 4:  79%|███████▉  | 243/306 [00:14<00:03, 17.71it/s, Loss=0.1084][A
+Training Epoch 4:  79%|███████▉  | 243/306 [00:14<00:03, 17.71it/s, Loss=0.0696][A
+Training Epoch 4:  79%|███████▉  | 243/306 [00:14<00:03, 17.71it/s, Loss=-0.0180][A
+Training Epoch 4:  79%|███████▉  | 243/306 [00:14<00:03, 17.71it/s, Loss=0.0048] [A
+Training Epoch 4:  80%|████████  | 246/306 [00:14<00:03, 17.51it/s, Loss=0.0048][A
+Training Epoch 4:  80%|████████  | 246/306 [00:14<00:03, 17.51it/s, Loss=0.0130][A
+Training Epoch 4:  80%|████████  | 246/306 [00:14<00:03, 17.51it/s, Loss=-0.0589][A
+Training Epoch 4:  80%|████████  | 246/306 [00:14<00:03, 17.51it/s, Loss=-0.0513][A
+Training Epoch 4:  81%|████████▏ | 249/306 [00:14<00:03, 17.38it/s, Loss=-0.0513][A
+Training Epoch 4:  81%|████████▏ | 249/306 [00:14<00:03, 17.38it/s, Loss=0.0447] [A
+Training Epoch 4:  81%|████████▏ | 249/306 [00:14<00:03, 17.38it/s, Loss=0.0365][A
+Training Epoch 4:  81%|████████▏ | 249/306 [00:14<00:03, 17.38it/s, Loss=0.0572][A
+Training Epoch 4:  82%|████████▏ | 252/306 [00:14<00:03, 17.39it/s, Loss=0.0572][A
+Training Epoch 4:  82%|████████▏ | 252/306 [00:14<00:03, 17.39it/s, Loss=0.0880][A
+Training Epoch 4:  82%|████████▏ | 252/306 [00:14<00:03, 17.39it/s, Loss=0.0363][A
+Training Epoch 4:  82%|████████▏ | 252/306 [00:14<00:03, 17.39it/s, Loss=0.0652][A
+Training Epoch 4:  83%|████████▎ | 255/306 [00:14<00:02, 17.37it/s, Loss=0.0652][A
+Training Epoch 4:  83%|████████▎ | 255/306 [00:14<00:02, 17.37it/s, Loss=0.0225][A
+Training Epoch 4:  83%|████████▎ | 255/306 [00:14<00:02, 17.37it/s, Loss=-0.0226][A
+Training Epoch 4:  83%|████████▎ | 255/306 [00:15<00:02, 17.37it/s, Loss=0.0934] [A
+Training Epoch 4:  84%|████████▍ | 258/306 [00:15<00:02, 17.36it/s, Loss=0.0934][A
+Training Epoch 4:  84%|████████▍ | 258/306 [00:15<00:02, 17.36it/s, Loss=-0.0700][A
+Training Epoch 4:  84%|████████▍ | 258/306 [00:15<00:02, 17.36it/s, Loss=-0.0514][A
+Training Epoch 4:  84%|████████▍ | 258/306 [00:15<00:02, 17.36it/s, Loss=-0.0395][A
+Training Epoch 4:  85%|████████▌ | 261/306 [00:15<00:02, 17.33it/s, Loss=-0.0395][A
+Training Epoch 4:  85%|████████▌ | 261/306 [00:15<00:02, 17.33it/s, Loss=-0.0363][A
+Training Epoch 4:  85%|████████▌ | 261/306 [00:15<00:02, 17.33it/s, Loss=0.0293] [A
+Training Epoch 4:  85%|████████▌ | 261/306 [00:15<00:02, 17.33it/s, Loss=-0.0388][A
+Training Epoch 4:  86%|████████▋ | 264/306 [00:15<00:02, 17.32it/s, Loss=-0.0388][A
+Training Epoch 4:  86%|████████▋ | 264/306 [00:15<00:02, 17.32it/s, Loss=-0.0765][A
+Training Epoch 4:  86%|████████▋ | 264/306 [00:15<00:02, 17.32it/s, Loss=0.0216] [A
+Training Epoch 4:  86%|████████▋ | 264/306 [00:15<00:02, 17.32it/s, Loss=-0.0384][A
+Training Epoch 4:  87%|████████▋ | 267/306 [00:15<00:02, 17.32it/s, Loss=-0.0384][A
+Training Epoch 4:  87%|████████▋ | 267/306 [00:15<00:02, 17.32it/s, Loss=-0.0265][A
+Training Epoch 4:  87%|████████▋ | 267/306 [00:15<00:02, 17.32it/s, Loss=-0.0460][A
+Training Epoch 4:  87%|████████▋ | 267/306 [00:15<00:02, 17.32it/s, Loss=-0.0469][A
+Training Epoch 4:  88%|████████▊ | 270/306 [00:15<00:02, 17.31it/s, Loss=-0.0469][A
+Training Epoch 4:  88%|████████▊ | 270/306 [00:15<00:02, 17.31it/s, Loss=-0.0365][A
+Training Epoch 4:  88%|████████▊ | 270/306 [00:15<00:02, 17.31it/s, Loss=-0.0498][A
+Training Epoch 4:  88%|████████▊ | 270/306 [00:15<00:02, 17.31it/s, Loss=-0.0429][A
+Training Epoch 4:  89%|████████▉ | 273/306 [00:15<00:01, 17.31it/s, Loss=-0.0429][A
+Training Epoch 4:  89%|████████▉ | 273/306 [00:15<00:01, 17.31it/s, Loss=-0.0614][A
+Training Epoch 4:  89%|████████▉ | 273/306 [00:15<00:01, 17.31it/s, Loss=0.0158] [A
+Training Epoch 4:  89%|████████▉ | 273/306 [00:16<00:01, 17.31it/s, Loss=-0.0831][A
+Training Epoch 4:  90%|█████████ | 276/306 [00:16<00:01, 17.50it/s, Loss=-0.0831][A
+Training Epoch 4:  90%|█████████ | 276/306 [00:16<00:01, 17.50it/s, Loss=-0.0308][A
+Training Epoch 4:  90%|█████████ | 276/306 [00:16<00:01, 17.50it/s, Loss=-0.1075][A
+Training Epoch 4:  90%|█████████ | 276/306 [00:16<00:01, 17.50it/s, Loss=-0.0389][A
+Training Epoch 4:  91%|█████████ | 279/306 [00:16<00:01, 17.71it/s, Loss=-0.0389][A
+Training Epoch 4:  91%|█████████ | 279/306 [00:16<00:01, 17.71it/s, Loss=-0.0055][A
+Training Epoch 4:  91%|█████████ | 279/306 [00:16<00:01, 17.71it/s, Loss=0.0019] [A
+Training Epoch 4:  91%|█████████ | 279/306 [00:16<00:01, 17.71it/s, Loss=0.0262][A
+Training Epoch 4:  92%|█████████▏| 282/306 [00:16<00:01, 17.85it/s, Loss=0.0262][A
+Training Epoch 4:  92%|█████████▏| 282/306 [00:16<00:01, 17.85it/s, Loss=-0.0134][A
+Training Epoch 4:  92%|█████████▏| 282/306 [00:16<00:01, 17.85it/s, Loss=-0.0748][A
+Training Epoch 4:  92%|█████████▏| 282/306 [00:16<00:01, 17.85it/s, Loss=-0.0780][A
+Training Epoch 4:  93%|█████████▎| 285/306 [00:16<00:01, 17.94it/s, Loss=-0.0780][A
+Training Epoch 4:  93%|█████████▎| 285/306 [00:16<00:01, 17.94it/s, Loss=-0.0127][A
+Training Epoch 4:  93%|█████████▎| 285/306 [00:16<00:01, 17.94it/s, Loss=-0.0542][A
+Training Epoch 4:  93%|█████████▎| 285/306 [00:16<00:01, 17.94it/s, Loss=-0.1330][A
+Training Epoch 4:  94%|█████████▍| 288/306 [00:16<00:01, 17.98it/s, Loss=-0.1330][A
+Training Epoch 4:  94%|█████████▍| 288/306 [00:16<00:01, 17.98it/s, Loss=-0.1144][A
+Training Epoch 4:  94%|█████████▍| 288/306 [00:16<00:01, 17.98it/s, Loss=-0.0543][A
+Training Epoch 4:  94%|█████████▍| 288/306 [00:16<00:01, 17.98it/s, Loss=-0.0327][A
+Training Epoch 4:  95%|█████████▌| 291/306 [00:16<00:00, 18.01it/s, Loss=-0.0327][A
+Training Epoch 4:  95%|█████████▌| 291/306 [00:16<00:00, 18.01it/s, Loss=-0.0072][A
+Training Epoch 4:  95%|█████████▌| 291/306 [00:16<00:00, 18.01it/s, Loss=-0.0780][A
+Training Epoch 4:  95%|█████████▌| 291/306 [00:17<00:00, 18.01it/s, Loss=-0.0874][A
+Training Epoch 4:  96%|█████████▌| 294/306 [00:17<00:00, 18.09it/s, Loss=-0.0874][A
+Training Epoch 4:  96%|█████████▌| 294/306 [00:17<00:00, 18.09it/s, Loss=-0.0902][A
+Training Epoch 4:  96%|█████████▌| 294/306 [00:17<00:00, 18.09it/s, Loss=-0.0842][A
+Training Epoch 4:  96%|█████████▌| 294/306 [00:17<00:00, 18.09it/s, Loss=-0.0669][A
+Training Epoch 4:  97%|█████████▋| 297/306 [00:17<00:00, 18.14it/s, Loss=-0.0669][A
+Training Epoch 4:  97%|█████████▋| 297/306 [00:17<00:00, 18.14it/s, Loss=-0.0306][A
+Training Epoch 4:  97%|█████████▋| 297/306 [00:17<00:00, 18.14it/s, Loss=-0.0304][A
+Training Epoch 4:  97%|█████████▋| 297/306 [00:17<00:00, 18.14it/s, Loss=-0.0231][A
+Training Epoch 4:  98%|█████████▊| 300/306 [00:17<00:00, 18.16it/s, Loss=-0.0231][A
+Training Epoch 4:  98%|█████████▊| 300/306 [00:17<00:00, 18.16it/s, Loss=0.0066] [A
+Training Epoch 4:  98%|█████████▊| 300/306 [00:17<00:00, 18.16it/s, Loss=-0.0512][A
+Training Epoch 4:  98%|█████████▊| 300/306 [00:17<00:00, 18.16it/s, Loss=0.0131] [A
+Training Epoch 4:  99%|█████████▉| 303/306 [00:17<00:00, 18.09it/s, Loss=0.0131][A
+Training Epoch 4:  99%|█████████▉| 303/306 [00:17<00:00, 18.09it/s, Loss=-0.0654][A
+Training Epoch 4:  99%|█████████▉| 303/306 [00:17<00:00, 18.09it/s, Loss=-0.0710][A
+Training Epoch 4:  99%|█████████▉| 303/306 [00:17<00:00, 18.09it/s, Loss=-0.0248][A
+Training Epoch 4: 100%|██████████| 306/306 [00:17<00:00, 18.06it/s, Loss=-0.0248][A
+                                                                                 [AINFO - optimized_trading_system -    📊 Predictions: DOWN=0, NEUTRAL=4721, UP=0
+INFO - optimized_trading_system -    📊 Targets:     DOWN=1402, NEUTRAL=1541, UP=1778
+WARNING - optimized_trading_system -    ⚠️  CLASS COLLAPSE DETECTED! Dominant class 1 has 100.0% of predictions (entropy: -0.000)
+INFO - optimized_trading_system - 
+================================================================================
+INFO - optimized_trading_system - 📊 EPOCH 4/5 - tft
+INFO - optimized_trading_system - ================================================================================
+INFO - optimized_trading_system - ⏱️  Progress: 80.0% | ETA: 2025-10-05 01:36:54.910765
+INFO - optimized_trading_system - 📈 Training - Loss: -0.0143
+INFO - optimized_trading_system - 📉 Validation - Loss: -0.2222 | Best: -0.2222
+INFO - optimized_trading_system - 🎯 Direction Accuracy: 0.3264
+INFO - optimized_trading_system - 🔄 Stage: direction_only
+INFO - optimized_trading_system - 💾 Memory: GPU: 0.59GB/2.28GB
+INFO - optimized_trading_system - ⏰ Epoch Time: 24.79s | No Improvement: 0
+Training Progress:  60%|██████    | 3/5 [01:39<00:48, 24.21s/it, val_loss=-0.2222, best=-0.2222, dir_acc=0.326, ETA=01:36:54]Training Progress:  80%|████████  | 4/5 [01:39<00:22, 22.10s/it, val_loss=-0.2222, best=-0.2222, dir_acc=0.326, ETA=01:36:54]INFO - utils.training_utils - Epoch 3 Metrics:
+INFO - utils.training_utils -   Train Loss: -0.0143
+INFO - utils.training_utils -   Val Loss: -0.2222
+INFO - utils.training_utils -   Val Accuracy: 0.3264
+INFO - utils.training_utils -   Balanced Accuracy: 0.3333
+INFO - utils.training_utils -   Macro F1: 0.1641
+INFO - utils.training_utils -   Matthews CC: 0.0000
+INFO - utils.training_utils -   Prediction Entropy: -0.000
+WARNING - utils.training_utils -   ⚠️  Class collapse detected!
+INFO - optimized_trading_system - 💾 NEW BEST MODEL! Val Loss: -0.2222
+
+Training Epoch 5:   0%|          | 0/306 [00:00<?, ?it/s][A
+Training Epoch 5:   0%|          | 0/306 [00:00<?, ?it/s, Loss=-0.1068][A
+Training Epoch 5:   0%|          | 0/306 [00:00<?, ?it/s, Loss=0.0762] [A
+Training Epoch 5:   1%|          | 2/306 [00:00<00:20, 14.89it/s, Loss=0.0762][A
+Training Epoch 5:   1%|          | 2/306 [00:00<00:20, 14.89it/s, Loss=0.0969][A
+Training Epoch 5:   1%|          | 2/306 [00:00<00:20, 14.89it/s, Loss=0.1120][A
+Training Epoch 5:   1%|▏         | 4/306 [00:00<00:22, 13.30it/s, Loss=0.1120][A
+Training Epoch 5:   1%|▏         | 4/306 [00:00<00:22, 13.30it/s, Loss=0.0863][A
+Training Epoch 5:   1%|▏         | 4/306 [00:00<00:22, 13.30it/s, Loss=0.1354][A
+Training Epoch 5:   2%|▏         | 6/306 [00:00<00:21, 13.93it/s, Loss=0.1354][A
+Training Epoch 5:   2%|▏         | 6/306 [00:00<00:21, 13.93it/s, Loss=0.0015][A
+Training Epoch 5:   2%|▏         | 6/306 [00:00<00:21, 13.93it/s, Loss=-0.0292][A
+Training Epoch 5:   2%|▏         | 6/306 [00:00<00:21, 13.93it/s, Loss=0.0320] [A
+Training Epoch 5:   3%|▎         | 9/306 [00:00<00:19, 15.34it/s, Loss=0.0320][A
+Training Epoch 5:   3%|▎         | 9/306 [00:00<00:19, 15.34it/s, Loss=0.0588][A
+Training Epoch 5:   3%|▎         | 9/306 [00:00<00:19, 15.34it/s, Loss=0.0281][A
+Training Epoch 5:   3%|▎         | 9/306 [00:00<00:19, 15.34it/s, Loss=0.0837][A
+Training Epoch 5:   4%|▍         | 12/306 [00:00<00:18, 16.05it/s, Loss=0.0837][A
+Training Epoch 5:   4%|▍         | 12/306 [00:00<00:18, 16.05it/s, Loss=0.1610][A
+Training Epoch 5:   4%|▍         | 12/306 [00:00<00:18, 16.05it/s, Loss=0.1256][A
+Training Epoch 5:   4%|▍         | 12/306 [00:00<00:18, 16.05it/s, Loss=0.0398][A
+Training Epoch 5:   5%|▍         | 15/306 [00:00<00:17, 16.49it/s, Loss=0.0398][A
+Training Epoch 5:   5%|▍         | 15/306 [00:00<00:17, 16.49it/s, Loss=0.0589][A
+Training Epoch 5:   5%|▍         | 15/306 [00:01<00:17, 16.49it/s, Loss=0.1025][A
+Training Epoch 5:   5%|▍         | 15/306 [00:01<00:17, 16.49it/s, Loss=0.1034][A
+Training Epoch 5:   6%|▌         | 18/306 [00:01<00:16, 17.97it/s, Loss=0.1034][A
+Training Epoch 5:   6%|▌         | 18/306 [00:01<00:16, 17.97it/s, Loss=-0.0650][A
+Training Epoch 5:   6%|▌         | 18/306 [00:01<00:16, 17.97it/s, Loss=-0.0868][A
+Training Epoch 5:   6%|▌         | 18/306 [00:01<00:16, 17.97it/s, Loss=-0.1699][A
+Training Epoch 5:   7%|▋         | 21/306 [00:01<00:15, 18.66it/s, Loss=-0.1699][A
+Training Epoch 5:   7%|▋         | 21/306 [00:01<00:15, 18.66it/s, Loss=-0.1160][A
+Training Epoch 5:   7%|▋         | 21/306 [00:01<00:15, 18.66it/s, Loss=0.0040] [A
+Training Epoch 5:   7%|▋         | 21/306 [00:01<00:15, 18.66it/s, Loss=0.0028][A
+Training Epoch 5:   8%|▊         | 24/306 [00:01<00:15, 18.31it/s, Loss=0.0028][A
+Training Epoch 5:   8%|▊         | 24/306 [00:01<00:15, 18.31it/s, Loss=0.0780][A
+Training Epoch 5:   8%|▊         | 24/306 [00:01<00:15, 18.31it/s, Loss=0.0839][A
+Training Epoch 5:   8%|▊         | 24/306 [00:01<00:15, 18.31it/s, Loss=0.0281][A
+Training Epoch 5:   9%|▉         | 27/306 [00:01<00:15, 17.81it/s, Loss=0.0281][A
+Training Epoch 5:   9%|▉         | 27/306 [00:01<00:15, 17.81it/s, Loss=0.0594][A
+Training Epoch 5:   9%|▉         | 27/306 [00:01<00:15, 17.81it/s, Loss=-0.1892][A
+Training Epoch 5:   9%|▉         | 27/306 [00:01<00:15, 17.81it/s, Loss=0.0777] [A
+Training Epoch 5:  10%|▉         | 30/306 [00:01<00:15, 17.62it/s, Loss=0.0777][A
+Training Epoch 5:  10%|▉         | 30/306 [00:01<00:15, 17.62it/s, Loss=0.3233][A
+Training Epoch 5:  10%|▉         | 30/306 [00:01<00:15, 17.62it/s, Loss=0.3193][A
+Training Epoch 5:  10%|▉         | 30/306 [00:01<00:15, 17.62it/s, Loss=0.3876][A
+Training Epoch 5:  11%|█         | 33/306 [00:01<00:15, 17.44it/s, Loss=0.3876][A
+Training Epoch 5:  11%|█         | 33/306 [00:01<00:15, 17.44it/s, Loss=0.2870][A
+Training Epoch 5:  11%|█         | 33/306 [00:02<00:15, 17.44it/s, Loss=0.3547][A
+Training Epoch 5:  11%|█         | 33/306 [00:02<00:15, 17.44it/s, Loss=0.2925][A
+Training Epoch 5:  12%|█▏        | 36/306 [00:02<00:15, 17.40it/s, Loss=0.2925][A
+Training Epoch 5:  12%|█▏        | 36/306 [00:02<00:15, 17.40it/s, Loss=0.2561][A
+Training Epoch 5:  12%|█▏        | 36/306 [00:02<00:15, 17.40it/s, Loss=0.1203][A
+Training Epoch 5:  12%|█▏        | 36/306 [00:02<00:15, 17.40it/s, Loss=0.2070][A
+Training Epoch 5:  13%|█▎        | 39/306 [00:02<00:15, 17.46it/s, Loss=0.2070][A
+Training Epoch 5:  13%|█▎        | 39/306 [00:02<00:15, 17.46it/s, Loss=0.1678][A
+Training Epoch 5:  13%|█▎        | 39/306 [00:02<00:15, 17.46it/s, Loss=0.1469][A
+Training Epoch 5:  13%|█▎        | 39/306 [00:02<00:15, 17.46it/s, Loss=0.1760][A
+Training Epoch 5:  14%|█▎        | 42/306 [00:02<00:15, 17.50it/s, Loss=0.1760][A
+Training Epoch 5:  14%|█▎        | 42/306 [00:02<00:15, 17.50it/s, Loss=0.0882][A
+Training Epoch 5:  14%|█▎        | 42/306 [00:02<00:15, 17.50it/s, Loss=0.2000][A
+Training Epoch 5:  14%|█▎        | 42/306 [00:02<00:15, 17.50it/s, Loss=0.1788][A
+Training Epoch 5:  15%|█▍        | 45/306 [00:02<00:14, 17.61it/s, Loss=0.1788][A
+Training Epoch 5:  15%|█▍        | 45/306 [00:02<00:14, 17.61it/s, Loss=0.1695][A
+Training Epoch 5:  15%|█▍        | 45/306 [00:02<00:14, 17.61it/s, Loss=0.2648][A
+Training Epoch 5:  15%|█▍        | 45/306 [00:02<00:14, 17.61it/s, Loss=0.1938][A
+Training Epoch 5:  16%|█▌        | 48/306 [00:02<00:14, 17.64it/s, Loss=0.1938][A
+Training Epoch 5:  16%|█▌        | 48/306 [00:02<00:14, 17.64it/s, Loss=0.2489][A
+Training Epoch 5:  16%|█▌        | 48/306 [00:02<00:14, 17.64it/s, Loss=0.2538][A
+Training Epoch 5:  16%|█▌        | 48/306 [00:02<00:14, 17.64it/s, Loss=0.1671][A
+Training Epoch 5:  17%|█▋        | 51/306 [00:02<00:14, 17.68it/s, Loss=0.1671][A
+Training Epoch 5:  17%|█▋        | 51/306 [00:03<00:14, 17.68it/s, Loss=0.2078][A
+Training Epoch 5:  17%|█▋        | 51/306 [00:03<00:14, 17.68it/s, Loss=0.1415][A
+Training Epoch 5:  17%|█▋        | 51/306 [00:03<00:14, 17.68it/s, Loss=0.1644][A
+Training Epoch 5:  18%|█▊        | 54/306 [00:03<00:14, 17.74it/s, Loss=0.1644][A
+Training Epoch 5:  18%|█▊        | 54/306 [00:03<00:14, 17.74it/s, Loss=0.2312][A
+Training Epoch 5:  18%|█▊        | 54/306 [00:03<00:14, 17.74it/s, Loss=0.1189][A
+Training Epoch 5:  18%|█▊        | 54/306 [00:03<00:14, 17.74it/s, Loss=0.0825][A
+Training Epoch 5:  19%|█▊        | 57/306 [00:03<00:14, 17.71it/s, Loss=0.0825][A
+Training Epoch 5:  19%|█▊        | 57/306 [00:03<00:14, 17.71it/s, Loss=0.1194][A
+Training Epoch 5:  19%|█▊        | 57/306 [00:03<00:14, 17.71it/s, Loss=0.0504][A
+Training Epoch 5:  19%|█▊        | 57/306 [00:03<00:14, 17.71it/s, Loss=0.2486][A
+Training Epoch 5:  20%|█▉        | 60/306 [00:03<00:13, 17.73it/s, Loss=0.2486][A
+Training Epoch 5:  20%|█▉        | 60/306 [00:03<00:13, 17.73it/s, Loss=-0.0006][A
+Training Epoch 5:  20%|█▉        | 60/306 [00:03<00:13, 17.73it/s, Loss=0.0304] [A
+Training Epoch 5:  20%|█▉        | 60/306 [00:03<00:13, 17.73it/s, Loss=0.1140][A
+Training Epoch 5:  21%|██        | 63/306 [00:03<00:13, 17.70it/s, Loss=0.1140][A
+Training Epoch 5:  21%|██        | 63/306 [00:03<00:13, 17.70it/s, Loss=-0.0037][A
+Training Epoch 5:  21%|██        | 63/306 [00:03<00:13, 17.70it/s, Loss=0.0562] [A
+Training Epoch 5:  21%|██        | 63/306 [00:03<00:13, 17.70it/s, Loss=0.0442][A
+Training Epoch 5:  22%|██▏       | 66/306 [00:03<00:13, 17.70it/s, Loss=0.0442][A
+Training Epoch 5:  22%|██▏       | 66/306 [00:03<00:13, 17.70it/s, Loss=0.1641][A
+Training Epoch 5:  22%|██▏       | 66/306 [00:03<00:13, 17.70it/s, Loss=0.3257][A
+Training Epoch 5:  22%|██▏       | 66/306 [00:03<00:13, 17.70it/s, Loss=-0.0061][A
+Training Epoch 5:  23%|██▎       | 69/306 [00:03<00:13, 17.70it/s, Loss=-0.0061][A
+Training Epoch 5:  23%|██▎       | 69/306 [00:04<00:13, 17.70it/s, Loss=-0.1148][A
+Training Epoch 5:  23%|██▎       | 69/306 [00:04<00:13, 17.70it/s, Loss=-0.0715][A
+Training Epoch 5:  23%|██▎       | 69/306 [00:04<00:13, 17.70it/s, Loss=0.0634] [A
+Training Epoch 5:  24%|██▎       | 72/306 [00:04<00:13, 17.70it/s, Loss=0.0634][A
+Training Epoch 5:  24%|██▎       | 72/306 [00:04<00:13, 17.70it/s, Loss=0.0364][A
+Training Epoch 5:  24%|██▎       | 72/306 [00:04<00:13, 17.70it/s, Loss=-0.0120][A
+Training Epoch 5:  24%|██▎       | 72/306 [00:04<00:13, 17.70it/s, Loss=0.0422] [A
+Training Epoch 5:  25%|██▍       | 75/306 [00:04<00:13, 17.65it/s, Loss=0.0422][A
+Training Epoch 5:  25%|██▍       | 75/306 [00:04<00:13, 17.65it/s, Loss=-0.1283][A
+Training Epoch 5:  25%|██▍       | 75/306 [00:04<00:13, 17.65it/s, Loss=0.0254] [A
+Training Epoch 5:  25%|██▍       | 75/306 [00:04<00:13, 17.65it/s, Loss=-0.0093][A
+Training Epoch 5:  25%|██▌       | 78/306 [00:04<00:12, 17.68it/s, Loss=-0.0093][A
+Training Epoch 5:  25%|██▌       | 78/306 [00:04<00:12, 17.68it/s, Loss=-0.0889][A
+Training Epoch 5:  25%|██▌       | 78/306 [00:04<00:12, 17.68it/s, Loss=0.0995] [A
+Training Epoch 5:  25%|██▌       | 78/306 [00:04<00:12, 17.68it/s, Loss=0.0603][A
+Training Epoch 5:  26%|██▋       | 81/306 [00:04<00:12, 17.70it/s, Loss=0.0603][A
+Training Epoch 5:  26%|██▋       | 81/306 [00:04<00:12, 17.70it/s, Loss=0.1486][A
+Training Epoch 5:  26%|██▋       | 81/306 [00:04<00:12, 17.70it/s, Loss=0.1882][A
+Training Epoch 5:  26%|██▋       | 81/306 [00:04<00:12, 17.70it/s, Loss=0.1677][A
+Training Epoch 5:  27%|██▋       | 84/306 [00:04<00:12, 17.73it/s, Loss=0.1677][A
+Training Epoch 5:  27%|██▋       | 84/306 [00:04<00:12, 17.73it/s, Loss=0.1310][A
+Training Epoch 5:  27%|██▋       | 84/306 [00:04<00:12, 17.73it/s, Loss=0.1350][A
+Training Epoch 5:  27%|██▋       | 84/306 [00:04<00:12, 17.73it/s, Loss=0.1342][A
+Training Epoch 5:  28%|██▊       | 87/306 [00:04<00:12, 17.74it/s, Loss=0.1342][A
+Training Epoch 5:  28%|██▊       | 87/306 [00:05<00:12, 17.74it/s, Loss=0.0091][A
+Training Epoch 5:  28%|██▊       | 87/306 [00:05<00:12, 17.74it/s, Loss=0.0680][A
+Training Epoch 5:  28%|██▊       | 87/306 [00:05<00:12, 17.74it/s, Loss=0.0644][A
+Training Epoch 5:  29%|██▉       | 90/306 [00:05<00:12, 17.67it/s, Loss=0.0644][A
+Training Epoch 5:  29%|██▉       | 90/306 [00:05<00:12, 17.67it/s, Loss=0.0204][A
+Training Epoch 5:  29%|██▉       | 90/306 [00:05<00:12, 17.67it/s, Loss=0.0195][A
+Training Epoch 5:  29%|██▉       | 90/306 [00:05<00:12, 17.67it/s, Loss=0.0113][A
+Training Epoch 5:  30%|███       | 93/306 [00:05<00:12, 17.65it/s, Loss=0.0113][A
+Training Epoch 5:  30%|███       | 93/306 [00:05<00:12, 17.65it/s, Loss=0.0084][A
+Training Epoch 5:  30%|███       | 93/306 [00:05<00:12, 17.65it/s, Loss=0.0615][A
+Training Epoch 5:  30%|███       | 93/306 [00:05<00:12, 17.65it/s, Loss=-0.0150][A
+Training Epoch 5:  31%|███▏      | 96/306 [00:05<00:11, 17.68it/s, Loss=-0.0150][A
+Training Epoch 5:  31%|███▏      | 96/306 [00:05<00:11, 17.68it/s, Loss=0.0075] [A
+Training Epoch 5:  31%|███▏      | 96/306 [00:05<00:11, 17.68it/s, Loss=0.0095][A
+Training Epoch 5:  31%|███▏      | 96/306 [00:05<00:11, 17.68it/s, Loss=0.0561][A
+Training Epoch 5:  32%|███▏      | 99/306 [00:05<00:11, 17.64it/s, Loss=0.0561][A
+Training Epoch 5:  32%|███▏      | 99/306 [00:05<00:11, 17.64it/s, Loss=0.0660][A
+Training Epoch 5:  32%|███▏      | 99/306 [00:05<00:11, 17.64it/s, Loss=0.0613][A
+Training Epoch 5:  32%|███▏      | 99/306 [00:05<00:11, 17.64it/s, Loss=0.1145][A
+Training Epoch 5:  33%|███▎      | 102/306 [00:05<00:11, 17.68it/s, Loss=0.1145][A
+Training Epoch 5:  33%|███▎      | 102/306 [00:05<00:11, 17.68it/s, Loss=0.1666][A
+Training Epoch 5:  33%|███▎      | 102/306 [00:05<00:11, 17.68it/s, Loss=-0.0225][A
+Training Epoch 5:  33%|███▎      | 102/306 [00:06<00:11, 17.68it/s, Loss=0.0770] [A
+Training Epoch 5:  34%|███▍      | 105/306 [00:06<00:11, 17.68it/s, Loss=0.0770][A
+Training Epoch 5:  34%|███▍      | 105/306 [00:06<00:11, 17.68it/s, Loss=0.0772][A
+Training Epoch 5:  34%|███▍      | 105/306 [00:06<00:11, 17.68it/s, Loss=0.0302][A
+Training Epoch 5:  34%|███▍      | 105/306 [00:06<00:11, 17.68it/s, Loss=0.0499][A
+Training Epoch 5:  35%|███▌      | 108/306 [00:06<00:11, 17.67it/s, Loss=0.0499][A
+Training Epoch 5:  35%|███▌      | 108/306 [00:06<00:11, 17.67it/s, Loss=0.0599][A
+Training Epoch 5:  35%|███▌      | 108/306 [00:06<00:11, 17.67it/s, Loss=0.0815][A
+Training Epoch 5:  35%|███▌      | 108/306 [00:06<00:11, 17.67it/s, Loss=-0.0017][A
+Training Epoch 5:  36%|███▋      | 111/306 [00:06<00:11, 17.66it/s, Loss=-0.0017][A
+Training Epoch 5:  36%|███▋      | 111/306 [00:06<00:11, 17.66it/s, Loss=0.0485] [A
+Training Epoch 5:  36%|███▋      | 111/306 [00:06<00:11, 17.66it/s, Loss=-0.0252][A
+Training Epoch 5:  36%|███▋      | 111/306 [00:06<00:11, 17.66it/s, Loss=0.0329] [A
+Training Epoch 5:  37%|███▋      | 114/306 [00:06<00:10, 17.66it/s, Loss=0.0329][A
+Training Epoch 5:  37%|███▋      | 114/306 [00:06<00:10, 17.66it/s, Loss=-0.0456][A
+Training Epoch 5:  37%|███▋      | 114/306 [00:06<00:10, 17.66it/s, Loss=-0.0293][A
+Training Epoch 5:  37%|███▋      | 114/306 [00:06<00:10, 17.66it/s, Loss=0.0207] [A
+Training Epoch 5:  38%|███▊      | 117/306 [00:06<00:10, 17.53it/s, Loss=0.0207][A
+Training Epoch 5:  38%|███▊      | 117/306 [00:06<00:10, 17.53it/s, Loss=0.1259][A
+Training Epoch 5:  38%|███▊      | 117/306 [00:06<00:10, 17.53it/s, Loss=0.1110][A
+Training Epoch 5:  38%|███▊      | 117/306 [00:06<00:10, 17.53it/s, Loss=0.0726][A
+Training Epoch 5:  39%|███▉      | 120/306 [00:06<00:10, 17.57it/s, Loss=0.0726][A
+Training Epoch 5:  39%|███▉      | 120/306 [00:06<00:10, 17.57it/s, Loss=0.1192][A
+Training Epoch 5:  39%|███▉      | 120/306 [00:06<00:10, 17.57it/s, Loss=0.1366][A
+Training Epoch 5:  39%|███▉      | 120/306 [00:07<00:10, 17.57it/s, Loss=0.1505][A
+Training Epoch 5:  40%|████      | 123/306 [00:07<00:10, 17.61it/s, Loss=0.1505][A
+Training Epoch 5:  40%|████      | 123/306 [00:07<00:10, 17.61it/s, Loss=-0.0236][A
+Training Epoch 5:  40%|████      | 123/306 [00:07<00:10, 17.61it/s, Loss=-0.0268][A
+Training Epoch 5:  40%|████      | 123/306 [00:07<00:10, 17.61it/s, Loss=-0.0321][A
+Training Epoch 5:  41%|████      | 126/306 [00:07<00:10, 17.64it/s, Loss=-0.0321][A
+Training Epoch 5:  41%|████      | 126/306 [00:07<00:10, 17.64it/s, Loss=0.0896] [A
+Training Epoch 5:  41%|████      | 126/306 [00:07<00:10, 17.64it/s, Loss=0.0304][A
+Training Epoch 5:  41%|████      | 126/306 [00:07<00:10, 17.64it/s, Loss=0.0816][A
+Training Epoch 5:  42%|████▏     | 129/306 [00:07<00:09, 18.96it/s, Loss=0.0816][A
+Training Epoch 5:  42%|████▏     | 129/306 [00:07<00:09, 18.96it/s, Loss=0.0271][A
+Training Epoch 5:  42%|████▏     | 129/306 [00:07<00:09, 18.96it/s, Loss=0.0977][A
+Training Epoch 5:  42%|████▏     | 129/306 [00:07<00:09, 18.96it/s, Loss=0.0175][A
+Training Epoch 5:  42%|████▏     | 129/306 [00:07<00:09, 18.96it/s, Loss=0.0121][A
+Training Epoch 5:  43%|████▎     | 133/306 [00:07<00:07, 21.86it/s, Loss=0.0121][A
+Training Epoch 5:  43%|████▎     | 133/306 [00:07<00:07, 21.86it/s, Loss=0.0208][A
+Training Epoch 5:  43%|████▎     | 133/306 [00:07<00:07, 21.86it/s, Loss=0.0209][A
+Training Epoch 5:  43%|████▎     | 133/306 [00:07<00:07, 21.86it/s, Loss=0.0330][A
+Training Epoch 5:  44%|████▍     | 136/306 [00:07<00:08, 20.52it/s, Loss=0.0330][A
+Training Epoch 5:  44%|████▍     | 136/306 [00:07<00:08, 20.52it/s, Loss=0.0510][A
+Training Epoch 5:  44%|████▍     | 136/306 [00:07<00:08, 20.52it/s, Loss=0.0832][A
+Training Epoch 5:  44%|████▍     | 136/306 [00:07<00:08, 20.52it/s, Loss=0.0454][A
+Training Epoch 5:  45%|████▌     | 139/306 [00:07<00:08, 19.57it/s, Loss=0.0454][A
+Training Epoch 5:  45%|████▌     | 139/306 [00:07<00:08, 19.57it/s, Loss=0.0837][A
+Training Epoch 5:  45%|████▌     | 139/306 [00:07<00:08, 19.57it/s, Loss=0.0233][A
+Training Epoch 5:  46%|████▌     | 141/306 [00:07<00:08, 18.44it/s, Loss=0.0233][A
+Training Epoch 5:  46%|████▌     | 141/306 [00:07<00:08, 18.44it/s, Loss=-0.0284][A
+Training Epoch 5:  46%|████▌     | 141/306 [00:08<00:08, 18.44it/s, Loss=-0.0008][A
+Training Epoch 5:  46%|████▌     | 141/306 [00:08<00:08, 18.44it/s, Loss=0.0061] [A
+Training Epoch 5:  47%|████▋     | 144/306 [00:08<00:08, 18.16it/s, Loss=0.0061][A
+Training Epoch 5:  47%|████▋     | 144/306 [00:08<00:08, 18.16it/s, Loss=0.0211][A
+Training Epoch 5:  47%|████▋     | 144/306 [00:08<00:08, 18.16it/s, Loss=0.0812][A
+Training Epoch 5:  47%|████▋     | 144/306 [00:08<00:08, 18.16it/s, Loss=0.1039][A
+Training Epoch 5:  48%|████▊     | 147/306 [00:08<00:08, 17.99it/s, Loss=0.1039][A
+Training Epoch 5:  48%|████▊     | 147/306 [00:08<00:08, 17.99it/s, Loss=0.0003][A
+Training Epoch 5:  48%|████▊     | 147/306 [00:08<00:08, 17.99it/s, Loss=-0.0443][A
+Training Epoch 5:  48%|████▊     | 147/306 [00:08<00:08, 17.99it/s, Loss=0.0360] [A
+Training Epoch 5:  49%|████▉     | 150/306 [00:08<00:08, 17.97it/s, Loss=0.0360][A
+Training Epoch 5:  49%|████▉     | 150/306 [00:08<00:08, 17.97it/s, Loss=0.0200][A
+Training Epoch 5:  49%|████▉     | 150/306 [00:08<00:08, 17.97it/s, Loss=0.0423][A
+Training Epoch 5:  49%|████▉     | 150/306 [00:08<00:08, 17.97it/s, Loss=0.0707][A
+Training Epoch 5:  50%|█████     | 153/306 [00:08<00:08, 17.83it/s, Loss=0.0707][A
+Training Epoch 5:  50%|█████     | 153/306 [00:08<00:08, 17.83it/s, Loss=0.0892][A
+Training Epoch 5:  50%|█████     | 153/306 [00:08<00:08, 17.83it/s, Loss=0.0532][A
+Training Epoch 5:  50%|█████     | 153/306 [00:08<00:08, 17.83it/s, Loss=0.1081][A
+Training Epoch 5:  51%|█████     | 156/306 [00:08<00:08, 17.81it/s, Loss=0.1081][A
+Training Epoch 5:  51%|█████     | 156/306 [00:08<00:08, 17.81it/s, Loss=-0.1074][A
+Training Epoch 5:  51%|█████     | 156/306 [00:08<00:08, 17.81it/s, Loss=-0.0677][A
+Training Epoch 5:  51%|█████     | 156/306 [00:08<00:08, 17.81it/s, Loss=-0.0294][A
+Training Epoch 5:  52%|█████▏    | 159/306 [00:08<00:08, 17.79it/s, Loss=-0.0294][A
+Training Epoch 5:  52%|█████▏    | 159/306 [00:08<00:08, 17.79it/s, Loss=0.0693] [A
+Training Epoch 5:  52%|█████▏    | 159/306 [00:09<00:08, 17.79it/s, Loss=0.0919][A
+Training Epoch 5:  52%|█████▏    | 159/306 [00:09<00:08, 17.79it/s, Loss=0.1287][A
+Training Epoch 5:  53%|█████▎    | 162/306 [00:09<00:08, 17.77it/s, Loss=0.1287][A
+Training Epoch 5:  53%|█████▎    | 162/306 [00:09<00:08, 17.77it/s, Loss=0.1435][A
+Training Epoch 5:  53%|█████▎    | 162/306 [00:09<00:08, 17.77it/s, Loss=0.1319][A
+Training Epoch 5:  53%|█████▎    | 162/306 [00:09<00:08, 17.77it/s, Loss=0.1452][A
+Training Epoch 5:  54%|█████▍    | 165/306 [00:09<00:07, 17.70it/s, Loss=0.1452][A
+Training Epoch 5:  54%|█████▍    | 165/306 [00:09<00:07, 17.70it/s, Loss=0.0289][A
+Training Epoch 5:  54%|█████▍    | 165/306 [00:09<00:07, 17.70it/s, Loss=0.0514][A
+Training Epoch 5:  54%|█████▍    | 165/306 [00:09<00:07, 17.70it/s, Loss=0.0774][A
+Training Epoch 5:  55%|█████▍    | 168/306 [00:09<00:07, 17.66it/s, Loss=0.0774][A
+Training Epoch 5:  55%|█████▍    | 168/306 [00:09<00:07, 17.66it/s, Loss=-0.0138][A
+Training Epoch 5:  55%|█████▍    | 168/306 [00:09<00:07, 17.66it/s, Loss=-0.0514][A
+Training Epoch 5:  55%|█████▍    | 168/306 [00:09<00:07, 17.66it/s, Loss=-0.1027][A
+Training Epoch 5:  56%|█████▌    | 171/306 [00:09<00:07, 17.65it/s, Loss=-0.1027][A
+Training Epoch 5:  56%|█████▌    | 171/306 [00:09<00:07, 17.65it/s, Loss=0.1099] [A
+Training Epoch 5:  56%|█████▌    | 171/306 [00:09<00:07, 17.65it/s, Loss=0.0804][A
+Training Epoch 5:  56%|█████▌    | 171/306 [00:09<00:07, 17.65it/s, Loss=0.1108][A
+Training Epoch 5:  57%|█████▋    | 174/306 [00:09<00:07, 17.66it/s, Loss=0.1108][A
+Training Epoch 5:  57%|█████▋    | 174/306 [00:09<00:07, 17.66it/s, Loss=0.1363][A
+Training Epoch 5:  57%|█████▋    | 174/306 [00:09<00:07, 17.66it/s, Loss=0.1634][A
+Training Epoch 5:  57%|█████▋    | 174/306 [00:09<00:07, 17.66it/s, Loss=0.0822][A
+Training Epoch 5:  58%|█████▊    | 177/306 [00:09<00:07, 17.65it/s, Loss=0.0822][A
+Training Epoch 5:  58%|█████▊    | 177/306 [00:10<00:07, 17.65it/s, Loss=0.0414][A
+Training Epoch 5:  58%|█████▊    | 177/306 [00:10<00:07, 17.65it/s, Loss=0.0201][A
+Training Epoch 5:  58%|█████▊    | 177/306 [00:10<00:07, 17.65it/s, Loss=0.0611][A
+Training Epoch 5:  59%|█████▉    | 180/306 [00:10<00:07, 17.64it/s, Loss=0.0611][A
+Training Epoch 5:  59%|█████▉    | 180/306 [00:10<00:07, 17.64it/s, Loss=-0.0111][A
+Training Epoch 5:  59%|█████▉    | 180/306 [00:10<00:07, 17.64it/s, Loss=-0.0090][A
+Training Epoch 5:  59%|█████▉    | 180/306 [00:10<00:07, 17.64it/s, Loss=0.0286] [A
+Training Epoch 5:  60%|█████▉    | 183/306 [00:10<00:06, 17.57it/s, Loss=0.0286][A
+Training Epoch 5:  60%|█████▉    | 183/306 [00:10<00:06, 17.57it/s, Loss=0.0758][A
+Training Epoch 5:  60%|█████▉    | 183/306 [00:10<00:06, 17.57it/s, Loss=0.0675][A
+Training Epoch 5:  60%|█████▉    | 183/306 [00:10<00:06, 17.57it/s, Loss=0.0379][A
+Training Epoch 5:  61%|██████    | 186/306 [00:10<00:06, 17.59it/s, Loss=0.0379][A
+Training Epoch 5:  61%|██████    | 186/306 [00:10<00:06, 17.59it/s, Loss=-0.0625][A
+Training Epoch 5:  61%|██████    | 186/306 [00:10<00:06, 17.59it/s, Loss=-0.0452][A
+Training Epoch 5:  61%|██████    | 186/306 [00:10<00:06, 17.59it/s, Loss=-0.0527][A
+Training Epoch 5:  62%|██████▏   | 189/306 [00:10<00:06, 17.59it/s, Loss=-0.0527][A
+Training Epoch 5:  62%|██████▏   | 189/306 [00:10<00:06, 17.59it/s, Loss=0.0887] [A
+Training Epoch 5:  62%|██████▏   | 189/306 [00:10<00:06, 17.59it/s, Loss=0.0701][A
+Training Epoch 5:  62%|██████▏   | 189/306 [00:10<00:06, 17.59it/s, Loss=0.0417][A
+Training Epoch 5:  63%|██████▎   | 192/306 [00:10<00:06, 17.62it/s, Loss=0.0417][A
+Training Epoch 5:  63%|██████▎   | 192/306 [00:10<00:06, 17.62it/s, Loss=0.1591][A
+Training Epoch 5:  63%|██████▎   | 192/306 [00:10<00:06, 17.62it/s, Loss=0.1734][A
+Training Epoch 5:  63%|██████▎   | 192/306 [00:11<00:06, 17.62it/s, Loss=0.1396][A
+Training Epoch 5:  64%|██████▎   | 195/306 [00:11<00:06, 17.69it/s, Loss=0.1396][A
+Training Epoch 5:  64%|██████▎   | 195/306 [00:11<00:06, 17.69it/s, Loss=0.0216][A
+Training Epoch 5:  64%|██████▎   | 195/306 [00:11<00:06, 17.69it/s, Loss=0.0305][A
+Training Epoch 5:  64%|██████▎   | 195/306 [00:11<00:06, 17.69it/s, Loss=0.0244][A
+Training Epoch 5:  65%|██████▍   | 198/306 [00:11<00:06, 17.68it/s, Loss=0.0244][A
+Training Epoch 5:  65%|██████▍   | 198/306 [00:11<00:06, 17.68it/s, Loss=-0.0823][A
+Training Epoch 5:  65%|██████▍   | 198/306 [00:11<00:06, 17.68it/s, Loss=-0.0620][A
+Training Epoch 5:  65%|██████▍   | 198/306 [00:11<00:06, 17.68it/s, Loss=0.0030] [A
+Training Epoch 5:  66%|██████▌   | 201/306 [00:11<00:05, 17.64it/s, Loss=0.0030][A
+Training Epoch 5:  66%|██████▌   | 201/306 [00:11<00:05, 17.64it/s, Loss=-0.0046][A
+Training Epoch 5:  66%|██████▌   | 201/306 [00:11<00:05, 17.64it/s, Loss=-0.0099][A
+Training Epoch 5:  66%|██████▌   | 201/306 [00:11<00:05, 17.64it/s, Loss=0.0252] [A
+Training Epoch 5:  67%|██████▋   | 204/306 [00:11<00:05, 17.56it/s, Loss=0.0252][A
+Training Epoch 5:  67%|██████▋   | 204/306 [00:11<00:05, 17.56it/s, Loss=-0.0983][A
+Training Epoch 5:  67%|██████▋   | 204/306 [00:11<00:05, 17.56it/s, Loss=-0.0162][A
+Training Epoch 5:  67%|██████▋   | 204/306 [00:11<00:05, 17.56it/s, Loss=-0.0380][A
+Training Epoch 5:  68%|██████▊   | 207/306 [00:11<00:05, 17.43it/s, Loss=-0.0380][A
+Training Epoch 5:  68%|██████▊   | 207/306 [00:11<00:05, 17.43it/s, Loss=0.0007] [A
+Training Epoch 5:  68%|██████▊   | 207/306 [00:11<00:05, 17.43it/s, Loss=-0.0100][A
+Training Epoch 5:  68%|██████▊   | 207/306 [00:11<00:05, 17.43it/s, Loss=0.0300] [A
+Training Epoch 5:  69%|██████▊   | 210/306 [00:11<00:05, 17.53it/s, Loss=0.0300][A
+Training Epoch 5:  69%|██████▊   | 210/306 [00:11<00:05, 17.53it/s, Loss=0.0514][A
+Training Epoch 5:  69%|██████▊   | 210/306 [00:11<00:05, 17.53it/s, Loss=0.0198][A
+Training Epoch 5:  69%|██████▊   | 210/306 [00:12<00:05, 17.53it/s, Loss=0.0384][A
+Training Epoch 5:  70%|██████▉   | 213/306 [00:12<00:05, 17.59it/s, Loss=0.0384][A
+Training Epoch 5:  70%|██████▉   | 213/306 [00:12<00:05, 17.59it/s, Loss=-0.1120][A
+Training Epoch 5:  70%|██████▉   | 213/306 [00:12<00:05, 17.59it/s, Loss=-0.0764][A
+Training Epoch 5:  70%|██████▉   | 213/306 [00:12<00:05, 17.59it/s, Loss=-0.0792][A
+Training Epoch 5:  71%|███████   | 216/306 [00:12<00:05, 17.54it/s, Loss=-0.0792][A
+Training Epoch 5:  71%|███████   | 216/306 [00:12<00:05, 17.54it/s, Loss=0.0452] [A
+Training Epoch 5:  71%|███████   | 216/306 [00:12<00:05, 17.54it/s, Loss=0.0583][A
+Training Epoch 5:  71%|███████   | 216/306 [00:12<00:05, 17.54it/s, Loss=0.0483][A
+Training Epoch 5:  72%|███████▏  | 219/306 [00:12<00:04, 17.59it/s, Loss=0.0483][A
+Training Epoch 5:  72%|███████▏  | 219/306 [00:12<00:04, 17.59it/s, Loss=0.0843][A
+Training Epoch 5:  72%|███████▏  | 219/306 [00:12<00:04, 17.59it/s, Loss=0.0983][A
+Training Epoch 5:  72%|███████▏  | 219/306 [00:12<00:04, 17.59it/s, Loss=0.1230][A
+Training Epoch 5:  73%|███████▎  | 222/306 [00:12<00:04, 17.65it/s, Loss=0.1230][A
+Training Epoch 5:  73%|███████▎  | 222/306 [00:12<00:04, 17.65it/s, Loss=0.0537][A
+Training Epoch 5:  73%|███████▎  | 222/306 [00:12<00:04, 17.65it/s, Loss=-0.0139][A
+Training Epoch 5:  73%|███████▎  | 222/306 [00:12<00:04, 17.65it/s, Loss=0.0456] [A
+Training Epoch 5:  74%|███████▎  | 225/306 [00:12<00:04, 17.61it/s, Loss=0.0456][A
+Training Epoch 5:  74%|███████▎  | 225/306 [00:12<00:04, 17.61it/s, Loss=-0.0411][A
+Training Epoch 5:  74%|███████▎  | 225/306 [00:12<00:04, 17.61it/s, Loss=-0.1202][A
+Training Epoch 5:  74%|███████▎  | 225/306 [00:12<00:04, 17.61it/s, Loss=-0.0369][A
+Training Epoch 5:  75%|███████▍  | 228/306 [00:12<00:04, 17.66it/s, Loss=-0.0369][A
+Training Epoch 5:  75%|███████▍  | 228/306 [00:12<00:04, 17.66it/s, Loss=-0.0265][A
+Training Epoch 5:  75%|███████▍  | 228/306 [00:12<00:04, 17.66it/s, Loss=-0.0544][A
+Training Epoch 5:  75%|███████▍  | 228/306 [00:13<00:04, 17.66it/s, Loss=-0.0442][A
+Training Epoch 5:  75%|███████▌  | 231/306 [00:13<00:04, 17.65it/s, Loss=-0.0442][A
+Training Epoch 5:  75%|███████▌  | 231/306 [00:13<00:04, 17.65it/s, Loss=-0.0573][A
+Training Epoch 5:  75%|███████▌  | 231/306 [00:13<00:04, 17.65it/s, Loss=-0.1477][A
+Training Epoch 5:  76%|███████▌  | 233/306 [00:13<00:04, 18.04it/s, Loss=-0.1477][A
+Training Epoch 5:  76%|███████▌  | 233/306 [00:13<00:04, 18.04it/s, Loss=-0.1060][A
+Training Epoch 5:  76%|███████▌  | 233/306 [00:13<00:04, 18.04it/s, Loss=0.0267] [A
+Training Epoch 5:  77%|███████▋  | 235/306 [00:13<00:04, 17.27it/s, Loss=0.0267][A
+Training Epoch 5:  77%|███████▋  | 235/306 [00:13<00:04, 17.27it/s, Loss=0.0466][A
+Training Epoch 5:  77%|███████▋  | 235/306 [00:13<00:04, 17.27it/s, Loss=0.0675][A
+Training Epoch 5:  77%|███████▋  | 237/306 [00:13<00:04, 16.68it/s, Loss=0.0675][A
+Training Epoch 5:  77%|███████▋  | 237/306 [00:13<00:04, 16.68it/s, Loss=0.0923][A
+Training Epoch 5:  77%|███████▋  | 237/306 [00:13<00:04, 16.68it/s, Loss=0.0494][A
+Training Epoch 5:  77%|███████▋  | 237/306 [00:13<00:04, 16.68it/s, Loss=0.0606][A
+Training Epoch 5:  78%|███████▊  | 240/306 [00:13<00:03, 17.01it/s, Loss=0.0606][A
+Training Epoch 5:  78%|███████▊  | 240/306 [00:13<00:03, 17.01it/s, Loss=-0.0566][A
+Training Epoch 5:  78%|███████▊  | 240/306 [00:13<00:03, 17.01it/s, Loss=-0.1273][A
+Training Epoch 5:  78%|███████▊  | 240/306 [00:13<00:03, 17.01it/s, Loss=-0.1051][A
+Training Epoch 5:  79%|███████▉  | 243/306 [00:13<00:03, 17.23it/s, Loss=-0.1051][A
+Training Epoch 5:  79%|███████▉  | 243/306 [00:13<00:03, 17.23it/s, Loss=0.0131] [A
+Training Epoch 5:  79%|███████▉  | 243/306 [00:13<00:03, 17.23it/s, Loss=0.0497][A
+Training Epoch 5:  79%|███████▉  | 243/306 [00:13<00:03, 17.23it/s, Loss=0.0698][A
+Training Epoch 5:  80%|████████  | 246/306 [00:13<00:03, 17.38it/s, Loss=0.0698][A
+Training Epoch 5:  80%|████████  | 246/306 [00:13<00:03, 17.38it/s, Loss=0.0828][A
+Training Epoch 5:  80%|████████  | 246/306 [00:14<00:03, 17.38it/s, Loss=0.0914][A
+Training Epoch 5:  80%|████████  | 246/306 [00:14<00:03, 17.38it/s, Loss=0.0802][A
+Training Epoch 5:  81%|████████▏ | 249/306 [00:14<00:03, 17.22it/s, Loss=0.0802][A
+Training Epoch 5:  81%|████████▏ | 249/306 [00:14<00:03, 17.22it/s, Loss=-0.0098][A
+Training Epoch 5:  81%|████████▏ | 249/306 [00:14<00:03, 17.22it/s, Loss=-0.0625][A
+Training Epoch 5:  81%|████████▏ | 249/306 [00:14<00:03, 17.22it/s, Loss=0.0306] [A
+Training Epoch 5:  82%|████████▏ | 252/306 [00:14<00:03, 17.31it/s, Loss=0.0306][A
+Training Epoch 5:  82%|████████▏ | 252/306 [00:14<00:03, 17.31it/s, Loss=-0.0095][A
+Training Epoch 5:  82%|████████▏ | 252/306 [00:14<00:03, 17.31it/s, Loss=-0.0814][A
+Training Epoch 5:  82%|████████▏ | 252/306 [00:14<00:03, 17.31it/s, Loss=-0.0891][A
+Training Epoch 5:  83%|████████▎ | 255/306 [00:14<00:02, 17.39it/s, Loss=-0.0891][A
+Training Epoch 5:  83%|████████▎ | 255/306 [00:14<00:02, 17.39it/s, Loss=0.0037] [A
+Training Epoch 5:  83%|████████▎ | 255/306 [00:14<00:02, 17.39it/s, Loss=0.0469][A
+Training Epoch 5:  83%|████████▎ | 255/306 [00:14<00:02, 17.39it/s, Loss=0.0382][A
+Training Epoch 5:  84%|████████▍ | 258/306 [00:14<00:02, 17.34it/s, Loss=0.0382][A
+Training Epoch 5:  84%|████████▍ | 258/306 [00:14<00:02, 17.34it/s, Loss=-0.0691][A
+Training Epoch 5:  84%|████████▍ | 258/306 [00:14<00:02, 17.34it/s, Loss=-0.0152][A
+Training Epoch 5:  84%|████████▍ | 258/306 [00:14<00:02, 17.34it/s, Loss=-0.0780][A
+Training Epoch 5:  85%|████████▌ | 261/306 [00:14<00:02, 17.38it/s, Loss=-0.0780][A
+Training Epoch 5:  85%|████████▌ | 261/306 [00:14<00:02, 17.38it/s, Loss=-0.0121][A
+Training Epoch 5:  85%|████████▌ | 261/306 [00:14<00:02, 17.38it/s, Loss=-0.0571][A
+Training Epoch 5:  85%|████████▌ | 261/306 [00:14<00:02, 17.38it/s, Loss=0.0634] [A
+Training Epoch 5:  86%|████████▋ | 264/306 [00:14<00:02, 17.24it/s, Loss=0.0634][A
+Training Epoch 5:  86%|████████▋ | 264/306 [00:15<00:02, 17.24it/s, Loss=0.0763][A
+Training Epoch 5:  86%|████████▋ | 264/306 [00:15<00:02, 17.24it/s, Loss=0.0270][A
+Training Epoch 5:  86%|████████▋ | 264/306 [00:15<00:02, 17.24it/s, Loss=0.0111][A
+Training Epoch 5:  87%|████████▋ | 267/306 [00:15<00:02, 17.32it/s, Loss=0.0111][A
+Training Epoch 5:  87%|████████▋ | 267/306 [00:15<00:02, 17.32it/s, Loss=-0.0868][A
+Training Epoch 5:  87%|████████▋ | 267/306 [00:15<00:02, 17.32it/s, Loss=-0.1431][A
+Training Epoch 5:  87%|████████▋ | 267/306 [00:15<00:02, 17.32it/s, Loss=-0.0555][A
+Training Epoch 5:  88%|████████▊ | 270/306 [00:15<00:02, 17.39it/s, Loss=-0.0555][A
+Training Epoch 5:  88%|████████▊ | 270/306 [00:15<00:02, 17.39it/s, Loss=0.0492] [A
+Training Epoch 5:  88%|████████▊ | 270/306 [00:15<00:02, 17.39it/s, Loss=0.0576][A
+Training Epoch 5:  88%|████████▊ | 270/306 [00:15<00:02, 17.39it/s, Loss=-0.0011][A
+Training Epoch 5:  89%|████████▉ | 273/306 [00:15<00:01, 17.36it/s, Loss=-0.0011][A
+Training Epoch 5:  89%|████████▉ | 273/306 [00:15<00:01, 17.36it/s, Loss=0.0862] [A
+Training Epoch 5:  89%|████████▉ | 273/306 [00:15<00:01, 17.36it/s, Loss=0.0776][A
+Training Epoch 5:  89%|████████▉ | 273/306 [00:15<00:01, 17.36it/s, Loss=0.0953][A
+Training Epoch 5:  90%|█████████ | 276/306 [00:15<00:01, 17.60it/s, Loss=0.0953][A
+Training Epoch 5:  90%|█████████ | 276/306 [00:15<00:01, 17.60it/s, Loss=-0.0226][A
+Training Epoch 5:  90%|█████████ | 276/306 [00:15<00:01, 17.60it/s, Loss=0.0236] [A
+Training Epoch 5:  90%|█████████ | 276/306 [00:15<00:01, 17.60it/s, Loss=0.0187][A
+Training Epoch 5:  91%|█████████ | 279/306 [00:15<00:01, 17.89it/s, Loss=0.0187][A
+Training Epoch 5:  91%|█████████ | 279/306 [00:15<00:01, 17.89it/s, Loss=-0.0816][A
+Training Epoch 5:  91%|█████████ | 279/306 [00:15<00:01, 17.89it/s, Loss=-0.2101][A
+Training Epoch 5:  91%|█████████ | 279/306 [00:15<00:01, 17.89it/s, Loss=-0.0823][A
+Training Epoch 5:  92%|█████████▏| 282/306 [00:15<00:01, 18.09it/s, Loss=-0.0823][A
+Training Epoch 5:  92%|█████████▏| 282/306 [00:16<00:01, 18.09it/s, Loss=-0.1154][A
+Training Epoch 5:  92%|█████████▏| 282/306 [00:16<00:01, 18.09it/s, Loss=-0.0960][A
+Training Epoch 5:  92%|█████████▏| 282/306 [00:16<00:01, 18.09it/s, Loss=-0.1077][A
+Training Epoch 5:  93%|█████████▎| 285/306 [00:16<00:01, 18.26it/s, Loss=-0.1077][A
+Training Epoch 5:  93%|█████████▎| 285/306 [00:16<00:01, 18.26it/s, Loss=-0.0716][A
+Training Epoch 5:  93%|█████████▎| 285/306 [00:16<00:01, 18.26it/s, Loss=-0.1241][A
+Training Epoch 5:  93%|█████████▎| 285/306 [00:16<00:01, 18.26it/s, Loss=-0.1445][A
+Training Epoch 5:  94%|█████████▍| 288/306 [00:16<00:00, 18.39it/s, Loss=-0.1445][A
+Training Epoch 5:  94%|█████████▍| 288/306 [00:16<00:00, 18.39it/s, Loss=-0.0831][A
+Training Epoch 5:  94%|█████████▍| 288/306 [00:16<00:00, 18.39it/s, Loss=-0.1167][A
+Training Epoch 5:  94%|█████████▍| 288/306 [00:16<00:00, 18.39it/s, Loss=-0.1211][A
+Training Epoch 5:  95%|█████████▌| 291/306 [00:16<00:00, 18.45it/s, Loss=-0.1211][A
+Training Epoch 5:  95%|█████████▌| 291/306 [00:16<00:00, 18.45it/s, Loss=-0.0747][A
+Training Epoch 5:  95%|█████████▌| 291/306 [00:16<00:00, 18.45it/s, Loss=-0.1610][A
+Training Epoch 5:  95%|█████████▌| 291/306 [00:16<00:00, 18.45it/s, Loss=-0.1153][A
+Training Epoch 5:  96%|█████████▌| 294/306 [00:16<00:00, 18.29it/s, Loss=-0.1153][A
+Training Epoch 5:  96%|█████████▌| 294/306 [00:16<00:00, 18.29it/s, Loss=-0.1190][A
+Training Epoch 5:  96%|█████████▌| 294/306 [00:16<00:00, 18.29it/s, Loss=-0.1130][A
+Training Epoch 5:  96%|█████████▌| 294/306 [00:16<00:00, 18.29it/s, Loss=-0.1476][A
+Training Epoch 5:  97%|█████████▋| 297/306 [00:16<00:00, 18.37it/s, Loss=-0.1476][A
+Training Epoch 5:  97%|█████████▋| 297/306 [00:16<00:00, 18.37it/s, Loss=-0.0766][A
+Training Epoch 5:  97%|█████████▋| 297/306 [00:16<00:00, 18.37it/s, Loss=-0.0687][A
+Training Epoch 5:  97%|█████████▋| 297/306 [00:16<00:00, 18.37it/s, Loss=-0.0539][A
+Training Epoch 5:  98%|█████████▊| 300/306 [00:16<00:00, 18.47it/s, Loss=-0.0539][A
+Training Epoch 5:  98%|█████████▊| 300/306 [00:16<00:00, 18.47it/s, Loss=-0.0763][A
+Training Epoch 5:  98%|█████████▊| 300/306 [00:17<00:00, 18.47it/s, Loss=-0.1465][A
+Training Epoch 5:  98%|█████████▊| 300/306 [00:17<00:00, 18.47it/s, Loss=-0.0860][A
+Training Epoch 5:  99%|█████████▉| 303/306 [00:17<00:00, 18.48it/s, Loss=-0.0860][A
+Training Epoch 5:  99%|█████████▉| 303/306 [00:17<00:00, 18.48it/s, Loss=0.0459] [A
+Training Epoch 5:  99%|█████████▉| 303/306 [00:17<00:00, 18.48it/s, Loss=0.0303][A
+Training Epoch 5:  99%|█████████▉| 303/306 [00:17<00:00, 18.48it/s, Loss=-0.0302][A
+Training Epoch 5: 100%|██████████| 306/306 [00:17<00:00, 18.52it/s, Loss=-0.0302][A
+                                                                                 [AINFO - optimized_trading_system -    📊 Predictions: DOWN=0, NEUTRAL=4721, UP=0
+INFO - optimized_trading_system -    📊 Targets:     DOWN=1402, NEUTRAL=1541, UP=1778
+WARNING - optimized_trading_system -    ⚠️  CLASS COLLAPSE DETECTED! Dominant class 1 has 100.0% of predictions (entropy: -0.000)
+INFO - optimized_trading_system - 
+================================================================================
+INFO - optimized_trading_system - 📊 EPOCH 5/5 - tft
+INFO - optimized_trading_system - ================================================================================
+INFO - optimized_trading_system - ⏱️  Progress: 100.0% | ETA: 2025-10-05 01:36:48.532908
+INFO - optimized_trading_system - 📈 Training - Loss: 0.0357
+INFO - optimized_trading_system - 📉 Validation - Loss: -0.1984 | Best: -0.2222
+INFO - optimized_trading_system - 🎯 Direction Accuracy: 0.3264
+INFO - optimized_trading_system - 🔄 Stage: direction_ohlc
+INFO - optimized_trading_system - 💾 Memory: GPU: 0.59GB/2.28GB
+INFO - optimized_trading_system - ⏰ Epoch Time: 23.51s | No Improvement: 1
+Training Progress:  80%|████████  | 4/5 [01:57<00:22, 22.10s/it, val_loss=-0.1984, best=-0.2222, dir_acc=0.326, ETA=01:36:48]Training Progress: 100%|██████████| 5/5 [01:57<00:00, 20.77s/it, val_loss=-0.1984, best=-0.2222, dir_acc=0.326, ETA=01:36:48]INFO - utils.training_utils - Epoch 4 Metrics:
+INFO - utils.training_utils -   Train Loss: 0.0357
+INFO - utils.training_utils -   Val Loss: -0.1984
+INFO - utils.training_utils -   Val Accuracy: 0.3264
+INFO - utils.training_utils -   Balanced Accuracy: 0.3333
+INFO - utils.training_utils -   Macro F1: 0.1641
+INFO - utils.training_utils -   Matthews CC: 0.0000
+INFO - utils.training_utils -   Prediction Entropy: -0.000
+WARNING - utils.training_utils -   ⚠️  Class collapse detected!
+INFO - optimized_trading_system - 🔄 Applied Stochastic Weight Averaging
+INFO - optimized_trading_system - ✅ SWA model selected as best
+Training Progress: 100%|██████████| 5/5 [02:07<00:00, 25.46s/it, val_loss=-0.1984, best=-0.2222, dir_acc=0.326, ETA=01:36:48]
+INFO - optimized_trading_system - 
+============================================================
+INFO - optimized_trading_system - ✅ TRAINING TFT COMPLETED
+INFO - optimized_trading_system - ============================================================
+INFO - optimized_trading_system - ⏱️  Total Time: 127.30s
+INFO - optimized_trading_system - 📊 Best Val Loss: -0.2222
+INFO - optimized_trading_system - 🔄 Avg Epoch Time: 21.15s
+INFO - optimized_trading_system - ============================================================
+INFO - optimized_trading_system - 
+================================================================================
+INFO - optimized_trading_system - 🚀 TRAINING EMT
+INFO - optimized_trading_system - ================================================================================
+INFO - optimized_trading_system - 🧪 Capping epochs to 5 for test run (max_test_epochs)
+INFO - optimized_trading_system - ✅ Model emt compiled with torch.compile (default mode, dynamic=True)
+INFO - optimized_trading_system - ⚡ Flash Attention enabled (PyTorch SDPA backend)
+Training Progress:   0%|          | 0/5 [00:00<?, ?it/s]INFO - optimized_trading_system - 📦 DataLoader: 8 workers, prefetch_factor=4
+INFO - optimized_trading_system - 📊 Balanced sampling: True, type: balanced
+INFO - utils.training_utils - EnhancedEarlyStopping initialized:
+INFO - utils.training_utils -   Monitor: val_loss (min)
+INFO - utils.training_utils -   Patience: 15 epochs
+INFO - utils.training_utils -   Collapse threshold: 0.85
+INFO - utils.training_utils -   Collapse patience: 5 epochs
+INFO - optimized_trading_system - ✅ Enhanced EarlyStopping enabled with collapse detection
+INFO - optimized_trading_system - ✅ Mixed Precision (AMP) enabled - FP16 training
+
+Training Epoch 1:   0%|          | 0/276 [00:00<?, ?it/s][A

@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""
+Enhanced model architectures for financial time-series forecasting.
+Migrated advanced features from legacy codebase.
+"""
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from typing import Dict, Any, Optional, List
+import logging
+import warnings
+import math
+import numpy as np
+from utils.config_helper import get_config_value
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+
+# Try to import Chronos
+try:
+    from chronos import BaseChronosPipeline
+    _HAS_CHRONOS = True
+except ImportError:
+    BaseChronosPipeline = None
+    _HAS_CHRONOS = False
+
+# Check for Flash Attention support (PyTorch 2.0+ SDPA)
+_HAS_FLASH_ATTENTION = hasattr(F, 'scaled_dot_product_attention')
+if _HAS_FLASH_ATTENTION:
+    import torch.backends.cuda
+    # Check if Flash Attention backend is available
+    _FLASH_AVAILABLE = torch.cuda.is_available() and hasattr(torch.backends.cuda, 'sdp_kernel')
+
+
+# =============================================================================
+# Advanced Utility Modules (from legacy)
+# =============================================================================
+
+
+
+
+# Enhanced Model Architectures (from legacy)
+# =============================================================================
+
+# Enhanced Basic Models (with advanced features)
+# =============================================================================
+
+# =============================================================================
+# Factory Function
+# =============================================================================
+
+def create_model(model_type: str, config: Dict[str, Any], input_size: int = None) -> nn.Module:
+    if model_type == 'LSTM':
+        return LSTMModel(config, input_size, forecast_horizon)
+    elif model_type == 'TRANSFORMER':
+        return TransformerModel(config, input_size, forecast_horizon)
+    elif model_type == 'MULTISCALE_TRANSFORMER':
+        return MultiScaleTransformer(config, input_size, forecast_horizon)
+    elif model_type == 'HIERARCHICAL_LSTM':
+        return HierarchicalLSTM(config, input_size, forecast_horizon)
+    elif model_type == 'CHRONOS':
+        return ChronosModel(config)
+    # NEW OPTIMIZED MODELS
+    elif model_type == 'TEMPORAL_FUSION_TRANSFORMER':
+        from .temporal_fusion_transformer import create_temporal_fusion_transformer
+        return create_temporal_fusion_transformer(config, input_size, forecast_horizon)
+    elif model_type == 'ENHANCED_MULTISCALE_TRANSFORMER':
+        from .enhanced_multiscale_transformer import EnhancedMultiScaleTransformer
+        return EnhancedMultiScaleTransformer(config, input_size, forecast_horizon)
+    elif model_type == 'OPTIMIZED_HIERARCHICAL_LSTM':
+        from .optimized_hierarchical_lstm import create_optimized_hierarchical_lstm
+        return create_optimized_hierarchical_lstm(config, input_size, forecast_horizon)
+    elif model_type == 'ENHANCED_CHRONOS':
+        from .enhanced_chronos import create_enhanced_chronos
+        return create_enhanced_chronos(config, input_size, forecast_horizon)
+    else:
+        raise ValueError(f"Unknown model type: {model_type}")
