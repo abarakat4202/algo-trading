@@ -340,17 +340,11 @@ class EnhancedChronosModel(BaseFinancialModel):
     def _init_prediction_heads(self, hidden_size: int):
         """Initialize standardized prediction heads and confidence head."""
         # Inject model-specific quantile settings into shallow copy of config
-        heads_config = dict(self.config) if isinstance(self.config, dict) else {}
-        heads_config = heads_config.copy()
-        heads_config['num_quantiles'] = self.num_quantiles
-        chronos_cfg = self.config.get('models', {}).get('enhanced_chronos', {})
-        model_quantile_levels = chronos_cfg.get('quantile_levels')
-        if model_quantile_levels is not None:
-            heads_config['quantile_levels'] = model_quantile_levels
 
         self.prediction_heads = create_prediction_heads(
             input_dim=hidden_size,
-            config=heads_config,
+            config=config,
+            model_config=self.get_model_config(),
             forecast_horizon=self.forecast_horizon,
             dropout=self.dropout
         )

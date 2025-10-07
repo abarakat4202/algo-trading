@@ -698,6 +698,7 @@ class MultiScaleTransformer(nn.Module):
         self.prediction_heads = create_prediction_heads(
             input_dim=d_model,
             config=config,
+            model_config=self.get_model_config(),
             forecast_horizon=forecast_horizon,
             dropout=dropout
         )
@@ -941,6 +942,7 @@ class HierarchicalLSTM(nn.Module):
         self.prediction_heads = create_prediction_heads(
             input_dim=hidden_size,
             config=self.config,
+            model_config=self.get_model_config(),
             forecast_horizon=self.forecast_horizon,
             dropout=dropout
         )

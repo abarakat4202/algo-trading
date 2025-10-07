@@ -301,6 +301,7 @@ class OptimizedHierarchicalLSTM(BaseFinancialModel):
         self.prediction_heads = create_prediction_heads(
             input_dim=self.hidden_size,
             config=config,
+            model_config=self.get_model_config(),
             forecast_horizon=forecast_horizon,
             dropout=self.dropout
         )

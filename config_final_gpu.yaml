@@ -414,9 +414,9 @@ training:
 ensemble:
   method: "bayesian"
   models: [
-    # "temporal_fusion_transformer",
+    "temporal_fusion_transformer",
     # "enhanced_multiscale_transformer",
-    "optimized_hierarchical_lstm",
+    # "optimized_hierarchical_lstm",
     # "enhanced_chronos",  # Optional - can be memory intensive
   ]
   use_uncertainty_weighting: true

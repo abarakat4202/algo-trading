@@ -532,6 +532,7 @@ class OHLCHead(nn.Module):
 
 def create_prediction_heads(input_dim: int,
                           config: Dict[str, Any],
+                          model_config: Dict[str, Any],
                           forecast_horizon: int,
                           dropout: float = 0.1) -> nn.ModuleDict:
     """
@@ -552,8 +553,8 @@ def create_prediction_heads(input_dim: int,
     heads['direction'] = DirectionHead(input_dim, config, dropout)
     
     # OHLC head
-    num_quantiles = config.get('num_quantiles', 5)
-    quantile_levels = config.get('quantile_levels', None)
+    num_quantiles = model_config.get('num_quantiles', 5)
+    quantile_levels = model_config.get('quantile_levels', None)
     heads['ohlc'] = OHLCHead(
         input_dim, forecast_horizon, num_quantiles, quantile_levels, dropout
     )
