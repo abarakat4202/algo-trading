@@ -366,13 +366,6 @@ class MultiScaleTransformer(BaseFinancialModel):
         )
         
         # Enhanced prediction heads (standardized)
-        # Inject model-specific quantile settings into a shallow copy of config
-        heads_config = dict(self.config) if isinstance(self.config, dict) else {}
-        heads_config = heads_config.copy()
-        heads_config['num_quantiles'] = self.num_quantiles
-        model_quantile_levels = self.quantile_levels
-        if model_quantile_levels is not None:
-            heads_config['quantile_levels'] = model_quantile_levels
 
         self._init_prediction_heads()
         # Initialize weights
