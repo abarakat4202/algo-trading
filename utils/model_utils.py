@@ -532,7 +532,6 @@ class OHLCHead(nn.Module):
 
 def create_prediction_heads(input_dim: int,
                           config: Dict[str, Any],
-                          model_config: Dict[str, Any],
                           forecast_horizon: int,
                           dropout: float = 0.1,
                           num_quantiles: int = 5,
