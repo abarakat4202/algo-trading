@@ -6,8 +6,7 @@ Creates direction, OHLC, and volatility targets with configurable classification
 import pandas as pd
 import numpy as np
 from typing import Tuple, Dict, Any, List
-import logging
-from utils.logging import setup_logging
+from core import _app
 
 from .interfaces import ITargetCreator
 from utils.target_utils import (
@@ -36,7 +35,8 @@ class TargetCreator(ITargetCreator):
             config: System configuration
         """
         self.config = config
-        self.logger = setup_logging(config['logging'], self.__class__.__name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
     
     def create_targets(self, df: pd.DataFrame, 
                       feature_columns: List[str]) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -127,21 +127,7 @@ class TargetCreator(ITargetCreator):
         self.logger.info(f"Direction scheme: {direction_scheme}, Expected classes: {expected_classes}")
         
         return X, y_direction, y_ohlc, y_volatility
-    
-    def _classify_direction(self, future_return: float, threshold: float, scheme: str) -> int:
-        """
-        DEPRECATED: Use utils.target_utils.classify_direction instead.
-        Kept for backward compatibility.
-        """
-        # Delegate to centralized implementation
-        strong_threshold = self.config['data'].get('strong_direction_threshold', threshold)
-        weak_threshold = self.config['data'].get('weak_direction_threshold', threshold * 0.5)
-        
-        return classify_direction(
-            future_return, threshold, scheme, 
-            strong_threshold, weak_threshold
-        )
-    
+
     def _calculate_enhanced_volatility(self, df: pd.DataFrame, horizon: int) -> np.ndarray:
         """
         Calculate enhanced volatility using multiple estimators.

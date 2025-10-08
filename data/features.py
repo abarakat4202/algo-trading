@@ -24,11 +24,7 @@ import ta
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.decomposition import PCA, FastICA
 from sklearn.feature_selection import mutual_info_regression, SelectKBest, f_regression
-from utils.logging import setup_logging
-from utils.config_helper import get_config_value
-import multiprocessing as mp
-from functools import lru_cache
-import gc
+from core import _app
 
 # Import interface for SOLID compliance
 try:
@@ -199,8 +195,9 @@ class TechnicalIndicatorEngine:
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
-        self.indicators_config = config['features'].get('technical_indicators', {})
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
+        self.indicators_config = self.config.get('features.technical_indicators', {})
 
     def add_sma_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add Simple Moving Average features with all enhancements (optimized with Numba)."""
@@ -397,19 +394,19 @@ class TechnicalIndicatorEngine:
 
     def add_all_indicators(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add all technical indicators based on configuration."""
-        if self.config['features'].get('use_sma', True):
+        if self.config.get('features.technical_indicators.use_sma', True):
             df = self.add_sma_features(df)
-        if self.config['features'].get('use_ema', True):
+        if self.config.get('features.technical_indicators.use_ema', True):
             df = self.add_ema_features(df)
-        if self.config['features'].get('use_rsi', True):
+        if self.config.get('features.technical_indicators.use_rsi', True):
             df = self.add_rsi_features(df)
-        if self.config['features'].get('use_macd', True):
+        if self.config.get('features.technical_indicators.use_macd', True):
             df = self.add_macd_features(df)
-        if self.config['features'].get('use_bollinger', True):
+        if self.config.get('features.technical_indicators.use_bollinger', True):
             df = self.add_bollinger_features(df)
-        if self.config['features'].get('use_atr', True):
+        if self.config.get('features.technical_indicators.use_atr', True):
             df = self.add_atr_features(df)
-        if self.config['features'].get('use_stochastic', True):
+        if self.config.get('features.technical_indicators.use_stochastic', True):
             df = self.add_stochastic_features(df)
         
         return df
@@ -420,7 +417,8 @@ class AdvancedSignalProcessing:
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
         
     def add_wavelet_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add wavelet decomposition features."""
@@ -516,7 +514,7 @@ class AdvancedSignalProcessing:
 
     def _rolling_higuchi_fd(self, series: pd.Series, window: int) -> pd.Series:
         """Rolling Higuchi fractal dimension calculation."""
-        k_max = get_config_value(self.config, 'features.higuchi_k_max', default=10, value_type=int)
+        k_max = self.config.get('features.higuchi_k_max', 10)
         
         def higuchi_fd(data, k_max_val=k_max):
             if len(data) < k_max_val:
@@ -608,7 +606,8 @@ class MarketMicrostructureEngine:
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
 
     def add_price_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add comprehensive price-based features."""
@@ -796,7 +795,8 @@ class StatisticalFeatureEngine:
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
 
     def add_statistical_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add comprehensive statistical features."""
@@ -942,7 +942,8 @@ class LiquidityVolumeEngine:
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
 
     def add_volume_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add comprehensive volume features."""
@@ -1007,7 +1008,8 @@ class TimeSessionEngine:
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
 
     def add_time_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add time-based cyclical features."""
@@ -1066,7 +1068,8 @@ class MarketRegimeEngine:
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
 
     def add_regime_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add market regime detection features."""
@@ -1127,7 +1130,8 @@ class MultiTimeframeEngine:
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
 
     def extract_features(self, df: pd.DataFrame, base_timeframe: str = '15min') -> pd.DataFrame:
         """Extract features across multiple timeframes."""
@@ -1218,7 +1222,8 @@ class PolynomialInteractionEngine:
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
 
     def create_interactions(self, df: pd.DataFrame, 
                           feature_columns: List[str] = None) -> pd.DataFrame:
@@ -1275,7 +1280,7 @@ class PolynomialInteractionEngine:
     def _select_important_features(self, df: pd.DataFrame, max_features: int) -> List[str]:
         """Auto-select important features for polynomial interactions."""
         # Select features based on name patterns that are likely important
-        important_patterns = self.config['features'].get('important_feature_patterns', [
+        important_patterns = self.config['features'].get('polynomial_important_feature_patterns', [
             'momentum', 'volatility', 'sma', 'ema', 'rsi', 'macd', 'bb_position'
         ])
         
@@ -1298,8 +1303,9 @@ class FeatureSelector:
     """Advanced feature selection and dimensionality reduction."""
 
     def __init__(self, config: Dict[str, Any]):
+        app = _app()
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        self.logger = app.make("logger", name=__name__)
         self.selected_features = None
 
     def select_features(self, X: np.ndarray, y: np.ndarray, 
@@ -1432,8 +1438,9 @@ class FeatureEngineer(IFeatureEngineer):
     """
 
     def __init__(self, config: Dict[str, Any]):
+        app = _app()
         self.config = config
-        self.logger = setup_logging(config['logging'], __name__)
+        self.logger = app.make("logger", name=__name__)
         
         # Initialize all feature engines
         self.tech_indicators = TechnicalIndicatorEngine(config)
@@ -1448,8 +1455,8 @@ class FeatureEngineer(IFeatureEngineer):
         self.feature_selector = FeatureSelector(config)
         
         # Feature caching setup
-        self.cache_dir = Path(get_config_value(config, 'data.cache_dir', default='cache/features'))
-        self.use_cache = get_config_value(config, 'data.use_cache', default=False, value_type=bool)
+        self.cache_dir = Path(self.config.get('features.cache_dir', 'cache/features'))
+        self.use_cache = self.config.get('features.use_cache', False)
         if self.use_cache and HAS_JOBLIB:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
             self.logger.info(f"Feature caching enabled: {self.cache_dir}")
@@ -1557,8 +1564,8 @@ class FeatureEngineer(IFeatureEngineer):
         initial_features = len(enhanced_df.columns)
         
         # Check if parallel processing is enabled
-        use_parallel = get_config_value(self.config, 'data.parallel_feature_engineering', default=False, value_type=bool)
-        n_jobs = get_config_value(self.config, 'data.n_jobs', default=1, value_type=int)
+        use_parallel = self.config.get('features.parallel_feature_engineering', False)
+        n_jobs = self.config.get('features.n_jobs', 1)
         if n_jobs <= 0:
             n_jobs = os.cpu_count()
         

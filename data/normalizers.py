@@ -5,11 +5,10 @@ Handles feature scaling with configurable scalers (RobustScaler, StandardScaler,
 """
 import numpy as np
 from typing import Tuple, Dict, Any
-import logging
+from core import _app
 from sklearn.preprocessing import MinMaxScaler, StandardScaler, RobustScaler
 
 from .interfaces import IDataNormalizer
-from utils.logging import setup_logging
 
 
 class DataNormalizer(IDataNormalizer):
@@ -31,7 +30,8 @@ class DataNormalizer(IDataNormalizer):
             config: System configuration
         """
         self.config = config
-        self.logger = setup_logging(config['logging'], self.__class__.__name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
         self.scaler = self._get_scaler(config)
         self._is_fitted = False
     

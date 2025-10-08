@@ -533,7 +533,9 @@ class OHLCHead(nn.Module):
 def create_prediction_heads(input_dim: int,
                           config: Dict[str, Any],
                           forecast_horizon: int,
-                          dropout: float = 0.1) -> nn.ModuleDict:
+                          dropout: float = 0.1,
+                          num_quantiles: int = 5,
+                          quantile_levels: Optional[List[float]] = None) -> nn.ModuleDict:
     """
     Create standardized prediction heads for financial models.
     
@@ -552,8 +554,8 @@ def create_prediction_heads(input_dim: int,
     heads['direction'] = DirectionHead(input_dim, config, dropout)
     
     # OHLC head
-    num_quantiles = config.get('num_quantiles', 5)
-    quantile_levels = config.get('quantile_levels', None)
+    num_quantiles = num_quantiles or 5
+    quantile_levels = quantile_levels or None
     heads['ohlc'] = OHLCHead(
         input_dim, forecast_horizon, num_quantiles, quantile_levels, dropout
     )

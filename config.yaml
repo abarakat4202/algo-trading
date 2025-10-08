@@ -1,8 +1,10 @@
-# OPTIMIZED XAU/USD Trading System Configuration
-# Enhanced with advanced techniques for maximum predictive accuracy
+app:
+  name: "algo-trading"
+  env: development
+  debug: true
 
 # =============================================================================
-# Data Configuration - Optimized for 20 Years of XAU/USD Data
+# Data Configuration
 # =============================================================================
 data:
   csv_delimiter: ";"
@@ -11,29 +13,17 @@ data:
   columns: ["date", "open", "high", "low", "close", "volume"]
   numeric_columns: ["open", "high", "low", "close", "volume"]
   critical_columns: ["close"]  # Columns that cannot have NaN values
-  
-  # Feature exclusion for target creation
-  exclude_columns: 
-    - "open"
-    - "high" 
-    - "low"
-    - "close"
-    - "volume"
-    - "hour"
-    - "minute"
-    - "day_of_week"
-    - "month"
-    - "chikou_span"  # CRITICAL: Excludes future data (shift(-26)) to prevent data leakage
+  chunk_size: 50000
 
   # Data validation parameters
-  extreme_gap_threshold: 0.5  # 50% price gap threshold
   remove_extreme_gaps: false
-  min_required_rows: 1000
+  extreme_gap_threshold: 0.5  # 50% price gap threshold
 
   # Missing data handling
   handle_missing_data: true
   max_fill_gap: 3  # Maximum consecutive NaN values to forward fill
   missing_data_threshold: 0.5  # Drop rows with >50% missing data
+  min_required_rows: 1000
 
   # Outlier detection and handling | outliers means rows with extreme values
   remove_outliers: false
@@ -51,197 +41,316 @@ data:
   filter_weekends: false
   filter_extreme_price_movements: false
   extreme_price_threshold: 0.2  # Remove >20% price movements
-  
-  # Optimized data splits for financial time series
-  train_split: 0.70
-  val_split: 0.20  
-  test_split: 0.10
-  
-  # Enhanced sequence parameters
-  sequence_length: 128  # Increased from 96 for better long-term patterns
-  forecast_horizon: 4   # Keep 1-hour ahead (4 * 15min)
-  direction_threshold: 0.002
 
-  # Target classification
-  direction_classification: "multi_class"
-  strong_direction_threshold: 0.002
-  weak_direction_threshold: 0.001
+  # Sequencing and Forecasting
+  sequence_length: 96
+  forecast_horizon: 4
 
-  # Enhanced volatility calculation
+  # Targets
+  # Target classification - SIMPLE BINARY FIRST
+  direction_classification: "ternary"  # Start simple with binary
+  strong_direction_threshold: 0.001  
+  weak_direction_threshold: 0.0003  
+
+  # Volatility calculation
   volatility_weights:
     close: 0.4
     parkinson_vol: 0.3
     gk_vol: 0.2
     rs_vol: 0.1
+    
+  use_targets: true
+  targets:
+    use_direction: true
+    use_ohlc: true
+    use_volatility: true
+    use_volume: true
 
-  # optimized for parallel processing
-  use_parallel_processing: true
-  chunk_size: 10000
-  cache_intermediate_results: false
-  cache_dir: "cache/features"  # Directory for cached feature files
-  parallel_feature_engineering: true  # Enable parallel processing of independent feature groups
-  n_jobs: -1  # Number of parallel jobs (-1 = all CPU cores, 1 = sequential)
-
-# =============================================================================
-# Enhanced Feature Engineering Configuration
-# =============================================================================
+################################################################################
+# Feature Engineering Configuration
+################################################################################
 features:
-  # Main feature toggle switches
-  use_technical_indicators: true
-  use_microstructure_features: true
-  use_statistical_features: true
-  use_volume_features: true
-  use_time_features: true
-  use_regime_features: true
-  use_multi_timeframe_features: false  # Resource intensive
-  use_advanced_signal_processing: false  # Very resource intensive
-  use_polynomial_features: false  # Can cause feature explosion
-  use_feature_selection: true
-  use_pca: false
+  use_cache: true
+  cache_dir: "cache/features"
+  parallel_feature_engineering: false
+  n_jobs: 4
+
+  # Feature Selection (increased for 20 years)
+  use_feature_selection: false # Disable to keep all features
+  feature_selection_method: "mutual_info"  # mutual_info | correlation | variance
+  k_best_features: 200  # for mutual_info and correlation
+  variance_threshold: 0.85 # for variance
   
-  # Technical Indicators Configuration
+  # Feature normalization
+  scaler_type: "StandardScaler"
+  remove_constant_features: true
+
+  # PCA Features
+  use_pca: false
+  pca_components: 20
+
+  # Technical Indicators (comprehensive set)
+  use_technical_indicators: true
   technical_indicators:
-    # Simple Moving Averages
+    use_sma: true
     sma_periods: [10, 20, 50, 100, 200]
-    
-    # Exponential Moving Averages  
-    ema_periods: [12, 26, 50, 200]
-    
-    # RSI periods
+    use_ema: true
+    ema_periods: [12, 26, 50, 100, 200]
+    use_rsi: true
     rsi_periods: [14, 21]
-    
-    # MACD configurations
+    use_macd: false
     macd_configs:
-      - fast: 12
-        slow: 26
-        signal: 9
-      - fast: 5
-        slow: 13
-        signal: 5
-      - fast: 8
-        slow: 21
-        signal: 8
-    
-    # Bollinger Bands
+      - {fast: 12, slow: 26, signal: 9}
+      - {fast: 5, slow: 13, signal: 5}
+    use_bollinger: true
     bollinger_bands:
       periods: [20]
       std_devs: [2.0, 2.5]
-    
-    # ATR periods
+    use_atr: true
     atr_periods: [14, 21]
-    
-    # Stochastic Oscillator
+    use_stochastic: true
     stochastic_periods: [14]
     stochastic_smooth_k: 3
     stochastic_smooth_d: 3
   
-  # Individual technical indicator toggles
-  use_sma: true
-  use_ema: true
-  use_rsi: true
-  use_macd: true
-  use_bollinger: true
-  use_atr: true
-  use_stochastic: true
+  # Multi-timeframe features
+  use_multi_timeframe_features: false  # Disabled for performance
+  multi_timeframe_timeframes: ["1H", "4H", "1D"]
+  mtf_sma_periods: [10, 20]
+  mtf_momentum_periods: [5, 10]
+  mtf_volatility_periods: [10, 20]
   
-  # Market Microstructure Features
+  # Microstructure Features
+  use_microstructure_features: true
   lookback_periods: [5, 10, 20, 50, 100]
   volatility_windows: [5, 10, 20, 50]
   momentum_periods: [5, 10, 20, 50]
   
   # Statistical Features
+  use_statistical_features: false
   statistical_windows: [20, 50, 100]
   quantiles: [0.05, 0.25, 0.75, 0.95]
   
   # Volume Features
+  use_volume_features: true
   volume_windows: [10, 20, 50]
   volume_osc_short: 5
   volume_osc_long: 10
-  
-  # Time and Session Features
-  trading_sessions:
-    asian_start: 23
-    asian_end: 8
-    european_start: 7
-    european_end: 16
-    us_start: 13
-    us_end: 22
+
+  # Advanced Signal Processing Features
+  use_advanced_signal_processing: false # used for wavelet, fourier, fractal features
+
+  # Wavelet Features
+  use_wavelet_features: false
+  wavelet_levels: 3
+  wavelet_types: ["db4", "db8", "haar"]
+
+  # Fourier Features
+  use_fourier_features: false
+  fourier_components: 20
+  fourier_freq_bands: [[0, 0.1], [0.1, 0.3], [0.3, 0.5], [0.5, 1]]
+
+  # Fractal Features
+  use_fractal_features: true
+  fractal_windows: [20, 50, 100]
   
   # Market Regime Detection
+  use_regime_features: true
   volatility_regime_thresholds: [0.01, 0.02, 0.05]
   volume_regime_thresholds: [0.5, 1.5, 3.0]
   trend_regime_smas: [20, 50, 200]
-  
-  # Multi-timeframe Features (resource intensive)
-  base_timeframe: "15min"
-  multi_timeframe_timeframes: ["1H", "4H", "1D"]
-  mtf_momentum_periods: [5, 10]
-  mtf_volatility_periods: [10, 20]
-  mtf_sma_periods: [10, 20]
-  
-  # Advanced Signal Processing (very resource intensive)
-  # Wavelet Features
-  wavelet_types: ["db4", "db8", "haar"]
-  wavelet_levels: 3
-  
-  # Fourier Features
-  fourier_components: 20
-  fourier_freq_bands:
-    - [0.0, 0.1]    # Very low frequency
-    - [0.1, 0.3]    # Low frequency  
-    - [0.3, 0.5]    # Medium frequency
-    - [0.5, 1.0]    # High frequency
-  
-  # Fractal Features
-  fractal_windows: [20, 50, 100]
-  higuchi_k_max: 10  # Maximum k value for Higuchi fractal dimension
-  
-  # Polynomial Interaction Features (can cause feature explosion)
+
+  # Trading Sessions (UTC times)
+  use_time_features: true
+  trading_sessions:
+    asian_start: 23     # 11 PM UTC
+    asian_end: 8        # 8 AM UTC
+    european_start: 7   # 7 AM UTC
+    european_end: 16    # 4 PM UTC
+    us_start: 13        # 1 PM UTC
+    us_end: 22          # 10 PM UTC
+
+  # Polynomial Features
+  use_polynomial_features: false
   polynomial_degree: 2
   polynomial_interaction_only: false
   polynomial_max_features: 20
-  important_feature_patterns:
+  polynomial_important_feature_patterns:
     - "momentum"
-    - "volatility" 
+    - "volatility"
     - "sma"
     - "ema"
     - "rsi"
     - "macd"
     - "bb_position"
     - "atr_ratio"
+
+################################################################################
+# Training Configuration
+################################################################################
+training:
+  primary_model: "temporal_fusion_transformer"
+  # Testing cap (remove for production)
+  max_test_epochs: 5  # No cap for production
   
-  # Feature Selection and Dimensionality Reduction
-  feature_selection_method: "mutual_info"  # Options: "mutual_info", "correlation", "variance"
-  k_best_features: 100
-  correlation_threshold: 0.8
-  variance_threshold: 0.01
+  # cpu training
+  cpu_workers: 48
+  use_mixed_precision: true
+  use_model_compilation: true
+  use_flash_attention: true
+  prefetch_factor: 12  # Prefetch more batches
+
+  # Class balancing for stable training
+  use_balanced_sampling: true
+  sampler_type: "balanced"
+  force_batch_balance: true
+  balanced_softmax_update_mode: "batch"  # Update per-batch for stability
+
+  # Optimization and Scheduling
+  optimizer: "AdamW"
+  scheduler: "CosineAnnealingWarmRestarts"
+  schedulers:
+    CosineAnnealingWarmRestarts: # means that the learning rate will be reduced after 20 epochs and then it will be increased again
+      T_0: 20 # number of epochs in each cycle
+      T_mult: 2 # multiplier for the number of epochs in each cycle
+      warmup_epochs: 10 # number of epochs to warmup the learning rate
+      eta_min_ratio: 0.01 # minimum learning rate as a fraction of the base learning rate
+
+    OneCycleLR: # means that the learning rate will be increased and then it will be decreased
+      pct_start: 0.1 # percentage of the training to start the warmup
+      steps_per_epoch: 100 # number of steps per epoch
+      
+    ReduceLROnPlateau: # means that the learning rate will be reduced when the validation loss stops improving
+      patience: 10 # number of epochs to wait before reducing the learning rate
+      factor: 0.1 # factor to reduce the learning rate
+
+  # Stochastic Weight Averaging
+  use_swa: true
+  swa_start: 0.7
+  swa_lr: 0.01
   
-  # PCA Configuration
-  pca_components: 10
+    
+  # Direction warmup
+  direction_warmup_epochs: 2
+
+  # Advanced training techniques
+  use_curriculum_learning: false  # Not needed with balanced sampling
+  curriculum_stages:
+    - {name: "low_volatility", vol_threshold: 0.01, epochs: 12}
+    - {name: "medium_volatility", vol_threshold: 0.02, epochs: 18}
+    - {name: "high_volatility", vol_threshold: 0.05, epochs: 18}
+    - {name: "all_data", vol_threshold: 9999999.0, epochs: 22}
   
-  # Feature normalization
-  scaler_type: "RobustScaler"  # Options: "RobustScaler", "StandardScaler", "MinMaxScaler"
+  # Multi-stage training - OPTIMIZED for 20 years
+  use_multi_stage_training: true
+  multi_stage_stages:
+    - {name: "direction_only", tasks: ["direction"], epochs: 10, lr_mult: 1.0}
+    - {name: "direction_ohlc", tasks: ["direction", "ohlc"], epochs: 25, lr_mult: 1.2}
+    - {name: "all_tasks", tasks: ["direction", "ohlc", "volatility"], epochs: 40, lr_mult: 1.0}
+    - {name: "fine_tuning", tasks: ["direction", "ohlc", "volatility"], epochs: 15, lr_mult: 0.2}
   
-  # Feature Cleanup
-  remove_constant_features: true
+  # Regularization
+  use_regularization: true
+  regularization:
+    temporal_consistency_weight: 0.0
+    label_noise_std: 0.003
+
+  # Accumulation
+  adaptive_scaling: true
+  gradient_accumulation_steps: 2
+  gradient_clip_norm: 1.0
+
+  # Label smoothing
+  use_label_smoothing: false
+  label_smoothing_factor: 0.0
+  
+  # Data augmentation (reduced and not used yet)
+  use_mixup: true
+  mixup_alpha: 0.2
+  use_cutmix: false
+  use_time_augmentation: true
+  noise_std: 0.005
+  scale_range: [0.95, 1.05]
+
+  # Multi-task loss weights - OPTIMIZED for 20 years
+  loss_weights:
+    direction: 3.5  # Higher weight for direction accuracy
+    ohlc: 1.0
+    volatility: 0.3  # Lower to prevent interference
+
+  # Loss functions
+
+  # Direction loss configuration - OPTIMIZED
+  use_focal_loss: true   # Better than asymmetric for this dataset
+  focal_alpha: 1.0      # Balanced class weighting
+  focal_gamma: 1.2      # Moderate focusing
+  
+  use_asymmetric_loss: false
+  asymmetric_gamma_neg: 4.0
+  asymmetric_gamma_pos: 1.0
+  asymmetric_clip: 0.05
+  
+  use_balanced_softmax: false
+  use_class_balanced_focal: false
+  cb_beta: 0.9999
+  cb_gamma: 2.0
+  
+  use_ldam_loss: false
+  ldam_max_m: 0.5
+  ldam_scale: 30.0
+  
+  # OHLC loss
+  use_quantile_loss: true
+  huber_delta: 0.5
+  
+  # Anti-collapse mechanisms
+  use_entropy_regularization: true
+  entropy_regularization_weight: 0.3  # Lower for stability
+  use_distribution_matching: false    # Can interfere
+  distribution_target: "uniform"
+  distribution_matching_weight: 0.5
+
+  # Logit regularization
+  logit_temperature: 1.2
+  logit_norm_weight: 0.008
+  logit_temperature_start: 1.5
+  logit_temperature_end: 1.0
+  logit_temperature_decay_epochs: 15
+  
+  # Early stopping (more aggressive)
+  early_stopping:
+    enabled: true
+    patience: 20           # More patience for 20 years
+    min_delta: 0.0005
+    warmup_epochs: 15
+    monitor_metric: "val_loss"
+    collapse_threshold: 0.90  # Higher threshold
+    collapse_patience: 5
 
 # =============================================================================
-# NORMALIZATION CONFIGURATION - Centralized Across All Workflows
+# ENSEMBLE AND PREDICTION OPTIMIZATION
 # =============================================================================
-normalization:
-  # Scaler type for feature normalization
-  scaler_type: "RobustScaler"  # Options: "RobustScaler", "StandardScaler", "MinMaxScaler"
+ensemble:
+  # Ensemble method
+  method: "bayesian"  # Options: weighted, temporal, bayesian, stacking, single
   
-  # State persistence
-  save_state: true  # Save normalization state for reproducibility
-  state_dir: "outputs/normalization"  # Directory for normalization state files
+  # Model combination (OPTIMIZED MODELS)
+  models: 
+    - temporal_fusion_transformer
+    # - multiscale_transformer
+    # - hierarchical_lstm
+    # - chronos
   
-  # Versioning
-  track_version: true  # Track normalization version for reproducibility
+  # Ensemble parameters
+  confidence_threshold: 0.65  # Higher for 20 years
   
-  # Validation
-  validate_on_load: true  # Validate config compatibility when loading state
-
+  # Prediction filtering
+  use_technical_confirmations: true
+  regime_filters: [volume_gap, trend_break, volatility_peak]
+  
+  # Calibration
+  use_calibration: true
+  calibration_methods: ["temperature_scaling", "platt_scaling"]  # Skip isotonic for speed
 # =============================================================================
 # MODEL CONFIGURATIONS - Optimized for Each Architecture
 # =============================================================================
@@ -249,10 +358,10 @@ models:
   # TEMPORAL FUSION TRANSFORMER (NEW PRIMARY MODEL)
   temporal_fusion_transformer:
     # Core architecture
-    hidden_dim: 320
-    num_heads: 10
-    num_layers: 6
-    dropout: 0.15
+    hidden_dim: 384       # Larger for 20 years
+    num_heads: 12
+    num_layers: 8         # Deeper for complex patterns
+    dropout: 0.15         # Lower dropout with more data
     num_quantiles: 5
     quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
     
@@ -260,77 +369,60 @@ models:
     num_static_vars: 4
     
     # Training parameters
-    batch_size: 48  # Reduced due to model complexity
-    learning_rate: 0.0008
-    weight_decay: 0.01
-    epochs: 80
-    sequence_length: 128
+    batch_size: 64         # Optimal for 16GB GPU
+    learning_rate: 0.00008 # Lower for stability
+    weight_decay: 0.025    # Higher regularization
+    epochs: 80             # More epochs for 20 years
+    sequence_length: 256
 
   # ENHANCED MULTISCALE TRANSFORMER (IMPROVED CURRENT)  
-  enhanced_multiscale_transformer:
-    d_model: 320  # Increased from 256
-    nhead: 10     # Increased from 8
-    num_layers: 5 # Increased from 4
-    dropout: 0.18
-    scales: [1, 2, 4, 8, 16]  # More scales
+  multiscale_transformer:
+    d_model: 384  # Increased from 256
+    nhead: 12     # Increased from 8
+    num_layers: 6 # Increased from 4
+    dropout: 0.15
+    scales: [1, 2, 4, 8, 16, 32]  # More scales for long-term patterns
     num_quantiles: 5
     
     # Sparse attention parameters
     sparse_attention: true
-    window_size: 32
-    global_tokens: 8
+    window_size: 64
+    global_tokens: 16
     
     # Training parameters
-    batch_size: 52
-    learning_rate: 0.0009
-    weight_decay: 0.012
+    batch_size: 72
+    learning_rate: 0.00008
+    weight_decay: 0.015
     epochs: 75
-    sequence_length: 120
+    sequence_length: 256
 
   # OPTIMIZED HIERARCHICAL LSTM (SIGNIFICANTLY ENHANCED)
-  optimized_hierarchical_lstm:
-    hidden_size: 320  # Increased from 256
-    num_layers: 4     # Increased from 3
-    dropout: 0.25     # Optimized
-    scales: [1, 3, 6, 12]  # More scales than original [1, 3, 6]
+  hierarchical_lstm:
+    hidden_size: 384  # Increased from 256
+    num_layers: 5     # Increased from 3
+    dropout: 0.20     # Optimized
+    scales: [1, 3, 6, 12, 24]  # Multiple temporal resolutions
     use_attention: true
     use_skip_connections: true
     use_uncertainty: true
     num_quantiles: 5
     
     # Training parameters  
-    batch_size: 64
-    learning_rate: 0.0012
-    weight_decay: 0.015
-    epochs: 70
-    sequence_length: 144  # Longer for LSTM benefits
-
-  # HIERARCHICAL LSTM (ORIGINAL - FOR COMPARISON)
-  hierarchical_lstm:
-    hidden_size: 256  # Original size
-    num_layers: 3     # Original layers
-    dropout: 0.2      # Original dropout
-    scales: [1, 3, 6] # Original scales
-    use_attention: true
-    use_skip_connections: true
-    use_uncertainty: false
-    
-    # Training parameters  
-    batch_size: 64
-    learning_rate: 0.001
-    weight_decay: 0.01
-    epochs: 60
-    sequence_length: 96
+    batch_size: 80
+    learning_rate: 0.000008 # Very low for stability
+    weight_decay: 0.02
+    epochs: 75
+    sequence_length: 256  # Longer for LSTM benefits
 
   # ENHANCED CHRONOS (ADVANCED ARCHITECTURE)
-  enhanced_chronos:
+  chronos:
     # Core configuration
-    use_pretrained: true  # Set to false if no pretrained weights
+    use_pretrained: false  # Set to false if no pretrained weights
     path: "./chronos-bolt-base"
     hidden_size: 768
     num_layers: 6
     num_heads: 12
-    dropout: 0.15
+    dropout: 0.12
     freeze_chronos: true  # Keep pretrained weights frozen
     num_quantiles: 5
     
@@ -344,269 +436,91 @@ models:
     chronos_processor:
       hidden_size: 320
       num_layers: 2
-      dropout: 0.15
+      dropout: 0.12
       
     # Training parameters
-    batch_size: 32  # Smaller due to large model
+    batch_size: 48  # Smaller due to large model
     learning_rate: 0.00003  # Very low for fine-tuning
-    weight_decay: 0.001
-    epochs: 40
-    sequence_length: 96
-
-  # CHRONOS ENHANCED (LEGACY - ORIGINAL CONFIG)
-  chronos_enhanced:
-    path: "./chronos-bolt-base"
-    hidden_size: 768
-    freeze_chronos: true
-    
-    # Custom components
-    feature_encoder:
-      hidden_size: 256
-      num_layers: 3
-      dropout: 0.1
-    
-    chronos_processor:
-      hidden_size: 320
-      num_layers: 2
-      dropout: 0.15
-      
-    # Training parameters
-    batch_size: 32  # Smaller due to large model
-    learning_rate: 0.00003  # Very low for fine-tuning
-    weight_decay: 0.001
-    epochs: 40
-    sequence_length: 96
+    weight_decay: 0.004
+    epochs: 70
+    sequence_length: 256
 
 # =============================================================================
-# ADVANCED TRAINING CONFIGURATION
-# =============================================================================
-training:
-  # Primary model selection
-  primary_model: "temporal_fusion_transformer"  # NEW
-
-  # CPU/GPU configuration
-  cpu_workers: 4
-  prefetch_factor: 2  # ✅ NEW: Prefetch batches for better performance
-  
-  # Multi-task loss weights (optimized)
-  loss_weights:
-    direction: 2.0     # Higher weight for direction
-    ohlc: 1.0
-    volatility: 0.7    # Increased from 0.5
-  
-  # Advanced training techniques (NEW)
-  use_curriculum_learning: true
-  curriculum_stages:
-    - {name: "low_volatility", vol_threshold: 0.01, epochs: 12}
-    - {name: "medium_volatility", vol_threshold: 0.02, epochs: 18}
-    - {name: "high_volatility", vol_threshold: 0.05, epochs: 18}
-    - {name: "all_data", vol_threshold: .inf, epochs: 25}
-  
-  # Multi-stage training (NEW)
-  use_multi_stage_training: true
-  multi_stage_stages:
-    - {name: "direction_only", tasks: ["direction"], epochs: 12, lr_mult: 2.0}
-    - {name: "direction_ohlc", tasks: ["direction", "ohlc"], epochs: 18, lr_mult: 1.5}
-    - {name: "all_tasks", tasks: ["direction", "ohlc", "volatility"], epochs: 30, lr_mult: 1.0}
-  
-  # Stochastic Weight Averaging (NEW)
-  use_swa: true
-  swa_start: 0.75  # Start SWA at 75% of training
-  swa_lr: 0.01
-  
-  # Advanced optimization
-  optimizer: "AdamW"
-  scheduler:
-    type: "CosineAnnealingWarmRestarts"
-    T_0: 15        # Increased
-    T_mult: 2
-    warmup_epochs: 8  # Increased warmup
-    eta_min_ratio: 0.01
-  
-  # Regularization
-  gradient_clip_norm: 1.0
-  accumulation_steps: 4
-  adaptive_scaling: true
-  use_mixed_precision: true
-  use_model_compilation: true  # Enable torch.compile (PyTorch 2.0+)
-  use_flash_attention: true  # Enable Flash Attention optimization (PyTorch 2.0+ SDPA)
-  
-  # Advanced data augmentation
-  use_mixup: true
-  mixup_alpha: 0.3      # Increased
-  use_cutmix: false     # Keep disabled
-  use_time_augmentation: true
-  noise_std: 0.008      # Reduced noise
-  scale_range: [0.92, 1.08]  # Tighter range
-  
-  # Label regularization
-  use_label_smoothing: true
-  label_smoothing_factor: 0.05  # Reduced
-  temporal_consistency_weight: 0.15
-  label_noise_std: 0.005
-  
-  # Loss functions
-  use_focal_loss: true
-  focal_alpha: 1.2      # Increased
-  focal_gamma: 2.5      # Increased
-  use_quantile_loss: true
-  huber_delta: 0.8      # Reduced for more sensitivity
-  
-  # Early stopping
-  early_stopping:
-    enabled: true
-    patience: 20        # Increased patience
-    min_delta: 0.0005
-    warmup_epochs: 15
-    monitor_metric: "val_loss"
-
-# =============================================================================
-# ENSEMBLE AND PREDICTION OPTIMIZATION
-# =============================================================================
-ensemble:
-  # Ensemble method
-  method: "bayesian"  # Options: weighted, temporal, bayesian, stacking, single
-  
-  # Model combination (OPTIMIZED MODELS)
-  models: ["temporal_fusion_transformer", "enhanced_multiscale_transformer", "optimized_hierarchical_lstm", "enhanced_chronos"]
-  
-  # Ensemble parameters
-  use_uncertainty_weighting: true
-  confidence_threshold: 0.65  # Increased threshold
-  
-  # Prediction filtering
-  use_prediction_filters: true
-  use_technical_confirmations: true
-  use_regime_filters: true
-  
-  # Calibration
-  use_calibration: true
-  calibration_methods: ["temperature_scaling", "platt_scaling", "isotonic_regression"]
-  
-  # Multi-timeframe integration
-  timeframes: ["15min", "1H", "4H"]
-  timeframe_weights: [0.5, 0.3, 0.2]
-
-# =============================================================================
-# ADVANCED RISK MANAGEMENT
+# Risk Management - Refined for 20 Years
 # =============================================================================
 risk_management:
-  risk_strategy: "basic" # Options: basic, advanced, enhanced
+  risk_strategy: "basic" # basic | advanced
+  
   basic:
-    min_confidence: 40  # ✅ FIXED: Removed duplicate
+    min_confidence: 55          # Higher threshold for 20 years
     max_positions: 5
-    position_timeout_minutes: 60
-    slippage_tolerance: 0.001
-    commission_per_trade: 0.0001
+    position_timeout_minutes: 90
+    slippage_tolerance: 0.0008
+    commission_per_trade: 0.00008
     enable_live_trading: false
-        
-  # Enhanced risk parameters
-  base_risk_percentage: 0.015  # Reduced for better risk control
-  max_risk_percentage: 0.04
-  min_risk_reward_ratio: 2.5   # Increased
+    default_account_balance: 10000.0
+    risk_percentage: 0.01       # Conservative
+    max_single_position_pct: 0.15
+    max_stop_distance_atr_multiplier: 6.0
+    atr_multiplier_sl: 1.8      # Wider stops for volatility
+    atr_multiplier_tp: 5.0      # Higher targets
   
-  # ATR-based levels (optimized)
-  atr_stop_loss_multiplier: 1.8    # Tighter stops
-  atr_take_profit_multiplier: 4.5  # Better RR ratio
+  # Advanced risk parameters
+  base_risk_percentage: 0.01
+  max_risk_percentage: 0.03
+  min_risk_reward_ratio: 2.5
   
-  # Advanced risk features
+  atr_stop_loss_multiplier: 1.8
+  atr_take_profit_multiplier: 5.0
+  
   volatility_adjustment: true
   confidence_scaling: true
   regime_awareness: true
   correlation_adjustment: true
   
-  # Portfolio constraints
-  max_single_position_pct: 0.20
-  max_total_exposure_pct: 0.80
-  max_correlation_threshold: 0.6
+  max_single_position_pct: 0.15
+  max_total_exposure_pct: 0.70
+  max_correlation_threshold: 0.65
   
-  # Dynamic risk adjustment
   use_dynamic_position_sizing: true
   volatility_lookback: 20
   confidence_scaling_factor: 1.5
 
 # =============================================================================
-# EVALUATION AND MONITORING
+# Evaluation and Monitoring
 # =============================================================================
 evaluation:
-  # Comprehensive metrics
   enable_comprehensive_evaluation: true
   enable_visualization: true
   calculate_direction_metrics: true
   calculate_regression_metrics: true
   calculate_financial_metrics: true
   calculate_uncertainty_metrics: true
-  calculate_calibration_metrics: true  # NEW
+  calculate_calibration_metrics: true
+  calibration_batch_size: 512
+  skip_after_training: false
   
-  # Advanced evaluation
-  use_walk_forward_analysis: true
-  walk_forward_window: 5000  # Number of samples
-  walk_forward_step: 1000
-  
-  # Backtesting (enhanced)
   enable_backtesting: true
   backtest_initial_balance: 10000.0
-  backtest_transaction_costs: 0.0008  # More realistic
-  backtest_slippage: 0.0003
+  backtest_transaction_costs: 0.0006
+  backtest_slippage: 0.0002
   use_realistic_execution: true
   
-  # Model monitoring
   enable_performance_monitoring: true
-  monitoring_window: 1000
-  drift_detection_threshold: 0.08
-  performance_degradation_threshold: 0.15
+  monitoring_window: 2000
+  drift_detection_threshold: 0.06
+  performance_degradation_threshold: 0.12
 
 # =============================================================================
-# PRODUCTION OPTIMIZATION
-# =============================================================================
-production:
-  # Model serving
-  use_model_versioning: true
-  max_model_versions: 3
-  model_warmup_samples: 100
-  
-  # Performance optimization
-  use_model_compilation: true  # TorchScript/ONNX
-  batch_prediction_size: 32
-  prediction_timeout_seconds: 5
-  
-  # Monitoring and alerting
-  enable_prediction_logging: true
-  enable_performance_alerts: true
-  alert_thresholds:
-    latency_ms: 100
-    accuracy_drop: 0.05
-    confidence_drop: 0.1
-  
-  # Auto-retraining
-  enable_auto_retrain: false  # Keep manual control
-  retrain_trigger_samples: 10000
-  retrain_performance_threshold: 0.1
-
-# =============================================================================
-# LOGGING AND DEBUGGING
+# Logging Configuration
 # =============================================================================
 logging:
   level: "INFO"
-  log_file: "logs/optimized_trading_model.log"
-  enable_file_logging: true
-  enable_console_logging: true
-  log_training_metrics: true
-  log_validation_metrics: true
-  log_prediction_confidence: true  # NEW
-  log_ensemble_weights: true       # NEW
-  log_calibration_metrics: true    # NEW
-  max_log_files: 15
-  log_rotation_size: "20MB"
-  
-  # Advanced logging
-  log_attention_weights: false  # Expensive, enable for debugging
-  log_feature_importance: true
-  log_regime_detection: true
-  log_uncertainty_estimates: true
+  log_file: "logs/trading_model_20years_gpu.log"
+  prediction_output_dir: "outputs/predictions"
 
 # =============================================================================
-# HARDWARE CONFIGURATION
+# Hardware Configuration - OPTIMIZED for 20-year GPU training
 # =============================================================================
 hardware:
-  device: "auto"  # Options: "auto", "cpu", "cuda", "mps"
+  device: "cuda"  # Explicitly use GPU

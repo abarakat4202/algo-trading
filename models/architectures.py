@@ -1700,14 +1700,14 @@ def create_model(model_type: str, config: Dict[str, Any], input_size: int = None
     elif model_type == 'TEMPORAL_FUSION_TRANSFORMER':
         from .temporal_fusion_transformer import create_temporal_fusion_transformer
         return create_temporal_fusion_transformer(config, input_size, forecast_horizon)
-    elif model_type == 'ENHANCED_MULTISCALE_TRANSFORMER':
-        from .enhanced_multiscale_transformer import EnhancedMultiScaleTransformer
-        return EnhancedMultiScaleTransformer(config, input_size, forecast_horizon)
-    elif model_type == 'OPTIMIZED_HIERARCHICAL_LSTM':
-        from .optimized_hierarchical_lstm import create_optimized_hierarchical_lstm
-        return create_optimized_hierarchical_lstm(config, input_size, forecast_horizon)
-    elif model_type == 'ENHANCED_CHRONOS':
-        from .enhanced_chronos import create_enhanced_chronos
-        return create_enhanced_chronos(config, input_size, forecast_horizon)
+    elif model_type == 'MULTISCALE_TRANSFORMER':
+        from .multiscale_transformer import MultiScaleTransformer
+        return MultiScaleTransformer(config, input_size, forecast_horizon)
+    elif model_type == 'HIERARCHICAL_LSTM':
+        from .hierarchical_lstm import create_hierarchical_lstm
+        return create_hierarchical_lstm(config, input_size, forecast_horizon)
+    elif model_type == 'CHRONOS':
+        from .chronos import create_chronos
+        return create_chronos(config, input_size, forecast_horizon)
     else:
         raise ValueError(f"Unknown model type: {model_type}")

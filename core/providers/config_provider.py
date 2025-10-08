@@ -16,6 +16,4 @@ class ConfigServiceProvider(ServiceProvider):
         self.app.bind("config", _make_config)
 
     def boot(self):
-        config = self.app.make("config")
-        if config.get("app.debug"):
-            print(f"✅ ConfigServiceProvider booted — {config.get('app.name')} ({config.get('app.env')})")
+        self.app.make("config")

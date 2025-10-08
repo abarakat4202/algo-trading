@@ -267,6 +267,7 @@ class CPUOptimizationConfig:
             Optimized configuration
         """
         optimized = base_config.copy()
+        optimized['features']['k_best_features'] = 80
         
         # 1. Reduce features for speed (25-35% faster)
         if 'features' in optimized:

@@ -1,4 +1,3 @@
-# providers/logger_provider.py
 from data.interfaces import IDataPipelineOrchestrator
 from data.orchestrator import DataPipelineOrchestrator
 from ..provider import ServiceProvider
@@ -35,7 +34,7 @@ class AppServiceProvider(ServiceProvider):
         from data.interfaces import (IDataLoader, IDataPreprocessor, IFeatureEngineer, 
                                      ITargetCreator, IDataNormalizer)
         from data.loaders import DataLoader
-        from data.preprocessing import DataPreprocessor
+        from data.preprocessors import DataPreprocessor
         from data.features import FeatureEngineer
         from data.targets import TargetCreator
         from data.normalizers import DataNormalizer
@@ -43,31 +42,31 @@ class AppServiceProvider(ServiceProvider):
         # Register DataLoader with config injection
         self.app.bind(
             IDataLoader,
-            lambda: DataLoader(self.app.config)
+            lambda **args: DataLoader(args.get('config', self.app.config))
         )
         
         # Register DataPreprocessor with config injection
         self.app.bind(
             IDataPreprocessor,
-            lambda: DataPreprocessor(self.app.config)
+            lambda **args: DataPreprocessor(args.get('config', self.app.config))
         )
         
         # Register FeatureEngineer with config injection
         self.app.bind(
             IFeatureEngineer,
-            lambda: FeatureEngineer(self.app.config)
+            lambda **args: FeatureEngineer(args.get('config', self.app.config))
         )
         
-        # Register TargetCreator with config injection
+        # # Register TargetCreator with config injection
         self.app.bind(
             ITargetCreator,
-            lambda: TargetCreator(self.app.config)
+            lambda **args: TargetCreator(args.get('config', self.app.config))
         )
         
-        # Register DataNormalizer with config injection
+        # # Register DataNormalizer with config injection
         self.app.bind(
             IDataNormalizer,
-            lambda: DataNormalizer(self.app.config)
+            lambda **args: DataNormalizer(args.get('config', self.app.config))
         )
         
         self.app.logger.info("✅ Data pipeline services registered")

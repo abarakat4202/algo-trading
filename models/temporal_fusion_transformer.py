@@ -24,8 +24,6 @@ import numpy as np
 import math
 
 from .base_model import BaseFinancialModel
-from utils.target_utils import get_num_classes_for_scheme
-from utils.model_utils import create_prediction_heads
 
 
 class VariableSelectionNetwork(nn.Module):
@@ -196,24 +194,9 @@ class TemporalFusionTransformer(BaseFinancialModel):
     """
     
     def __init__(self, config: Dict[str, Any], input_size: int, forecast_horizon: int):
-        # Determine number of direction classes from config scheme
-        scheme = config.get('data', {}).get('direction_classification', 'multi_class')
-        num_classes = get_num_classes_for_scheme(scheme)
+        
         # Initialize base model with dynamic num_classes
-        super().__init__(config=config, input_size=input_size, forecast_horizon=forecast_horizon, num_classes=num_classes)
-        
-        # Get model-specific config
-        model_config = config.get('models', {}).get('temporal_fusion_transformer', {})
-        
-        # Model configuration (config-driven)
-        self.hidden_dim = model_config.get('hidden_dim', 320)
-        self.num_heads = model_config.get('num_heads', 10)
-        self.num_layers = model_config.get('num_layers', 6)
-        self.dropout = model_config.get('dropout', 0.15)
-        self.num_quantiles = model_config.get('num_quantiles', 5)
-        
-        # Static covariate configuration
-        self.num_static_vars = model_config.get('num_static_vars', 4)  # Market regimes
+        super().__init__(config=config, input_size=input_size, forecast_horizon=forecast_horizon)
         
         # Variable selection for historical features
         self.historical_variable_selection = VariableSelectionNetwork(
@@ -261,23 +244,23 @@ class TemporalFusionTransformer(BaseFinancialModel):
             self.hidden_dim, self.hidden_dim, self.dropout
         )
         
-        # Multi-task prediction heads (standardized)
-        heads_config = dict(self.config) if isinstance(self.config, dict) else {}
-        heads_config = heads_config.copy()
-        heads_config['num_quantiles'] = self.num_quantiles
-        model_quantile_levels = model_config.get('quantile_levels')
-        if model_quantile_levels is not None:
-            heads_config['quantile_levels'] = model_quantile_levels
-
-        self.prediction_heads = create_prediction_heads(
-            input_dim=self.hidden_dim,
-            config=heads_config,
-            forecast_horizon=self.forecast_horizon,
-            dropout=self.dropout
-        )
+        self._init_prediction_heads()
         
         # Initialize weights
         self._init_weights()
+
+
+    def _init_prediction_heads(self):
+        # Prediction heads using standardized implementation
+        from utils.model_utils import create_prediction_heads
+        self.prediction_heads = create_prediction_heads(
+            input_dim=self.hidden_dim,
+            config=self.config,
+            forecast_horizon=self.forecast_horizon,
+            dropout=self.dropout,
+            num_quantiles=self.num_quantiles,
+            quantile_levels=self.quantile_levels,
+        )
         
    
     def _init_weights(self):

@@ -22,24 +22,24 @@ def register_all_models() -> None:
     
     # Enhanced Chronos Model
     try:
-        from .enhanced_chronos import EnhancedChronosModel
-        ModelFactory.register('enhanced_chronos', EnhancedChronosModel)
-        logger.info("Registered EnhancedChronosModel")
+        from .chronos import Chronos
+        ModelFactory.register('chronos', Chronos)
+        logger.info("Registered Chronos")
     except Exception as e:
-        logger.warning(f"Could not register EnhancedChronosModel: {e}")
+        logger.warning(f"Could not register Chronos: {e}")
     
     # Enhanced MultiScale Transformer
     try:
-        from .enhanced_multiscale_transformer import EnhancedMultiScaleTransformer
-        ModelFactory.register('enhanced_multiscale_transformer', EnhancedMultiScaleTransformer)
-        logger.info("Registered EnhancedMultiScaleTransformer")
+        from .multiscale_transformer import MultiScaleTransformer
+        ModelFactory.register('multiscale_transformer', MultiScaleTransformer)
+        logger.info("Registered MultiScaleTransformer")
     except Exception as e:
-        logger.warning(f"Could not register EnhancedMultiScaleTransformer: {e}")
+        logger.warning(f"Could not register MultiScaleTransformer: {e}")
     
     # Optimized Hierarchical LSTM
     try:
-        from .optimized_hierarchical_lstm import OptimizedHierarchicalLSTM
-        ModelFactory.register('optimized_hierarchical_lstm', OptimizedHierarchicalLSTM)
+        from .hierarchical_lstm import OptimizedHierarchicalLSTM
+        ModelFactory.register('hierarchical_lstm', OptimizedHierarchicalLSTM)
         logger.info("Registered OptimizedHierarchicalLSTM")
     except Exception as e:
         logger.warning(f"Could not register OptimizedHierarchicalLSTM: {e}")
@@ -68,10 +68,10 @@ def register_temporal_fusion_transformer():
         logger.warning(f"Could not import Temporal Fusion Transformer: {e}")
 
 
-def register_enhanced_multiscale_transformer():
+def register_multiscale_transformer():
     """Register Enhanced MultiScale Transformer model."""
     try:
-        from .enhanced_multiscale_transformer import EnhancedMultiScaleTransformer
+        from .multiscale_transformer import MultiScaleTransformer
         
         # TODO: Wrap in IFinancialModel adapter or refactor model to implement interface
         logger.debug("Enhanced MultiScale Transformer available for registration")
@@ -79,10 +79,10 @@ def register_enhanced_multiscale_transformer():
         logger.warning(f"Could not import Enhanced MultiScale Transformer: {e}")
 
 
-def register_optimized_hierarchical_lstm():
+def register_hierarchical_lstm():
     """Register Optimized Hierarchical LSTM model."""
     try:
-        from .optimized_hierarchical_lstm import create_optimized_hierarchical_lstm
+        from .hierarchical_lstm import create_hierarchical_lstm
         
         # TODO: Wrap in IFinancialModel adapter or refactor model to implement interface
         logger.debug("Optimized Hierarchical LSTM available for registration")
@@ -101,8 +101,8 @@ def get_available_models() -> dict:
         'registered': ModelFactory.list_models(),
         'available_for_registration': [
             'temporal_fusion_transformer',
-            'enhanced_multiscale_transformer',
-            'optimized_hierarchical_lstm'
+            'multiscale_transformer',
+            'hierarchical_lstm'
         ],
         'note': 'Models will be registered as they are refactored to implement IFinancialModel'
     }

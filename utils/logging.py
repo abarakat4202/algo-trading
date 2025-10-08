@@ -1,15 +1,16 @@
-"""
-Logging utilities for the trading system.
-"""
 import logging
 import logging.handlers
 import sys
 from pathlib import Path
+import time
+from datetime import datetime
+import psutil
+from tqdm import tqdm
 from typing import Dict, Any, Optional
 import json
 import pandas as pd
 import numpy as np
-
+import torch
 
 def setup_logging(config: Dict[str, Any], name: str = 'trading_system') -> logging.Logger:
     """Setup logging configuration."""
@@ -46,7 +47,6 @@ def setup_logging(config: Dict[str, Any], name: str = 'trading_system') -> loggi
     logger.addHandler(console_handler)
 
     return logger
-
 
 class MetricsLogger:
     """Log training and evaluation metrics."""
@@ -167,4 +167,98 @@ class PerformanceTracker:
             'successful_predictions': self.metrics['successful_predictions'],
             'accuracy': accuracy,
             'avg_inference_time': self.metrics['inference_time'] / max(self.metrics['total_predictions'], 1)
+        }
+
+
+
+class TrainingProgressTracker:
+    """Enhanced progress tracking with ETA and performance monitoring."""
+    
+    def __init__(self, total_epochs: int, logger):
+        self.total_epochs = total_epochs
+        self.start_time = time.time()
+        self.epoch_times = []
+        self.logger = logger
+        self.best_val_loss = float('inf')
+        self.epoch_without_improvement = 0
+        self.pbar = tqdm(total=total_epochs, desc="Training Progress", position=0, leave=True)
+        
+    def update_epoch(self, epoch: int, train_metrics: Dict, val_metrics: Dict, 
+                     training_state: Dict, model_name: str = ""):
+        """Update progress with comprehensive metrics."""
+        current_time = time.time()
+        elapsed = current_time - self.start_time
+        
+        # Calculate ETA
+        if epoch > 0:
+            avg_epoch_time = elapsed / (epoch + 1)
+            remaining_epochs = self.total_epochs - epoch - 1
+            eta_seconds = remaining_epochs * avg_epoch_time
+            eta = datetime.fromtimestamp(current_time + eta_seconds)
+        else:
+            eta = "Calculating..."
+            avg_epoch_time = 0
+        
+        # Track best validation loss
+        current_val_loss = val_metrics.get('loss', float('inf'))
+        if current_val_loss < self.best_val_loss:
+            self.best_val_loss = current_val_loss
+            self.epoch_without_improvement = 0
+        else:
+            self.epoch_without_improvement += 1
+        
+        # Memory usage
+        memory_info = self._get_memory_info()
+        
+        # Progress bar
+        progress_pct = ((epoch + 1) / self.total_epochs) * 100
+        
+        # Log comprehensive progress
+        self.logger.info(f"\n{'='*80}")
+        self.logger.info(f"📊 EPOCH {epoch+1}/{self.total_epochs} - {model_name}")
+        self.logger.info(f"{'='*80}")
+        self.logger.info(f"⏱️  Progress: {progress_pct:.1f}% | ETA: {eta}")
+        self.logger.info(f"📈 Training - Loss: {train_metrics.get('loss', 0):.4f}")
+        self.logger.info(f"📉 Validation - Loss: {current_val_loss:.4f} | Best: {self.best_val_loss:.4f}")
+        self.logger.info(f"🎯 Direction Accuracy: {val_metrics.get('direction_accuracy', 0):.4f}")
+        self.logger.info(f"🔄 Stage: {training_state.get('training_stage', {}).get('name', 'Unknown')}")
+        self.logger.info(f"💾 Memory: {memory_info}")
+        self.logger.info(f"⏰ Epoch Time: {avg_epoch_time:.2f}s | No Improvement: {self.epoch_without_improvement}")
+        
+        # Update tqdm progress bar with key metrics
+        eta_str = eta.strftime('%H:%M:%S') if isinstance(eta, datetime) else str(eta)
+        self.pbar.set_postfix({
+            'val_loss': f"{current_val_loss:.4f}",
+            'best': f"{self.best_val_loss:.4f}",
+            'dir_acc': f"{val_metrics.get('direction_accuracy', 0):.3f}",
+            'ETA': eta_str
+        })
+        self.pbar.update(1)
+        
+        # Store epoch time
+        self.epoch_times.append(avg_epoch_time)
+    
+    def _get_memory_info(self) -> str:
+        """Get current memory usage information."""
+        try:
+            if torch.cuda.is_available():
+                gpu_memory = torch.cuda.memory_allocated() / 1024**3
+                gpu_reserved = torch.cuda.memory_reserved() / 1024**3
+                return f"GPU: {gpu_memory:.2f}GB/{gpu_reserved:.2f}GB"
+            else:
+                ram_percent = psutil.virtual_memory().percent
+                return f"RAM: {ram_percent:.1f}%"
+        except:
+            return "Memory info unavailable"
+    
+    def get_training_summary(self) -> Dict[str, Any]:
+        """Get comprehensive training summary."""
+        total_time = time.time() - self.start_time
+        self.pbar.close()  # Close progress bar
+        return {
+            'total_time': total_time,
+            'avg_epoch_time': np.mean(self.epoch_times) if self.epoch_times else 0,
+            'best_val_loss': self.best_val_loss,
+            'epochs_without_improvement': self.epoch_without_improvement,
+            'total_epochs': self.total_epochs
         }

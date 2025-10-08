@@ -22,6 +22,10 @@ class Config:
         except KeyError:
             raise AttributeError(f"No such config key: {key}")
 
+    def __contains__(self, item: str) -> bool:
+        # Allow both direct keys and nested detection if needed
+        return item in self._data or hasattr(self, item)
+
     def set(self, key: str, value: Any):
         """Set a value using dot notation."""
         keys = key.split(".")
@@ -101,3 +105,6 @@ class Config:
 
         save_path = file_path or self.config_path or "config.json"
         self._data.save(save_path)
+
+    def copy(self):
+        return Config(self._data.copy())

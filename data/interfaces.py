@@ -53,19 +53,6 @@ class IDataPreprocessor(ABC):
             Preprocessed DataFrame
         """
         pass
-    
-    @abstractmethod
-    def clean(self, df: pd.DataFrame) -> pd.DataFrame:
-        """
-        Clean data (handle missing values, outliers).
-        
-        Args:
-            df: DataFrame to clean
-            
-        Returns:
-            Cleaned DataFrame
-        """
-        pass
 
 
 class IFeatureEngineer(ABC):

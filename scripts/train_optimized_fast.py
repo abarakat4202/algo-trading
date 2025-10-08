@@ -10,7 +10,7 @@ import sys
 import os
 from pathlib import Path
 
-from core import app
+from core import _app
 from data.interfaces import IDataPipelineOrchestrator
 from data.orchestrator import DataPipelineOrchestrator
 
@@ -33,7 +33,7 @@ from utils.logging import setup_logging
 # Import core components
 from models.factory import ModelFactory
 from models.registry import register_all_models
-from models.advanced_training import AdvancedTrainingManager
+from training.training import TrainingManager
 
 
 @timing_decorator
@@ -43,6 +43,7 @@ def load_and_prepare_data(config: dict):
     logging.info("LOADING DATA")
     logging.info("=" * 60)
     
+    app = _app()
     # Create orchestrator with injected dependencies
     orchestrator: DataPipelineOrchestrator = app.make(IDataPipelineOrchestrator)
     
@@ -202,7 +203,7 @@ def create_and_optimize_model(config: dict, input_size: int):
 @timing_decorator
 def train_model(model, train_loader, val_loader, config):
     """Train model with all optimizations."""
-    from models.advanced_training import MultiTaskLoss
+    from training.loss import EnhancedMultiTaskLoss
     from tqdm import tqdm
     
     logging.info("=" * 60)
@@ -226,9 +227,9 @@ def train_model(model, train_loader, val_loader, config):
     logging.info(f"Effective batch size: {config['training'].get('batch_size', 64) * accumulation_steps}")
     
     # Create trainer helper and setup
-    trainer = AdvancedTrainingManager(config)
+    trainer = TrainingManager(config)
     optimizer, scheduler = trainer.setup_optimizer_and_scheduler(model, epochs)
-    criterion = MultiTaskLoss(config)
+    criterion = EnhancedMultiTaskLoss(config)
     
     # Training loop
     best_val_loss = float('inf')
@@ -372,26 +373,12 @@ def save_model_and_results(model, results, config, output_dir: str):
     return output_path
 
 
-def main():
-    """Main training pipeline with all optimizations."""
-    parser = argparse.ArgumentParser(description='Optimized Fast Training')
-    parser.add_argument('--config', type=str, default='config_10years.yaml',
-                       help='Config file (default: config_10years.yaml)')
-    parser.add_argument('--output', type=str, default=None,
-                       help='Output directory (default: auto-generated)')
-    args = parser.parse_args()
-    
-    # Load config
-    config_path = Path(args.config)
-    if not config_path.exists():
-        print(f"Error: Config file not found: {config_path}")
-        sys.exit(1)
-    
-    app.boot(config_path)
+def run_training_fast():
+    app = _app()
     config = app.config
-    
+    config_path = app.config_path
     # Setup logging
-    logger = setup_logging(config.get('logging', {}), __name__)
+    logger = app.make("logger", name=__name__)
     
     # Register all available models
     register_all_models()
@@ -410,11 +397,8 @@ def main():
     print("=" * 80 + "\n")
     
     # Create output directory
-    if args.output:
-        output_dir = args.output
-    else:
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        output_dir = f"outputs/models/optimized_fast_{timestamp}"
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_dir = f"outputs/models/optimized_fast_{timestamp}"
     
     try:
         # Step 1: Load data
@@ -467,7 +451,3 @@ def main():
         import traceback
         traceback.print_exc()
         return 1
-
-
-if __name__ == "__main__":
-    exit(main())

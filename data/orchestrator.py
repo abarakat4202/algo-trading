@@ -13,11 +13,11 @@ from typing import Tuple, Dict, Any, Optional, List
 from data.features import FeatureEngineer
 from data.loaders import DataLoader
 from data.normalizers import DataNormalizer
-from data.preprocessing import DataPreprocessor
+from data.preprocessors import DataPreprocessor
 from data.targets import TargetCreator
 
 from .interfaces import IDataLoader, IDataPipelineOrchestrator, IDataPreprocessor, IFeatureEngineer, ITargetCreator, IDataNormalizer
-from utils.logging import setup_logging
+from core import _app
 
 class DataPipelineOrchestrator(IDataPipelineOrchestrator):
     """
@@ -52,7 +52,8 @@ class DataPipelineOrchestrator(IDataPipelineOrchestrator):
             normalizer: Injected normalization service
         """
         self.config = config
-        self.logger = setup_logging(config['logging'], self.__class__.__name__)
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
         
         # Injected dependencies
         self.data_loader: DataLoader = data_loader
@@ -67,9 +68,6 @@ class DataPipelineOrchestrator(IDataPipelineOrchestrator):
         self.selected_features = []
         self.scaler = self.normalizer.scaler
         self.cache = {}
-        self.use_cache = config.get('data', {}).get('use_cache', True)
-        self.use_parallel = config.get('data', {}).get('use_parallel_processing', True)
-        self.chunk_size = config.get('data', {}).get('chunk_size', 10000)
     
     def load_and_preprocess_data(self, file_path: str) -> pd.DataFrame:
         """Optimized data loading with caching."""

@@ -10,9 +10,8 @@ Provides a simple, lightweight DI container that supports:
 import logging
 import threading
 from typing import Any, Callable, Dict, Optional, Type, TypeVar
-from data.interfaces import IDataPipelineOrchestrator
-from data.orchestrator import DataPipelineOrchestrator
-from utils.logging import setup_logging
+
+from data.interfaces import IDataLoader
 
 T = TypeVar('T')
 
@@ -32,7 +31,7 @@ class Container:
         self._bindings: Dict[Any, Callable] = {}
         self._singletons: Dict[Any, Any] = {}
         self._lock = threading.Lock()
-        self.logger = logging.getLogger(self.__class__.__name__)
+        self.logger = None
 
     def bind(self, key: str, resolver: Callable, singleton: bool = False):
         """Bind a service key to a resolver function."""
@@ -55,23 +54,24 @@ class Container:
             self._singletons[key] = implementation
             self.logger.debug(f"Registered transient: {key}")
     
-    def resolve(self, key: Any) -> Any:
+    def resolve(self, key: Any, **args: Any) -> Any:
+
         with self._lock:
             if key in self._instances:
                 return self._instances[key]
 
             if key in self._singletons:
-                instance = self._singletons[key]()
+                instance = self._singletons[key](**args)
                 self._instances[key] = instance
                 return instance
 
-            if key in self._bindings:
-                return self._bindings[key]()
-
+        if key in self._bindings:
+                return self._bindings[key](**args)
+        
         raise ValueError(f"Service not registered: {key}")
     
-    def make(self, key: Any) -> T:
-        return self.resolve(key)
+    def make(self, key: Any, **args: Any) -> T:
+        return self.resolve(key, **args)
 
     def clear(self) -> None:
         """Clear all registered services (useful for testing)."""

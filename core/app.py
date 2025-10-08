@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 class Application(Container):
     """Main Application container managing service providers."""
 
-    def __init__(self, config_path: str = "config.yaml"):
+    def __init__(self, config_path: str):
         super().__init__()
         self.providers = []
         self.booted = False

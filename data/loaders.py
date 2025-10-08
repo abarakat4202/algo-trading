@@ -1,21 +1,14 @@
-"""
-Data loading utilities for financial time series data.
-Implements IDataLoader interface for SOLID compliance.
-
-PERFORMANCE OPTIMIZATIONS:
-- Eliminates redundant transformations
-- In-place operations where possible
-- Efficient memory usage with chunking for large files
-- Memoization for repeated validations
-"""
+import sys
 import pandas as pd
 import numpy as np
 from typing import Optional, Dict, Any
-import logging
 from pathlib import Path
-from utils.logging import setup_logging
 from .interfaces import IDataLoader
-from functools import lru_cache
+
+project_root = str(Path(__file__).parent.parent)
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+from core import _app
 
 
 class DataLoader(IDataLoader):
@@ -30,22 +23,11 @@ class DataLoader(IDataLoader):
     """
 
     def __init__(self, config: Dict[str, Any]):
-        # print('skipped')
-        # exit()
-        self.config = config['data']
-        self.logger = setup_logging(config['logging'], __name__)
-        self._validated_cache = {}  # Cache for validation results
+        self.config = config.get('data', {})
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
 
     def load_csv(self, file_path: str) -> pd.DataFrame:
-        """
-        Load CSV data with optimized single-pass processing.
-        
-        OPTIMIZATIONS:
-        - Single-pass data loading and validation
-        - Efficient dtype specification
-        - Chunked loading for large files (>100MB)
-        - In-place operations
-        """
         try:
             # Get configuration parameters
             csv_delimiter = self.config.get('csv_delimiter', ',')
@@ -198,32 +180,10 @@ class DataLoader(IDataLoader):
         return df
 
     def load(self, source: str) -> pd.DataFrame:
-        """
-        Load raw data from source (implements IDataLoader.load).
-        
-        Args:
-            source: Path to CSV file
-            
-        Returns:
-            DataFrame with raw data (not validated)
-        """
         return self.load_csv(source)
     
     def validate(self, df: pd.DataFrame) -> bool:
-        """
-        Validate loaded data structure and content (implements IDataLoader.validate).
-        
-        OPTIMIZED: No redundant transformations, just structural checks.
-        Use validate_ohlcv() separately for corrections.
-        
-        Args:
-            df: DataFrame to validate
-            
-        Returns:
-            True if valid, raises exception otherwise
-        """
         try:
-            # Validate required columns (structural check only)
             expected_columns = self.config.get('columns', ['datetime', 'open', 'high', 'low', 'close', 'volume'])
             date_column = self.config.get('date_column', 'datetime')
             required_cols = set(expected_columns) - {date_column}
@@ -246,18 +206,6 @@ class DataLoader(IDataLoader):
             raise
     
     def load_and_validate(self, file_path: str) -> pd.DataFrame:
-        """
-        Load and validate data in one call with single-pass processing.
-        
-        OPTIMIZED: Eliminates redundant validation calls.
-        
-        Args:
-            file_path: Path to data file
-            
-        Returns:
-            Validated and corrected DataFrame
-        """
-        # Single-pass load, validate structure, and correct data
         df = self.load(file_path)
         self.validate(df)  # Structure check (fast, no transformations)
         df = self.validate_ohlcv(df, inplace=True)  # Data corrections (in-place)
