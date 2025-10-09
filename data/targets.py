@@ -100,10 +100,27 @@ class TargetCreator(ITargetCreator):
             # Direction classification using centralized logic
             future_close = close_data[target_start + horizon - 1]
             future_return = (future_close - current_price) / current_price
-            y_direction[i] = classify_direction(
-                future_return, threshold, direction_scheme, 
-                strong_threshold, weak_threshold
-            )
+            
+            # Check for strict neutral handling
+            strict_neutral = self.config.get('labeling', {}).get('strict_neutral', False)
+            
+            # Handle neutral returns specially if configured
+            if direction_scheme == 'multi_class' and strict_neutral:
+                # Custom logic for true neutral handling
+                if abs(future_return) < weak_threshold * 0.1:  # Very close to zero
+                    # Alternate assignment or use specific neutral class
+                    y_direction[i] = 1 if i % 2 == 0 else 2  # Alternate for balance
+                else:
+                    y_direction[i] = classify_direction(
+                        future_return, threshold, direction_scheme, 
+                        strong_threshold, weak_threshold
+                    )
+            else:
+                # Standard classification
+                y_direction[i] = classify_direction(
+                    future_return, threshold, direction_scheme, 
+                    strong_threshold, weak_threshold
+                )
             
             # OHLC targets (percentage changes)
             future_ohlc = ohlc_data[target_start:target_end]

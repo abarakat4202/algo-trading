@@ -52,7 +52,7 @@ from training.schedulers import CosineAnnealingWarmRestarts
 # Components for training optimization and regularization
 # =============================================================================
 class CurriculumLearner:
-    """Curriculum learning implementation for financial time series."""
+    """Curriculum learning implementation for financial time series - FIXED for temporal order."""
     
     def __init__(self, config: Dict[str, Any]):
         self.config = config
@@ -60,18 +60,18 @@ class CurriculumLearner:
         self.stage_progress = 0.0
         self.difficulty_threshold = 0.5
         
-        # Curriculum stages
+        # Enhanced curriculum stages with sequence progression
         self.stages = config['training'].get('curriculum_stages', [
-            {'name': 'low_volatility', 'vol_threshold': 0.01, 'epochs': 10},
-            {'name': 'medium_volatility', 'vol_threshold': 0.02, 'epochs': 15},
-            {'name': 'high_volatility', 'vol_threshold': 0.05, 'epochs': 15},
-            {'name': 'all_data', 'vol_threshold': float('inf'), 'epochs': 20}
+            {'name': 'low_volatility', 'vol_threshold': 0.01, 'epochs': 10, 'sequence_fraction': 0.5},
+            {'name': 'medium_volatility', 'vol_threshold': 0.02, 'epochs': 15, 'sequence_fraction': 0.75},
+            {'name': 'high_volatility', 'vol_threshold': 0.05, 'epochs': 15, 'sequence_fraction': 1.0},
+            {'name': 'all_data', 'vol_threshold': float('inf'), 'epochs': 20, 'sequence_fraction': 1.0}
         ])
         
     def get_curriculum_data(self, X: torch.Tensor, y_direction: torch.Tensor,
                           y_ohlc: torch.Tensor, y_volatility: torch.Tensor, 
                           epoch: int) -> Tuple[torch.Tensor, ...]:
-        """Get curriculum-filtered data with FIXED batch sizes (no instability)."""
+        """Get curriculum-filtered data maintaining temporal order - VECTORIZED."""
         # Determine current stage based on epoch
         cumulative_epochs = 0
         for i, stage in enumerate(self.stages):
@@ -80,51 +80,75 @@ class CurriculumLearner:
                 self.current_stage = i
                 break
         
-        current_stage_info = self.stages[self.current_stage]
-        vol_threshold = current_stage_info['vol_threshold']
+        current_stage = self.stages[self.current_stage]
+        vol_threshold = current_stage['vol_threshold']
+        seq_fraction = current_stage.get('sequence_fraction', 1.0)
         
-        if vol_threshold == float('inf'):  # All data stage
+        # All data stage
+        if vol_threshold == float('inf') and seq_fraction >= 1.0:
             return X, y_direction, y_ohlc, y_volatility
         
-        # ✅ FIXED: Maintain per-batch class balance while preferring low-volatility samples
-        total_samples = X.size(0)
-        num_classes = int(y_direction.max().item() + 1) if y_direction.numel() > 0 else 3
-        per_class = max(1, total_samples // num_classes)
-
-        # Candidate masks
-        low_vol_mask = (y_volatility.mean(dim=-1) <= vol_threshold)
-
-        selected_indices = []
-        device = X.device
-        for cls in range(num_classes):
-            cls_mask = (y_direction == cls)
-            cls_low = torch.nonzero(cls_mask & low_vol_mask, as_tuple=False).squeeze(-1)
-            cls_all = torch.nonzero(cls_mask, as_tuple=False).squeeze(-1)
-
-            # Prefer low volatility samples of this class
-            if cls_low.numel() >= per_class:
-                idx = cls_low[torch.randint(0, cls_low.numel(), (per_class,), device=device)]
+        batch_size, seq_len, n_features = X.shape
+        
+        # Apply sequence length curriculum (truncate sequences from start)
+        if seq_fraction < 1.0:
+            new_seq_len = max(1, int(seq_len * seq_fraction))
+            # Take most recent part (end) of sequence - more relevant for prediction
+            X = X[:, -new_seq_len:, :]
+        
+        # Apply volatility filtering while maintaining temporal order
+        if vol_threshold < float('inf'):
+            # Calculate mean volatility per sample
+            sample_vol = y_volatility.mean(dim=-1)
+            
+            # Sort indices by volatility to prefer low volatility samples
+            vol_sorted_indices = torch.argsort(sample_vol)
+            
+            # Determine how many samples to keep
+            low_vol_mask = sample_vol <= vol_threshold
+            n_low_vol = low_vol_mask.sum().item()
+            
+            # Keep all low vol samples + some higher vol to maintain batch size
+            if n_low_vol >= batch_size:
+                # Enough low vol samples - take first batch_size in temporal order
+                low_vol_indices = torch.where(low_vol_mask)[0][:batch_size]
+                selected_indices = low_vol_indices
             else:
-                # Take all available low-vol, then fill from remaining class samples (any vol)
-                needed = per_class - cls_low.numel()
-                if cls_all.numel() > 0:
-                    fill = cls_all[torch.randint(0, cls_all.numel(), (needed,), device=device)]
-                    idx = torch.cat([cls_low, fill], dim=0) if cls_low.numel() > 0 else fill
+                # Need to include some higher vol samples
+                # Take all low vol + earliest high vol samples
+                low_vol_indices = torch.where(low_vol_mask)[0]
+                high_vol_indices = torch.where(~low_vol_mask)[0]
+                n_high_needed = batch_size - len(low_vol_indices)
+                
+                if len(high_vol_indices) >= n_high_needed:
+                    # Take earliest high vol samples
+                    selected_high = high_vol_indices[:n_high_needed]
                 else:
-                    # If class not present in batch at all, sample from any indices
-                    fallback = torch.randint(0, total_samples, (per_class,), device=device)
-                    idx = fallback
-            selected_indices.append(idx)
-
-        indices = torch.cat(selected_indices, dim=0)
-        # If we sampled fewer/more due to rounding, adjust to exact batch size
-        if indices.numel() < total_samples:
-            extra = torch.randint(0, total_samples, (total_samples - indices.numel(),), device=device)
-            indices = torch.cat([indices, extra], dim=0)
-        elif indices.numel() > total_samples:
-            indices = indices[:total_samples]
-
-        return (X[indices], y_direction[indices], y_ohlc[indices], y_volatility[indices])
+                    # Not enough samples, repeat last
+                    selected_high = high_vol_indices
+                    if len(selected_high) > 0:
+                        repeats = n_high_needed - len(selected_high)
+                        selected_high = torch.cat([selected_high, 
+                                                  selected_high[-1].repeat(repeats)])
+                
+                # Combine and maintain order
+                if len(low_vol_indices) > 0 and len(selected_high) > 0:
+                    selected_indices = torch.cat([low_vol_indices, selected_high])
+                elif len(low_vol_indices) > 0:
+                    selected_indices = low_vol_indices
+                else:
+                    selected_indices = selected_high
+                
+                # Sort to maintain temporal order
+                selected_indices = selected_indices.sort()[0][:batch_size]
+            
+            # Apply selection
+            X = X[selected_indices]
+            y_direction = y_direction[selected_indices]
+            y_ohlc = y_ohlc[selected_indices]
+            y_volatility = y_volatility[selected_indices]
+        
+        return X, y_direction, y_ohlc, y_volatility
     
     def get_stage_info(self) -> Dict[str, Any]:
         """Get current curriculum stage information."""
