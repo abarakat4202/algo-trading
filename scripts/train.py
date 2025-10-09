@@ -1,5 +1,14 @@
 from ast import Dict
-from analysis.visualization import ModelAnalyzer
+try:
+    from analysis.visualization import ModelAnalyzer
+except Exception:
+    # Ensure project root on path then retry (handles execution contexts)
+    import sys as _sys
+    from pathlib import Path as _Path
+    _project_root = str(_Path(__file__).parent.parent)
+    if _project_root not in _sys.path:
+        _sys.path.insert(0, _project_root)
+    from analysis.visualization import ModelAnalyzer
 from core import app
 import sys
 import os
@@ -1068,3 +1077,14 @@ class Trainer:
             self.logger.info(f"🚀 Using device: {device}")
 
         return device
+
+if __name__ == "__main__":
+    # Allow bootstrap to pick up --config from sys.argv
+    # Example: python scripts/train.py --config config_optimized.yaml
+    try:
+        trainer = Trainer()
+        trainer.run_training()
+    except Exception as e:
+        import traceback
+        print(f"Training failed: {e}")
+        print(traceback.format_exc())
