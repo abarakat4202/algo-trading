@@ -11,7 +11,6 @@ import logging
 import warnings
 import math
 import numpy as np
-from utils.config_helper import get_config_value
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 

@@ -411,6 +411,7 @@ models:
     dropout: 0.15
     scales: [1, 2, 4, 8, 16, 32]  # More scales for long-term patterns
     num_quantiles: 5
+    quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
     
     # Sparse attention parameters
     sparse_attention: true
@@ -434,6 +435,7 @@ models:
     use_skip_connections: true
     use_uncertainty: true
     num_quantiles: 5
+    quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
     
     # Training parameters  
     batch_size: 80
@@ -453,6 +455,7 @@ models:
     dropout: 0.12
     freeze_chronos: true  # Keep pretrained weights frozen
     num_quantiles: 5
+    quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
     
     # Advanced feature encoding
     feature_encoder:

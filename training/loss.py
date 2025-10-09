@@ -695,10 +695,11 @@ class EnhancedMultiTaskLoss(nn.Module):
     - Dynamic loss weighting
     """
     
-    def __init__(self, config: Dict[str, Any]):
+    def __init__(self, config: Dict[str, Any], model_config):
         super().__init__()
         
         self.config = config
+        self.model_config = model_config
         training_config = config.get('training', {})
         
         # Initialize logger first (needed for info messages below)
@@ -778,7 +779,9 @@ class EnhancedMultiTaskLoss(nn.Module):
         # OHLC loss (quantile or regression)
         self.use_quantile_loss = training_config.get('use_quantile_loss', True)
         if self.use_quantile_loss:
-            quantile_levels = config.get('quantile_levels', [0.05, 0.25, 0.5, 0.75, 0.95])
+            # Get quantile levels from model config (TFT or MT)
+            quantile_levels = self.model_config.get('quantile_levels') or torch.linspace(0.05, 0.95, num_quantiles).tolist()
+            
             self.ohlc_loss_fn = QuantileLoss(quantile_levels)
         else:
             self.ohlc_loss_fn = nn.HuberLoss(delta=training_config.get('huber_delta', 0.8))

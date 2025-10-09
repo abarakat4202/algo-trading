@@ -317,7 +317,7 @@ class Trainer:
         
         # Setup enhanced loss function with class balancing
         from training.loss import create_loss_function
-        criterion = create_loss_function(self.config)
+        criterion = create_loss_function(self.config, model_config)
 
         # If using Balanced Softmax, set priors from the full training set before training
         try:
