@@ -21,6 +21,11 @@ def train_fast(config: str = "config.yaml"):
   run_training_fast()
 
 @cli.command()
+def train_fast(config: str = "config.yaml"):
+  from scripts.predict import run_prediction
+  run_prediction()
+
+@cli.command()
 def predict(config: str = "config.yaml"):
   run(["python", "predict.py", "--config", config])
 

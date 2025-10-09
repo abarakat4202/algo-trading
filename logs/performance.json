@@ -1,0 +1,14 @@
+{
+  "summary": {
+    "total_predictions": 0,
+    "successful_predictions": 0,
+    "accuracy": 0.0
+  },
+  "timing": {
+    "data_loading": 0.027338743209838867,
+    "feature_engineering": 0.0,
+    "training": 0.0,
+    "inference": 0.0,
+    "prediction": 0.0
+  }
+}

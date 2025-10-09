@@ -8,7 +8,7 @@ app:
 # =============================================================================
 data:
   csv_delimiter: ";"
-  training_file: "data/raw/sample.csv" # sample_xauusd.csv train_xauusd_15m.csv xauusd_15m.csv
+  training_file: "data/raw/xauusd_15m_1year2024.csv" # sample_xauusd.csv train_xauusd_15m.csv xauusd_15m.csv
   date_column: "date"
   columns: ["date", "open", "high", "low", "close", "volume"]
   numeric_columns: ["open", "high", "low", "close", "volume"]
@@ -49,6 +49,7 @@ data:
   # Targets
   # Target classification - SIMPLE BINARY FIRST
   direction_classification: "ternary"  # Start simple with binary
+  direction_threshold: 0.001
   strong_direction_threshold: 0.001  
   weak_direction_threshold: 0.0003  
 
@@ -186,14 +187,20 @@ features:
     - "atr_ratio"
 
 ################################################################################
+# Labeling Configuration
+################################################################################
+labeling:
+  strict_neutral: false
+################################################################################
 # Training Configuration
 ################################################################################
 training:
   primary_model: "temporal_fusion_transformer"
   # Testing cap (remove for production)
-  max_test_epochs: 5  # No cap for production
-  
+  max_test_epochs: 20  # No cap for production
   # cpu training
+  persistent_workers: true
+  pin_memory: true
   cpu_workers: 48
   use_mixed_precision: true
   use_model_compilation: true
@@ -236,10 +243,10 @@ training:
   # Advanced training techniques
   use_curriculum_learning: false  # Not needed with balanced sampling
   curriculum_stages:
-    - {name: "low_volatility", vol_threshold: 0.01, epochs: 12}
-    - {name: "medium_volatility", vol_threshold: 0.02, epochs: 18}
-    - {name: "high_volatility", vol_threshold: 0.05, epochs: 18}
-    - {name: "all_data", vol_threshold: 9999999.0, epochs: 22}
+    - {name: "low_volatility", vol_threshold: 0.01, epochs: 12, sequence_fraction: 0.5, data_fraction: 0.3}
+    - {name: "medium_volatility", vol_threshold: 0.02, epochs: 18, sequence_fraction: 0.75, data_fraction: 0.6}
+    - {name: "high_volatility", vol_threshold: 0.05, epochs: 18, sequence_fraction: 1.0, data_fraction: 0.8}
+    - {name: "all_data", vol_threshold: 9999999.0, epochs: 22, sequence_fraction: 1.0, data_fraction: 1.0}
   
   # Multi-stage training - OPTIMIZED for 20 years
   use_multi_stage_training: true
@@ -265,12 +272,33 @@ training:
   label_smoothing_factor: 0.0
   
   # Data augmentation (reduced and not used yet)
+  noise_std: 0.005
+  scale_range: [0.95, 1.05]
+
+  # MixUp augmentation
   use_mixup: true
   mixup_alpha: 0.2
+  
+  # CutMix augmentation
   use_cutmix: false
+  cutmix_alpha: 1.0
+  
+  # Time series augmentation
   use_time_augmentation: true
   noise_std: 0.005
   scale_range: [0.95, 1.05]
+  
+  # Extended time series augmentation options (optional)
+  use_noise_augmentation: true      # Default: true
+  use_scaling_augmentation: true    # Default: true
+  use_window_masking: false         # Default: false
+  window_mask_ratio: 0.1            # Default: 0.1
+  use_jitter_augmentation: false    # Default: false
+  jitter_std: 0.001                 # Default: 0.001
+  noise_probability: 0.5            # Default: 0.5
+  scale_probability: 0.5            # Default: 0.5
+  mask_probability: 0.1             # Default: 0.1
+  jitter_probability: 0.1           # Default: 0.1
 
   # Multi-task loss weights - OPTIMIZED for 20 years
   loss_weights:

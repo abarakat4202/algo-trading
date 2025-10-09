@@ -852,7 +852,8 @@ class Trainer:
         self.logger.info("=== SAVING OPTIMIZED SYSTEM ===")
         
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        save_dir = Path(f"outputs/models/optimized_system_{timestamp}")
+        # save_dir = Path(f"outputs/models/optimized_system_{timestamp}")
+        save_dir = Path(f"outputs/models/optimized_system_latest")
         save_dir.mkdir(parents=True, exist_ok=True)
         
         # Save best models
