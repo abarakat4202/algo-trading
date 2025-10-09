@@ -5,7 +5,7 @@
     "accuracy": 0.0
   },
   "timing": {
-    "data_loading": 0.06912517547607422,
+    "data_loading": 0.06094503402709961,
     "feature_engineering": 0.0,
     "training": 0.0,
     "inference": 0.0,

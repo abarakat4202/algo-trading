@@ -791,10 +791,12 @@ class EnhancedMultiTaskLoss(nn.Module):
         # OHLC loss (quantile or regression)
         self.use_quantile_loss = training_config.get('use_quantile_loss', True)
         if self.use_quantile_loss:
-            # Get quantile levels from model config (TFT or MT)
-            quantile_levels = self.model_config.get('quantile_levels') or torch.linspace(0.05, 0.95, num_quantiles).tolist()
-            
-            self.ohlc_loss_fn = QuantileLoss(quantile_levels)
+            # Get quantile levels from model config (fallback to 5 default levels)
+            q_levels = self.model_config.get('quantile_levels')
+            if q_levels is None:
+                default_num_q = int(self.model_config.get('num_quantiles', 5))
+                q_levels = torch.linspace(0.05, 0.95, default_num_q).tolist()
+            self.ohlc_loss_fn = QuantileLoss(q_levels)
         else:
             self.ohlc_loss_fn = nn.HuberLoss(delta=training_config.get('huber_delta', 0.8))
         
