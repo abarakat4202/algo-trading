@@ -51,6 +51,26 @@ class Trainer:
         self.config = self.app.config
         self.logger = self.app.make("logger", name=__name__)
         self.device = self._get_device()
+        # Reproducibility (best-effort; AMP and CuDNN benchmark may introduce minor nondeterminism)
+        try:
+            import random
+            import numpy as np
+            import torch
+            seed = int(self.config.get('training', {}).get('seed', 42))
+            random.seed(seed)
+            np.random.seed(seed)
+            torch.manual_seed(seed)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(seed)
+            # Optional strict determinism
+            det = bool(self.config.get('training', {}).get('deterministic', False))
+            if det:
+                torch.use_deterministic_algorithms(True)
+                torch.backends.cudnn.benchmark = False
+                torch.backends.cudnn.deterministic = True
+            self.logger.info(f"🧪 Seeds set to {seed} (deterministic={det})")
+        except Exception as _e:
+            self.logger.warning(f"Failed to set full determinism: {_e}")
 
         # Create orchestrator via DI
         self.data_pipeline: DataPipelineOrchestrator = self.app.make(IDataPipelineOrchestrator)
@@ -678,10 +698,38 @@ class Trainer:
                 )
         
         avg_loss = total_loss / len(val_loader)
+        # Compute balanced metrics if we have predictions and targets
+        balanced_accuracy = None
+        macro_f1 = None
+        macro_precision = None
+        macro_recall = None
+        mcc = None
+        if all_predictions and all_targets:
+            from utils.target_utils import ClassificationMetrics
+            cm = ClassificationMetrics().compute_metrics(
+                np.array(all_targets), np.array(all_predictions),
+                self.config['data'].get('direction_classification', 'multi_class')
+            )
+            balanced_accuracy = cm.get('balanced_accuracy', 0.0)
+            macro_f1 = cm.get('macro_f1', 0.0)
+            macro_precision = cm.get('macro_precision', 0.0)
+            macro_recall = cm.get('macro_recall', 0.0)
+            mcc = cm.get('matthews_corrcoef', 0.0)
+            # Optionally attach confusion matrix for logging consumers
+            cmatrix = cm.get('confusion_matrix')
+        else:
+            cmatrix = None
+
         metrics = {
             'loss': avg_loss,
             'val_loss': avg_loss,  # Duplicate for early stopping compatibility
             'direction_accuracy': total_correct / total_samples if total_samples > 0 else 0.0,
+            'balanced_accuracy': balanced_accuracy if balanced_accuracy is not None else 0.0,
+            'macro_f1': macro_f1 if macro_f1 is not None else 0.0,
+            'macro_precision': macro_precision if macro_precision is not None else 0.0,
+            'macro_recall': macro_recall if macro_recall is not None else 0.0,
+            'matthews_corrcoef': mcc if mcc is not None else 0.0,
+            'confusion_matrix': cmatrix,
             'predictions': val_predictions,
             'targets': torch.tensor(all_targets) if all_targets else None
         }

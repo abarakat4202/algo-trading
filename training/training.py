@@ -494,7 +494,8 @@ class TrainingManager:
         else:
             scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.5)
         
-        if training_config.get('swa', False):
+        # Support both 'use_swa' (current schema) and legacy 'swa' flag
+        if training_config.get('use_swa', training_config.get('swa', False)):
             # Setup SWA
             self.swa = StochasticWeightAveraging(
                 model, 
@@ -548,12 +549,17 @@ class TrainingManager:
         early_stopping_config = self.config.get('training', {}).get('early_stopping', {})
         early_stopping = None
         if early_stopping_config.get('enabled', True):
+            # Determine mode automatically based on metric if not provided
+            monitor_metric = early_stopping_config.get('monitor_metric', 'val_loss')
+            # Metrics where higher is better
+            max_metrics = {'balanced_accuracy', 'macro_f1', 'matthews_corrcoef', 'direction_accuracy', 'accuracy'}
+            mode = 'max' if monitor_metric in max_metrics else 'min'
             early_stopping = EnhancedEarlyStopping(
                 config=self.config,
                 patience=early_stopping_config.get('patience', 20),
                 min_delta=early_stopping_config.get('min_delta', 0.0005),
-                monitor_metric=early_stopping_config.get('monitor_metric', 'val_loss'),
-                mode='min',
+                monitor_metric=monitor_metric,
+                mode=mode,
                 min_epochs=early_stopping_config.get('warmup_epochs', 15),
                 collapse_threshold=early_stopping_config.get('collapse_threshold', 0.90),
                 collapse_patience=early_stopping_config.get('collapse_patience', 5)
