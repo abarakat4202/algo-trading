@@ -36,8 +36,9 @@ class DataNormalizer(IDataNormalizer):
         self._is_fitted = False
     
     def _get_scaler(self, config: Dict[str, Any]):
-        """Get the scaler based on configuration."""
-        scaler_type = config['features'].get('scaler_type', 'RobustScaler')
+        """Get the scaler based on configuration, including optional parameters."""
+        features_cfg = config.get('features', {})
+        scaler_type = features_cfg.get('scaler_type', 'RobustScaler')
         scaler_map = {
             'RobustScaler': RobustScaler,
             'StandardScaler': StandardScaler,
@@ -48,7 +49,30 @@ class DataNormalizer(IDataNormalizer):
             self.logger.warning(f"Unknown scaler type '{scaler_type}', defaulting to RobustScaler")
             scaler_type = 'RobustScaler'
         
-        return scaler_map[scaler_type]()
+        # Optional per-scaler parameters (filtered to avoid unexpected kwargs)
+        raw_params = features_cfg.get('scaler_params', {}) or {}
+        allowed_params = {
+            'StandardScaler': {'with_mean', 'with_std', 'copy'},
+            'RobustScaler': {'with_centering', 'with_scaling', 'quantile_range', 'unit_variance', 'copy'},
+            'MinMaxScaler': {'feature_range', 'copy', 'clip'},
+        }.get(scaler_type, set())
+        params = {k: v for k, v in raw_params.items() if k in allowed_params}
+        
+        # Normalize tuple-like parameters if provided as lists
+        if 'quantile_range' in params and isinstance(params['quantile_range'], (list, tuple)):
+            params['quantile_range'] = tuple(params['quantile_range'])
+        if 'feature_range' in params and isinstance(params['feature_range'], (list, tuple)):
+            params['feature_range'] = tuple(params['feature_range'])
+        
+        scaler_cls = scaler_map[scaler_type]
+        try:
+            scaler = scaler_cls(**params)
+        except TypeError as e:
+            self.logger.warning(f"Failed to initialize {scaler_type} with params {params}: {e}. Falling back to defaults.")
+            scaler = scaler_cls()
+        
+        self.logger.info(f"Initialized scaler {scaler_type} with params: {getattr(scaler, 'get_params', lambda: {})()}")
+        return scaler
     
     def fit(self, X: np.ndarray) -> 'IDataNormalizer':
         """
@@ -72,15 +96,12 @@ class DataNormalizer(IDataNormalizer):
             
             # Memory-efficient approach: use partial_fit if available, otherwise sample
             if hasattr(self.scaler, 'partial_fit'):
-                # Use partial_fit for incremental learning (StandardScaler doesn't have this)
+                # Use partial_fit for incremental learning
                 batch_size = min(10000, n_samples)
                 for i in range(0, n_samples, batch_size):
                     end_idx = min(i + batch_size, n_samples)
                     batch = X[i:end_idx].reshape(-1, n_features)
-                    if i == 0:
-                        self.scaler.partial_fit(batch)
-                    else:
-                        self.scaler.partial_fit(batch)
+                    self.scaler.partial_fit(batch)
             else:
                 # For StandardScaler: use statistical approach or sampling
                 if n_samples * seq_len > 50_000_000:  # > 50M data points
@@ -260,10 +281,11 @@ class DataNormalizer(IDataNormalizer):
         
         params = {
             'fitted': True,
-            'scaler_type': type(self.scaler).__name__
+            'scaler_type': type(self.scaler).__name__,
+            'init_params': getattr(self.scaler, 'get_params', lambda: {})()
         }
         
-        # Add scaler-specific parameters
+        # Add scaler-specific learned statistics
         if hasattr(self.scaler, 'center_'):
             params['center'] = self.scaler.center_.tolist() if hasattr(self.scaler.center_, 'tolist') else None
         if hasattr(self.scaler, 'scale_'):

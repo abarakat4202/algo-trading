@@ -261,10 +261,10 @@ training:
 
   # Anti-collapse and calibration pressure
   use_entropy_regularization: true
-  entropy_regularization_weight: 0.2
+  entropy_regularization_weight: 0.7
   use_distribution_matching: false
   distribution_target: "uniform"
-  distribution_matching_weight: 0.5
+  distribution_matching_weight: 0.6
 
   logit_temperature: 1.2
   logit_norm_weight: 0.008

@@ -5,7 +5,7 @@ app:
 
 data:
   csv_delimiter: ";"
-  training_file: "data/raw/xauusd_15m_20y.csv"
+  training_file: "data/raw/xauusd_15m_1year2024.csv" # start with one for quick testing for direction classification
   date_column: "date"
   columns: ["date", "open", "high", "low", "close", "volume"]
   numeric_columns: ["open", "high", "low", "close", "volume"]
