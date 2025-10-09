@@ -164,7 +164,31 @@ class StochasticWeightAveraging:
     
     def __init__(self, model: nn.Module, swa_start: float = 0.75, swa_lr: float = 0.01):
         self.model = model
-        self.swa_model = optim.swa_utils.AveragedModel(model)
+        # Prevent deepcopy recursion on custom Config-like objects by temporarily
+        # replacing them with plain dicts during AveragedModel construction.
+        orig_config = getattr(model, "config", None)
+        orig_model_config_attr = getattr(model, "model_config", None) if hasattr(model, "model_config") else None
+        try:
+            if orig_config is not None:
+                # If config has an 'all' method (core.config.Config), use it to get the underlying dict
+                safe_config = orig_config.all() if hasattr(orig_config, "all") else orig_config
+                # Best-effort: ensure we hand AveragedModel a deepcopy-safe structure
+                if not isinstance(safe_config, dict):
+                    try:
+                        safe_config = dict(safe_config)
+                    except Exception:
+                        pass
+                setattr(model, "config", safe_config)
+            if orig_model_config_attr is not None:
+                safe_model_cfg = orig_model_config_attr.all() if hasattr(orig_model_config_attr, "all") else orig_model_config_attr
+                setattr(model, "model_config", safe_model_cfg)
+            self.swa_model = optim.swa_utils.AveragedModel(model)
+        finally:
+            # Restore original attributes on the original model
+            if orig_config is not None:
+                setattr(model, "config", orig_config)
+            if orig_model_config_attr is not None:
+                setattr(model, "model_config", orig_model_config_attr)
         self.swa_start = swa_start
         self.swa_lr = swa_lr
         self.swa_scheduler = None

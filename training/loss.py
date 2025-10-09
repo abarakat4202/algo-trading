@@ -1054,7 +1054,7 @@ class QuantileLoss(nn.Module):
         return quantile_loss.mean()
 
 
-def create_loss_function(config: Dict[str, Any]) -> nn.Module:
+def create_loss_function(config: Dict[str, Any], model_config) -> nn.Module:
     """
     Factory function to create appropriate loss function.
     
@@ -1064,5 +1064,5 @@ def create_loss_function(config: Dict[str, Any]) -> nn.Module:
     Returns:
         Loss function module
     """
-    return EnhancedMultiTaskLoss(config)
+    return EnhancedMultiTaskLoss(config, model_config)
 

@@ -52,7 +52,7 @@ class DataNormalizer(IDataNormalizer):
     
     def fit(self, X: np.ndarray) -> 'IDataNormalizer':
         """
-        Fit normalizer on training data.
+        Fit normalizer on training data using memory-efficient batch processing.
         
         Args:
             X: Training data (3D: samples, sequence_length, features)
@@ -64,22 +64,47 @@ class DataNormalizer(IDataNormalizer):
             self.logger.warning("Empty training set provided, skipping fit")
             return self
         
-        # Reshape 3D to 2D for scaler fitting
+        self.logger.info(f"Fitting {type(self.scaler).__name__} on training data...")
+        
         if X.ndim == 3:
             n_samples, seq_len, n_features = X.shape
-            X_reshaped = X.reshape(-1, n_features)
+            self.logger.info(f"Processing 3D data: {n_samples} samples × {seq_len} timesteps × {n_features} features")
+            
+            # Memory-efficient approach: use partial_fit if available, otherwise sample
+            if hasattr(self.scaler, 'partial_fit'):
+                # Use partial_fit for incremental learning (StandardScaler doesn't have this)
+                batch_size = min(10000, n_samples)
+                for i in range(0, n_samples, batch_size):
+                    end_idx = min(i + batch_size, n_samples)
+                    batch = X[i:end_idx].reshape(-1, n_features)
+                    if i == 0:
+                        self.scaler.partial_fit(batch)
+                    else:
+                        self.scaler.partial_fit(batch)
+            else:
+                # For StandardScaler: use statistical approach or sampling
+                if n_samples * seq_len > 50_000_000:  # > 50M data points
+                    self.logger.warning(f"Large dataset detected ({n_samples * seq_len:,} points). Using sampling approach.")
+                    # Sample 10% of data for fitting to avoid OOM
+                    sample_size = max(10000, n_samples // 10)
+                    indices = np.random.choice(n_samples, size=sample_size, replace=False)
+                    X_sample = X[indices].reshape(-1, n_features)
+                    self.scaler.fit(X_sample)
+                    self.logger.info(f"Fitted on {len(X_sample):,} sampled data points")
+                else:
+                    # Small enough to fit in memory
+                    X_reshaped = X.reshape(-1, n_features)
+                    self.scaler.fit(X_reshaped)
         else:
-            X_reshaped = X
+            # 2D data - fit directly
+            self.scaler.fit(X)
         
-        self.logger.info(f"Fitting {type(self.scaler).__name__} on training data...")
-        self.scaler.fit(X_reshaped)
         self._is_fitted = True
-        
         return self
     
     def transform(self, X: np.ndarray) -> np.ndarray:
         """
-        Transform data using fitted normalizer.
+        Transform data using fitted normalizer with memory-efficient batch processing.
         
         Args:
             X: Data to transform (3D: samples, sequence_length, features)
@@ -96,20 +121,38 @@ class DataNormalizer(IDataNormalizer):
         
         original_shape = X.shape
         
-        # Reshape 3D to 2D for transformation
         if X.ndim == 3:
             n_samples, seq_len, n_features = X.shape
-            X_reshaped = X.reshape(-1, n_features)
+            
+            # Check if we need batch processing to avoid OOM
+            if n_samples * seq_len > 50_000_000:  # > 50M data points
+                self.logger.info(f"Large dataset detected. Using batch processing for transformation.")
+                
+                # Process in batches to avoid memory issues
+                batch_size = min(5000, n_samples)  # Smaller batches for transform
+                X_normalized = np.empty(original_shape, dtype=np.float32)
+                
+                for i in range(0, n_samples, batch_size):
+                    end_idx = min(i + batch_size, n_samples)
+                    batch = X[i:end_idx]
+                    batch_reshaped = batch.reshape(-1, n_features)
+                    batch_normalized = self.scaler.transform(batch_reshaped)
+                    X_normalized[i:end_idx] = batch_normalized.reshape(batch.shape).astype(np.float32)
+                    
+                    if i % (batch_size * 10) == 0:  # Log progress every 10 batches
+                        progress = (end_idx / n_samples) * 100
+                        self.logger.info(f"Transformation progress: {progress:.1f}%")
+                
+                return X_normalized
+            else:
+                # Small enough to process at once
+                X_reshaped = X.reshape(-1, n_features)
+                X_normalized = self.scaler.transform(X_reshaped)
+                return X_normalized.reshape(original_shape).astype(np.float32)
         else:
-            X_reshaped = X
-        
-        # Transform
-        X_normalized = self.scaler.transform(X_reshaped)
-        
-        # Reshape back to original shape
-        X_normalized = X_normalized.reshape(original_shape).astype(np.float32)
-        
-        return X_normalized
+            # 2D data - transform directly
+            X_normalized = self.scaler.transform(X)
+            return X_normalized.astype(np.float32)
     
     def fit_transform(self, X: np.ndarray) -> np.ndarray:
         """
@@ -125,7 +168,7 @@ class DataNormalizer(IDataNormalizer):
     
     def inverse_transform(self, X: np.ndarray) -> np.ndarray:
         """
-        Inverse transform normalized data back to original scale.
+        Inverse transform normalized data back to original scale with memory-efficient processing.
         
         Args:
             X: Normalized data
@@ -141,20 +184,34 @@ class DataNormalizer(IDataNormalizer):
         
         original_shape = X.shape
         
-        # Reshape 3D to 2D for transformation
         if X.ndim == 3:
             n_samples, seq_len, n_features = X.shape
-            X_reshaped = X.reshape(-1, n_features)
+            
+            # Check if we need batch processing to avoid OOM
+            if n_samples * seq_len > 50_000_000:  # > 50M data points
+                self.logger.info(f"Large dataset detected. Using batch processing for inverse transformation.")
+                
+                # Process in batches to avoid memory issues
+                batch_size = min(5000, n_samples)
+                X_original = np.empty(original_shape, dtype=np.float32)
+                
+                for i in range(0, n_samples, batch_size):
+                    end_idx = min(i + batch_size, n_samples)
+                    batch = X[i:end_idx]
+                    batch_reshaped = batch.reshape(-1, n_features)
+                    batch_original = self.scaler.inverse_transform(batch_reshaped)
+                    X_original[i:end_idx] = batch_original.reshape(batch.shape).astype(np.float32)
+                
+                return X_original
+            else:
+                # Small enough to process at once
+                X_reshaped = X.reshape(-1, n_features)
+                X_original = self.scaler.inverse_transform(X_reshaped)
+                return X_original.reshape(original_shape).astype(np.float32)
         else:
-            X_reshaped = X
-        
-        # Inverse transform
-        X_original = self.scaler.inverse_transform(X_reshaped)
-        
-        # Reshape back to original shape
-        X_original = X_original.reshape(original_shape).astype(np.float32)
-        
-        return X_original
+            # 2D data - inverse transform directly
+            X_original = self.scaler.inverse_transform(X)
+            return X_original.astype(np.float32)
     
     def normalize_splits(self, X_train: np.ndarray, X_val: np.ndarray, 
                         X_test: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
