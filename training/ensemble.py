@@ -82,27 +82,37 @@ class UncertaintyCalibration:
     
     def fit_platt_scaling(self, probs: np.ndarray, targets: np.ndarray, 
                          task: str = 'direction'):
-        """Fit Platt scaling for probability calibration."""
+        """Fit Platt scaling for probability calibration.
+        - Multi-class: one-vs-rest using per-class probabilities
+        - Binary: use positive-class (index 1) probability as single feature
+        """
         if len(np.unique(targets)) < 2:
             return
-            
-        # For multi-class, use one-vs-rest approach
-        if len(np.unique(targets)) > 2:
+
+        num_classes = int(np.max(targets)) + 1 if len(targets) > 0 else (probs.shape[1] if probs.ndim > 1 else 2)
+
+        # Multi-class case (3+ classes)
+        if num_classes > 2:
             scalers = {}
-            for class_id in np.unique(targets):
+            for class_id in range(num_classes):
                 binary_targets = (targets == class_id).astype(int)
                 class_probs = probs[:, class_id] if probs.ndim > 1 else probs
-                
                 scaler = LogisticRegression()
                 scaler.fit(class_probs.reshape(-1, 1), binary_targets)
                 scalers[class_id] = scaler
-            
             self.platt_scalers[task] = scalers
+            return
+
+        # Binary case (ensure 1D feature: positive-class probability)
+        if probs.ndim > 1:
+            # If provided a (N,2) matrix, take column 1 as P(class=1)
+            pos_probs = probs[:, 1] if probs.shape[1] >= 2 else probs.squeeze()
         else:
-            # Binary classification
-            scaler = LogisticRegression()
-            scaler.fit(probs.reshape(-1, 1), targets)
-            self.platt_scalers[task] = scaler
+            pos_probs = probs
+
+        scaler = LogisticRegression()
+        scaler.fit(pos_probs.reshape(-1, 1), targets)
+        self.platt_scalers[task] = scaler
     
     def fit_isotonic_regression(self, predictions: np.ndarray, targets: np.ndarray, 
                                task: str = 'ohlc'):
@@ -225,17 +235,33 @@ class UncertaintyCalibration:
                 # Apply Platt scaling
                 scalers = self.platt_scalers[task]
                 if isinstance(scalers, dict):
-                    # Multi-class case
-                    calibrated_probs = np.zeros_like(pred)
+                    # Multi-class case: ensure probabilities per class
+                    if pred.ndim > 1:
+                        # If logits provided, convert to probabilities
+                        pred_tensor = torch.FloatTensor(pred)
+                        probs = F.softmax(pred_tensor, dim=-1).numpy()
+                    else:
+                        # Single column cannot be multi-class; fallback to original
+                        probs = pred.reshape(-1, 1)
+
+                    calibrated_probs = np.zeros_like(probs)
                     for class_id, scaler in scalers.items():
-                        class_probs = pred[:, class_id].reshape(-1, 1)
+                        class_probs = probs[:, class_id].reshape(-1, 1)
                         calibrated_probs[:, class_id] = scaler.predict_proba(class_probs)[:, 1]
                     # Normalize to sum to 1
-                    calibrated_probs = calibrated_probs / calibrated_probs.sum(axis=1, keepdims=True)
+                    sum_cols = calibrated_probs.sum(axis=1, keepdims=True) + 1e-8
+                    calibrated_probs = calibrated_probs / sum_cols
                     calibrated[task] = calibrated_probs
                 else:
-                    # Binary case
-                    calibrated[task] = scalers.predict_proba(pred.reshape(-1, 1))[:, 1]
+                    # Binary case: use positive-class probability as feature
+                    if pred.ndim > 1:
+                        # Convert logits to probabilities and take column 1
+                        pred_tensor = torch.FloatTensor(pred)
+                        probs = F.softmax(pred_tensor, dim=-1).numpy()
+                        pos_probs = probs[:, 1] if probs.shape[1] >= 2 else probs.squeeze()
+                    else:
+                        pos_probs = pred
+                    calibrated[task] = scalers.predict_proba(pos_probs.reshape(-1, 1))[:, 1]
                     
             elif task in self.isotonic_regressors and self.isotonic_regressors[task] is not None:
                 # Apply isotonic regression - Configuration-aware
