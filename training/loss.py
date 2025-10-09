@@ -780,8 +780,13 @@ class EnhancedMultiTaskLoss(nn.Module):
         self.use_quantile_loss = training_config.get('use_quantile_loss', True)
         if self.use_quantile_loss:
             # Get quantile levels from model config (TFT or MT)
-            quantile_levels = self.model_config.get('quantile_levels') or torch.linspace(0.05, 0.95, num_quantiles).tolist()
-            
+            # FIX: reference num_quantiles from model config instead of undefined variable
+            model_num_quantiles = int(self.model_config.get('num_quantiles', 5)) if isinstance(self.model_config, dict) else 5
+            quantile_levels = self.model_config.get('quantile_levels')
+            if not quantile_levels:
+                # Create evenly spaced quantiles if not provided
+                quantile_levels = torch.linspace(0.05, 0.95, model_num_quantiles).tolist()
+
             self.ohlc_loss_fn = QuantileLoss(quantile_levels)
         else:
             self.ohlc_loss_fn = nn.HuberLoss(delta=training_config.get('huber_delta', 0.8))
