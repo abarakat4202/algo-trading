@@ -132,6 +132,9 @@ class TargetCreator(ITargetCreator):
         """
         Calculate enhanced volatility using multiple estimators.
         
+        FIXED: Now calculates FORWARD-LOOKING volatility to avoid data leakage.
+        For each time point t, calculates volatility over [t+1, t+horizon].
+        
         Combines various volatility estimators:
         - Close-based realized volatility
         - Parkinson volatility (high-low range)
@@ -143,22 +146,29 @@ class TargetCreator(ITargetCreator):
             horizon: Forecast horizon
             
         Returns:
-            Combined volatility array
+            Combined volatility array (forward-looking)
         """
         vol_estimators = {}
         
         # Close-based volatility (always available)
         if 'close' in df.columns:
-            vol_estimators['close'] = df['close'].pct_change().rolling(horizon).std()
+            # FIXED: Calculate forward-looking volatility
+            # First calculate rolling volatility, then shift it backward by horizon periods
+            # This gives us the volatility of the NEXT horizon periods
+            historical_vol = df['close'].pct_change().rolling(horizon).std()
+            vol_estimators['close'] = historical_vol.shift(-horizon)
         
         # Advanced volatility estimators (if available from feature engineering)
         for vol_type in ['parkinson_vol', 'gk_vol', 'rs_vol']:
             if vol_type in df.columns:
-                vol_estimators[vol_type] = df[vol_type].rolling(horizon).mean()
+                # FIXED: Also shift these to be forward-looking
+                historical_vol = df[vol_type].rolling(horizon).mean()
+                vol_estimators[vol_type] = historical_vol.shift(-horizon)
         
         if not vol_estimators:
             # Fallback
-            vol_estimators['close'] = df['close'].pct_change().rolling(horizon).std()
+            historical_vol = df['close'].pct_change().rolling(horizon).std()
+            vol_estimators['close'] = historical_vol.shift(-horizon)
         
         # Weighted combination
         weights = self.config['data'].get('volatility_weights', {
@@ -180,7 +190,7 @@ class TargetCreator(ITargetCreator):
         if total_weight > 0:
             combined_vol /= total_weight
         
-        # Handle NaN values
+        # Handle NaN values - forward fill for end of series, then backward fill, then zero
         combined_vol = combined_vol.ffill().bfill().fillna(0)
         
         return combined_vol.values.astype(np.float32)

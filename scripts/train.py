@@ -289,8 +289,10 @@ class Trainer:
         train_loader, val_loader = self.create_dataloaders(train_dataset, val_dataset, y_dir_train, batch_size, num_workers, prefetch_factor)
         
         # Setup optimizer and scheduler
+        # For OneCycleLR, we need to know steps_per_epoch
+        steps_per_epoch = len(train_loader)
         optimizer, scheduler = self.training_manager.setup_optimizer_and_scheduler(
-            model, epochs
+            model, epochs, steps_per_epoch=steps_per_epoch
         )
         
         # Setup enhanced loss function with class balancing

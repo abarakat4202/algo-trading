@@ -3,7 +3,7 @@ import numpy as np
 from typing import Dict, Any, Optional, List, Tuple, Callable
 
 class MixUp:
-    """MixUp augmentation for time series data."""
+    """MixUp augmentation for time series data - FIXED for classification targets."""
 
     def __init__(self, alpha: float = 0.2):
         self.alpha = alpha
@@ -22,8 +22,17 @@ class MixUp:
         # Mix inputs
         x_mixed = lam * x + (1 - lam) * x[indices]
 
-        # Mix targets
-        y_direction_mixed = lam * y_direction + (1 - lam) * y_direction[indices]
+        # FIXED: For classification, we need to return mixed one-hot or keep original labels
+        # Option 1: Keep original labels (no mixing for classification)
+        y_direction_mixed = y_direction  # Don't mix classification labels
+        
+        # Option 2: Convert to one-hot for mixing (commented out)
+        # num_classes = int(y_direction.max().item()) + 1
+        # y_dir_onehot = torch.zeros(batch_size, num_classes, device=y_direction.device)
+        # y_dir_onehot.scatter_(1, y_direction.unsqueeze(1), 1)
+        # y_direction_mixed = lam * y_dir_onehot + (1 - lam) * y_dir_onehot[indices]
+        
+        # Mix regression targets normally
         y_ohlc_mixed = lam * y_ohlc + (1 - lam) * y_ohlc[indices]
         y_volatility_mixed = lam * y_volatility + (1 - lam) * y_volatility[indices]
 
@@ -73,29 +82,38 @@ class CutMix:
 
 
 class TimeSeriesAugmentation:
-    """Advanced time series augmentation techniques."""
+    """Advanced time series augmentation techniques - SAFE VERSION."""
 
     def __init__(self, noise_std: float = 0.01, scale_range: Tuple[float, float] = (0.9, 1.1)):
         self.noise_std = noise_std
         self.scale_range = scale_range
 
-    def __call__(self, x: torch.Tensor) -> torch.Tensor:
-        # Add Gaussian noise
-        if self.noise_std > 0:
-            noise = torch.randn_like(x) * self.noise_std
-            x = x + noise
+    def __call__(self, x: torch.Tensor, training: bool = True) -> torch.Tensor:
+        if not training:
+            return x
+            
+        # Work on a copy to avoid modifying original
+        x_aug = x.clone()
+        
+        # Add Gaussian noise (SAFE - doesn't leak future info)
+        if self.noise_std > 0 and np.random.random() < 0.5:
+            noise = torch.randn_like(x_aug) * self.noise_std
+            x_aug = x_aug + noise
 
-        # Random scaling
-        scale = np.random.uniform(*self.scale_range)
-        x = x * scale
+        # Random scaling (SAFE - preserves relative patterns)
+        if np.random.random() < 0.5:
+            scale = np.random.uniform(*self.scale_range)
+            x_aug = x_aug * scale
 
-        # Random time warping (simple version)
+        # REMOVED: Time warping/shifting as it can break temporal alignment
+        # Time shifts can cause misalignment between features and targets
+        
+        # Add window dropout (SAFE - similar to dropout but for time series)
         if np.random.random() < 0.1:
-            # Simple time shift
-            shift = np.random.randint(-2, 3)
-            if shift > 0:
-                x = torch.cat([x[:, shift:], x[:, :shift]], dim=1)
-            elif shift < 0:
-                x = torch.cat([x[:, :shift], x[:, -shift:]], dim=1)
+            # Randomly zero out small windows (5% of sequence)
+            seq_len = x_aug.shape[1]
+            dropout_len = max(1, int(seq_len * 0.05))
+            dropout_start = np.random.randint(0, seq_len - dropout_len)
+            x_aug[:, dropout_start:dropout_start+dropout_len] *= 0.1  # Soft dropout
 
-        return x
+        return x_aug

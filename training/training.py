@@ -144,6 +144,8 @@ class StochasticWeightAveraging:
         self.swa_start = swa_start
         self.swa_lr = swa_lr
         self.swa_scheduler = None
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
         
     def setup_scheduler(self, optimizer: optim.Optimizer):
         """Setup SWA scheduler."""
@@ -158,11 +160,15 @@ class StochasticWeightAveraging:
             return True
         return False
     
-    def finalize(self):
+    def finalize(self, data_loader=None):
         """Finalize SWA by updating batch norm statistics."""
-        # This would require a data loader to update batch norm stats
-        # torch.optim.swa_utils.update_bn(data_loader, self.swa_model)
-        pass
+        if data_loader is not None:
+            # Update batch norm statistics using training data
+            torch.optim.swa_utils.update_bn(data_loader, self.swa_model)
+            self.logger.info("Updated batch normalization statistics for SWA model")
+        else:
+            # Log warning if no data loader provided
+            self.logger.warning("SWA finalize called without data_loader - batch norm statistics not updated")
     
     def get_swa_model(self):
         """Get the SWA averaged model."""
@@ -349,7 +355,7 @@ class TrainingManager:
         self.prev_predictions = None
         
     def setup_optimizer_and_scheduler(self, model: BaseFinancialModel, 
-                                    total_epochs: int) -> Tuple[optim.Optimizer, _LRScheduler]:
+                                    total_epochs: int, steps_per_epoch: Optional[int] = None) -> Tuple[optim.Optimizer, _LRScheduler]:
         """Setup advanced optimizer and scheduler."""
         # Create parameter groups with different learning rates
         # Prefer model-specific hyperparameters, fallback to training-level defaults
@@ -408,12 +414,21 @@ class TrainingManager:
                 warmup_epochs=scheduler_config.get('warmup_epochs', max(3, total_epochs // 20))
             )
         elif scheduler_type == 'OneCycleLR':
+            if steps_per_epoch is None:
+                # Estimate if not provided
+                steps_per_epoch = scheduler_config.get('steps_per_epoch', 100)
+                self.logger.warning(f"OneCycleLR: steps_per_epoch not provided, using estimate: {steps_per_epoch}")
+            
             scheduler = optim.lr_scheduler.OneCycleLR(
                 optimizer,
                 max_lr=base_lr,
+                total_steps=total_epochs * steps_per_epoch,
                 epochs=total_epochs,
-                steps_per_epoch=scheduler_config.get('steps_per_epoch', 100),  # Will be updated
-                pct_start=scheduler_config.get('pct_start', 0.1)
+                steps_per_epoch=steps_per_epoch,
+                pct_start=scheduler_config.get('pct_start', 0.1),
+                anneal_strategy='cos',
+                div_factor=25.0,
+                final_div_factor=10000.0
             )
         elif scheduler_type == 'ReduceLROnPlateau':
             scheduler = ReduceLROnPlateau(
