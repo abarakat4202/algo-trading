@@ -52,7 +52,7 @@ from training.schedulers import CosineAnnealingWarmRestarts
 # Components for training optimization and regularization
 # =============================================================================
 class CurriculumLearner:
-    """Curriculum learning implementation for financial time series."""
+    """Curriculum learning implementation for financial time series - FIXED for temporal order."""
     
     def __init__(self, config: Dict[str, Any]):
         self.config = config
@@ -60,18 +60,18 @@ class CurriculumLearner:
         self.stage_progress = 0.0
         self.difficulty_threshold = 0.5
         
-        # Curriculum stages
+        # Enhanced curriculum stages with sequence progression
         self.stages = config['training'].get('curriculum_stages', [
-            {'name': 'low_volatility', 'vol_threshold': 0.01, 'epochs': 10},
-            {'name': 'medium_volatility', 'vol_threshold': 0.02, 'epochs': 15},
-            {'name': 'high_volatility', 'vol_threshold': 0.05, 'epochs': 15},
-            {'name': 'all_data', 'vol_threshold': float('inf'), 'epochs': 20}
+            {'name': 'low_volatility', 'vol_threshold': 0.01, 'epochs': 10, 'sequence_fraction': 0.5},
+            {'name': 'medium_volatility', 'vol_threshold': 0.02, 'epochs': 15, 'sequence_fraction': 0.75},
+            {'name': 'high_volatility', 'vol_threshold': 0.05, 'epochs': 15, 'sequence_fraction': 1.0},
+            {'name': 'all_data', 'vol_threshold': float('inf'), 'epochs': 20, 'sequence_fraction': 1.0}
         ])
         
     def get_curriculum_data(self, X: torch.Tensor, y_direction: torch.Tensor,
                           y_ohlc: torch.Tensor, y_volatility: torch.Tensor, 
                           epoch: int) -> Tuple[torch.Tensor, ...]:
-        """Get curriculum-filtered data with FIXED batch sizes (no instability)."""
+        """Get curriculum-filtered data maintaining temporal order - VECTORIZED."""
         # Determine current stage based on epoch
         cumulative_epochs = 0
         for i, stage in enumerate(self.stages):
@@ -80,51 +80,75 @@ class CurriculumLearner:
                 self.current_stage = i
                 break
         
-        current_stage_info = self.stages[self.current_stage]
-        vol_threshold = current_stage_info['vol_threshold']
+        current_stage = self.stages[self.current_stage]
+        vol_threshold = current_stage['vol_threshold']
+        seq_fraction = current_stage.get('sequence_fraction', 1.0)
         
-        if vol_threshold == float('inf'):  # All data stage
+        # All data stage
+        if vol_threshold == float('inf') and seq_fraction >= 1.0:
             return X, y_direction, y_ohlc, y_volatility
         
-        # ✅ FIXED: Maintain per-batch class balance while preferring low-volatility samples
-        total_samples = X.size(0)
-        num_classes = int(y_direction.max().item() + 1) if y_direction.numel() > 0 else 3
-        per_class = max(1, total_samples // num_classes)
-
-        # Candidate masks
-        low_vol_mask = (y_volatility.mean(dim=-1) <= vol_threshold)
-
-        selected_indices = []
-        device = X.device
-        for cls in range(num_classes):
-            cls_mask = (y_direction == cls)
-            cls_low = torch.nonzero(cls_mask & low_vol_mask, as_tuple=False).squeeze(-1)
-            cls_all = torch.nonzero(cls_mask, as_tuple=False).squeeze(-1)
-
-            # Prefer low volatility samples of this class
-            if cls_low.numel() >= per_class:
-                idx = cls_low[torch.randint(0, cls_low.numel(), (per_class,), device=device)]
+        batch_size, seq_len, n_features = X.shape
+        
+        # Apply sequence length curriculum (truncate sequences from start)
+        if seq_fraction < 1.0:
+            new_seq_len = max(1, int(seq_len * seq_fraction))
+            # Take most recent part (end) of sequence - more relevant for prediction
+            X = X[:, -new_seq_len:, :]
+        
+        # Apply volatility filtering while maintaining temporal order
+        if vol_threshold < float('inf'):
+            # Calculate mean volatility per sample
+            sample_vol = y_volatility.mean(dim=-1)
+            
+            # Sort indices by volatility to prefer low volatility samples
+            vol_sorted_indices = torch.argsort(sample_vol)
+            
+            # Determine how many samples to keep
+            low_vol_mask = sample_vol <= vol_threshold
+            n_low_vol = low_vol_mask.sum().item()
+            
+            # Keep all low vol samples + some higher vol to maintain batch size
+            if n_low_vol >= batch_size:
+                # Enough low vol samples - take first batch_size in temporal order
+                low_vol_indices = torch.where(low_vol_mask)[0][:batch_size]
+                selected_indices = low_vol_indices
             else:
-                # Take all available low-vol, then fill from remaining class samples (any vol)
-                needed = per_class - cls_low.numel()
-                if cls_all.numel() > 0:
-                    fill = cls_all[torch.randint(0, cls_all.numel(), (needed,), device=device)]
-                    idx = torch.cat([cls_low, fill], dim=0) if cls_low.numel() > 0 else fill
+                # Need to include some higher vol samples
+                # Take all low vol + earliest high vol samples
+                low_vol_indices = torch.where(low_vol_mask)[0]
+                high_vol_indices = torch.where(~low_vol_mask)[0]
+                n_high_needed = batch_size - len(low_vol_indices)
+                
+                if len(high_vol_indices) >= n_high_needed:
+                    # Take earliest high vol samples
+                    selected_high = high_vol_indices[:n_high_needed]
                 else:
-                    # If class not present in batch at all, sample from any indices
-                    fallback = torch.randint(0, total_samples, (per_class,), device=device)
-                    idx = fallback
-            selected_indices.append(idx)
-
-        indices = torch.cat(selected_indices, dim=0)
-        # If we sampled fewer/more due to rounding, adjust to exact batch size
-        if indices.numel() < total_samples:
-            extra = torch.randint(0, total_samples, (total_samples - indices.numel(),), device=device)
-            indices = torch.cat([indices, extra], dim=0)
-        elif indices.numel() > total_samples:
-            indices = indices[:total_samples]
-
-        return (X[indices], y_direction[indices], y_ohlc[indices], y_volatility[indices])
+                    # Not enough samples, repeat last
+                    selected_high = high_vol_indices
+                    if len(selected_high) > 0:
+                        repeats = n_high_needed - len(selected_high)
+                        selected_high = torch.cat([selected_high, 
+                                                  selected_high[-1].repeat(repeats)])
+                
+                # Combine and maintain order
+                if len(low_vol_indices) > 0 and len(selected_high) > 0:
+                    selected_indices = torch.cat([low_vol_indices, selected_high])
+                elif len(low_vol_indices) > 0:
+                    selected_indices = low_vol_indices
+                else:
+                    selected_indices = selected_high
+                
+                # Sort to maintain temporal order
+                selected_indices = selected_indices.sort()[0][:batch_size]
+            
+            # Apply selection
+            X = X[selected_indices]
+            y_direction = y_direction[selected_indices]
+            y_ohlc = y_ohlc[selected_indices]
+            y_volatility = y_volatility[selected_indices]
+        
+        return X, y_direction, y_ohlc, y_volatility
     
     def get_stage_info(self) -> Dict[str, Any]:
         """Get current curriculum stage information."""
@@ -144,6 +168,8 @@ class StochasticWeightAveraging:
         self.swa_start = swa_start
         self.swa_lr = swa_lr
         self.swa_scheduler = None
+        app = _app()
+        self.logger = app.make("logger", name=__name__)
         
     def setup_scheduler(self, optimizer: optim.Optimizer):
         """Setup SWA scheduler."""
@@ -158,11 +184,15 @@ class StochasticWeightAveraging:
             return True
         return False
     
-    def finalize(self):
+    def finalize(self, data_loader=None):
         """Finalize SWA by updating batch norm statistics."""
-        # This would require a data loader to update batch norm stats
-        # torch.optim.swa_utils.update_bn(data_loader, self.swa_model)
-        pass
+        if data_loader is not None:
+            # Update batch norm statistics using training data
+            torch.optim.swa_utils.update_bn(data_loader, self.swa_model)
+            self.logger.info("Updated batch normalization statistics for SWA model")
+        else:
+            # Log warning if no data loader provided
+            self.logger.warning("SWA finalize called without data_loader - batch norm statistics not updated")
     
     def get_swa_model(self):
         """Get the SWA averaged model."""
@@ -345,11 +375,41 @@ class TrainingManager:
             adaptive_scaling=config['training'].get('adaptive_scaling', True)
         )
         
+        # Initialize augmentation components from config
+        self._init_augmentation()
+        
         self.swa = None  # Will be initialized with model
         self.prev_predictions = None
+    
+    def _init_augmentation(self):
+        """Initialize augmentation components based on config."""
+        from utils.augmentation_utils import MixUp, CutMix, TimeSeriesAugmentation
+        
+        training_config = self.config.get('training', {})
+        
+        # Initialize augmentation components
+        self.use_mixup = training_config.get('use_mixup', False)
+        self.use_cutmix = training_config.get('use_cutmix', False) 
+        self.use_time_augmentation = training_config.get('use_time_augmentation', False)
+        
+        if self.use_mixup:
+            self.mixup = MixUp(alpha=training_config.get('mixup_alpha', 0.2))
+            self.logger.info(f"MixUp augmentation enabled (alpha={training_config.get('mixup_alpha', 0.2)})")
+            
+        if self.use_cutmix:
+            self.cutmix = CutMix(alpha=training_config.get('cutmix_alpha', 1.0))
+            self.logger.info(f"CutMix augmentation enabled (alpha={training_config.get('cutmix_alpha', 1.0)})")
+            
+        if self.use_time_augmentation:
+            self.time_augmentation = TimeSeriesAugmentation(
+                noise_std=training_config.get('noise_std', 0.01),
+                scale_range=training_config.get('scale_range', [0.9, 1.1]),
+                config=self.config  # Pass full config for extended options
+            )
+            self.logger.info(f"Time series augmentation enabled with config-driven options")
         
     def setup_optimizer_and_scheduler(self, model: BaseFinancialModel, 
-                                    total_epochs: int) -> Tuple[optim.Optimizer, _LRScheduler]:
+                                    total_epochs: int, steps_per_epoch: Optional[int] = None) -> Tuple[optim.Optimizer, _LRScheduler]:
         """Setup advanced optimizer and scheduler."""
         # Create parameter groups with different learning rates
         # Prefer model-specific hyperparameters, fallback to training-level defaults
@@ -408,12 +468,21 @@ class TrainingManager:
                 warmup_epochs=scheduler_config.get('warmup_epochs', max(3, total_epochs // 20))
             )
         elif scheduler_type == 'OneCycleLR':
+            if steps_per_epoch is None:
+                # Estimate if not provided
+                steps_per_epoch = scheduler_config.get('steps_per_epoch', 100)
+                self.logger.warning(f"OneCycleLR: steps_per_epoch not provided, using estimate: {steps_per_epoch}")
+            
             scheduler = optim.lr_scheduler.OneCycleLR(
                 optimizer,
                 max_lr=base_lr,
+                total_steps=total_epochs * steps_per_epoch,
                 epochs=total_epochs,
-                steps_per_epoch=scheduler_config.get('steps_per_epoch', 100),  # Will be updated
-                pct_start=scheduler_config.get('pct_start', 0.1)
+                steps_per_epoch=steps_per_epoch,
+                pct_start=scheduler_config.get('pct_start', 0.1),
+                anneal_strategy='cos',
+                div_factor=25.0,
+                final_div_factor=10000.0
             )
         elif scheduler_type == 'ReduceLROnPlateau':
             scheduler = ReduceLROnPlateau(
@@ -439,21 +508,37 @@ class TrainingManager:
     def prepare_batch(self, X: torch.Tensor, y_direction: torch.Tensor, 
                      y_ohlc: torch.Tensor, y_volatility: torch.Tensor, 
                      epoch: int, training: bool = True) -> Tuple[torch.Tensor, ...]:
-        """Prepare batch with curriculum learning and regularization."""
+        """Prepare batch with curriculum learning, augmentation, and regularization."""
         
         # Apply curriculum learning (config-gated)
         if training and self.config.get('training', {}).get('use_curriculum_learning', True):
             X, y_direction, y_ohlc, y_volatility = self.curriculum_learner.get_curriculum_data(
                 X, y_direction, y_ohlc, y_volatility, epoch
             )
+        
+        # Apply augmentations if training (config-gated)
+        if training:
+            # Time series augmentation on inputs only
+            if self.use_time_augmentation:
+                X = self.time_augmentation(X, training=True)
+            
+            # MixUp augmentation (fixed for classification)
+            if self.use_mixup and np.random.random() < 0.5:  # 50% chance
+                X, y_direction, y_ohlc, y_volatility = self.mixup(
+                    X, y_direction, y_ohlc, y_volatility
+                )
+            
+            # CutMix augmentation (alternative to MixUp)
+            elif self.use_cutmix and np.random.random() < 0.5:  # 50% chance
+                X, y_direction, y_ohlc, y_volatility = self.cutmix(
+                    X, y_direction, y_ohlc, y_volatility
+                )
             
             # Apply regularization (config-gated)
             if self.config.get('training', {}).get('use_regularization', True):
                 y_direction, y_ohlc, y_volatility = self.regularization.add_label_noise(
                     y_direction, y_ohlc, y_volatility, training
                 )
-
-            
         
         return X, y_direction, y_ohlc, y_volatility
     
@@ -550,10 +635,10 @@ class TrainingManager:
             'gradient_accumulation_scale': self.gradient_accumulator.get_loss_scale(loss)
         }
     
-    def finalize_training(self) -> Optional[nn.Module]:
+    def finalize_training(self, data_loader=None) -> Optional[nn.Module]:
         """Finalize training and return SWA model if available."""
         if self.swa:
-            self.swa.finalize()
+            self.swa.finalize(data_loader)
             return self.swa.get_swa_model()
         return None
 

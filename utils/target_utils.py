@@ -76,9 +76,21 @@ def classify_direction(future_return: float,
         elif future_return < -weak_threshold:
             return 1  # weak down
         else:
-            # Neutral: map to class 2 (weak up) if positive, else class 1 (weak down)
-            # This creates better balance than always mapping to one class
-            return 2 if future_return >= 0 else 1
+            # Neutral returns handling - config driven
+            if hasattr(classify_direction, '_config'):
+                config = classify_direction._config
+                if config.get('labeling', {}).get('strict_neutral', False):
+                    # Map true neutral (exactly 0) to weak down, others based on sign
+                    if future_return == 0:
+                        return 1  # weak down for true zero
+                    else:
+                        return 2 if future_return > 0 else 1
+                else:
+                    # Default: map based on sign for better balance
+                    return 2 if future_return >= 0 else 1
+            else:
+                # Fallback to original behavior
+                return 2 if future_return >= 0 else 1
     
     else:
         raise ValueError(f"Unknown classification scheme: {scheme}")
