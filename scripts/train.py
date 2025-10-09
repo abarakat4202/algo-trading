@@ -331,11 +331,15 @@ class Trainer:
         best_val_loss = float('inf')
         training_history = {'train_loss': [], 'val_loss': [], 'metrics': []}
         
+        # Check if OneCycleLR (needs per-batch stepping)
+        is_onecycle = isinstance(scheduler, torch.optim.lr_scheduler.OneCycleLR)
+        
         for epoch in range(epochs):
             # Training epoch with mixed precision
             model.train()
             train_metrics = self._train_epoch_optimized(
-                model, train_loader, optimizer, criterion, epoch, use_amp, scaler
+                model, train_loader, optimizer, criterion, epoch, use_amp, scaler, 
+                scheduler if is_onecycle else None  # Pass scheduler for per-batch stepping
             )
             
             # Validation epoch
@@ -344,11 +348,12 @@ class Trainer:
                 model, val_loader, criterion, use_amp
             )
             
-            # Update scheduler
-            if isinstance(scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau):
-                scheduler.step(val_metrics['loss'])
-            else:
-                scheduler.step()
+            # Update scheduler (per-epoch schedulers only)
+            if not is_onecycle:
+                if isinstance(scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau):
+                    scheduler.step(val_metrics['loss'])
+                else:
+                    scheduler.step()
                 
             # Update training state
             training_state = self.training_manager.update_training_state(
@@ -416,7 +421,7 @@ class Trainer:
                     torch.cuda.empty_cache()
         
         # Finalize training (SWA if applicable)
-        swa_model = self.training_manager.finalize_training()
+        swa_model = self.training_manager.finalize_training(train_loader)
         if swa_model:
             self.logger.info("🔄 Applied Stochastic Weight Averaging")
             # Evaluate SWA model and use if better
@@ -533,7 +538,7 @@ class Trainer:
         else:
             self.logger.info("ℹ️  Flash Attention disabled in config")
 
-    def _train_epoch_optimized(self, model, train_loader, optimizer, criterion, epoch, use_amp, scaler):
+    def _train_epoch_optimized(self, model, train_loader, optimizer, criterion, epoch, use_amp, scaler, scheduler=None):
         """Optimized training epoch with mixed precision and gradient accumulation."""
         total_loss = 0.0
         num_batches = 0
@@ -588,6 +593,10 @@ class Trainer:
                 scaler.step(optimizer)
                 scaler.update()
                 optimizer.zero_grad(set_to_none=True)  # Faster than zero_grad()
+                
+                # Step OneCycleLR if provided (per-batch stepping)
+                if scheduler is not None:
+                    scheduler.step()
             
             total_loss += loss.item() * accumulation_steps  # Unscale for logging
             num_batches += 1

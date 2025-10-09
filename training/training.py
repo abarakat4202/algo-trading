@@ -351,8 +351,38 @@ class TrainingManager:
             adaptive_scaling=config['training'].get('adaptive_scaling', True)
         )
         
+        # Initialize augmentation components from config
+        self._init_augmentation()
+        
         self.swa = None  # Will be initialized with model
         self.prev_predictions = None
+    
+    def _init_augmentation(self):
+        """Initialize augmentation components based on config."""
+        from utils.augmentation_utils import MixUp, CutMix, TimeSeriesAugmentation
+        
+        training_config = self.config.get('training', {})
+        
+        # Initialize augmentation components
+        self.use_mixup = training_config.get('use_mixup', False)
+        self.use_cutmix = training_config.get('use_cutmix', False) 
+        self.use_time_augmentation = training_config.get('use_time_augmentation', False)
+        
+        if self.use_mixup:
+            self.mixup = MixUp(alpha=training_config.get('mixup_alpha', 0.2))
+            self.logger.info(f"MixUp augmentation enabled (alpha={training_config.get('mixup_alpha', 0.2)})")
+            
+        if self.use_cutmix:
+            self.cutmix = CutMix(alpha=training_config.get('cutmix_alpha', 1.0))
+            self.logger.info(f"CutMix augmentation enabled (alpha={training_config.get('cutmix_alpha', 1.0)})")
+            
+        if self.use_time_augmentation:
+            self.time_augmentation = TimeSeriesAugmentation(
+                noise_std=training_config.get('noise_std', 0.01),
+                scale_range=training_config.get('scale_range', [0.9, 1.1]),
+                config=self.config  # Pass full config for extended options
+            )
+            self.logger.info(f"Time series augmentation enabled with config-driven options")
         
     def setup_optimizer_and_scheduler(self, model: BaseFinancialModel, 
                                     total_epochs: int, steps_per_epoch: Optional[int] = None) -> Tuple[optim.Optimizer, _LRScheduler]:
@@ -454,21 +484,37 @@ class TrainingManager:
     def prepare_batch(self, X: torch.Tensor, y_direction: torch.Tensor, 
                      y_ohlc: torch.Tensor, y_volatility: torch.Tensor, 
                      epoch: int, training: bool = True) -> Tuple[torch.Tensor, ...]:
-        """Prepare batch with curriculum learning and regularization."""
+        """Prepare batch with curriculum learning, augmentation, and regularization."""
         
         # Apply curriculum learning (config-gated)
         if training and self.config.get('training', {}).get('use_curriculum_learning', True):
             X, y_direction, y_ohlc, y_volatility = self.curriculum_learner.get_curriculum_data(
                 X, y_direction, y_ohlc, y_volatility, epoch
             )
+        
+        # Apply augmentations if training (config-gated)
+        if training:
+            # Time series augmentation on inputs only
+            if self.use_time_augmentation:
+                X = self.time_augmentation(X, training=True)
+            
+            # MixUp augmentation (fixed for classification)
+            if self.use_mixup and np.random.random() < 0.5:  # 50% chance
+                X, y_direction, y_ohlc, y_volatility = self.mixup(
+                    X, y_direction, y_ohlc, y_volatility
+                )
+            
+            # CutMix augmentation (alternative to MixUp)
+            elif self.use_cutmix and np.random.random() < 0.5:  # 50% chance
+                X, y_direction, y_ohlc, y_volatility = self.cutmix(
+                    X, y_direction, y_ohlc, y_volatility
+                )
             
             # Apply regularization (config-gated)
             if self.config.get('training', {}).get('use_regularization', True):
                 y_direction, y_ohlc, y_volatility = self.regularization.add_label_noise(
                     y_direction, y_ohlc, y_volatility, training
                 )
-
-            
         
         return X, y_direction, y_ohlc, y_volatility
     
@@ -565,10 +611,10 @@ class TrainingManager:
             'gradient_accumulation_scale': self.gradient_accumulator.get_loss_scale(loss)
         }
     
-    def finalize_training(self) -> Optional[nn.Module]:
+    def finalize_training(self, data_loader=None) -> Optional[nn.Module]:
         """Finalize training and return SWA model if available."""
         if self.swa:
-            self.swa.finalize()
+            self.swa.finalize(data_loader)
             return self.swa.get_swa_model()
         return None
 
