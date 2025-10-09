@@ -1,0 +1,359 @@
+app:
+  name: "algo-trading-optimized"
+  env: production
+  debug: false
+
+# =============================================================================
+# Data Configuration - Optimized for 20 years of 15min Forex data
+# =============================================================================
+data:
+  csv_delimiter: ";"
+  training_file: "data/raw/xauusd_15m.csv"  # Update to your 20-year file
+  date_column: "date"
+  columns: ["date", "open", "high", "low", "close", "volume"]
+  numeric_columns: ["open", "high", "low", "close", "volume"]
+  critical_columns: ["close"]
+  chunk_size: 100000  # Increased for efficiency with large dataset
+
+  # Data validation - relaxed for historical data
+  remove_extreme_gaps: false
+  extreme_gap_threshold: 0.5
+  handle_missing_data: true
+  max_fill_gap: 5  # Slightly increased for 15min data
+  missing_data_threshold: 0.5
+  min_required_rows: 10000
+
+  # Outlier detection - disabled for forex (all movements are valid)
+  remove_outliers: false
+  
+  # Advanced filtering - optimized for forex
+  filter_volume: false  # Keep all data for forex
+  filter_market_hours: false  # 24/5 market
+  filter_weekends: true  # Remove weekend gaps
+  filter_extreme_price_movements: false  # Keep all forex movements
+
+  # Sequencing - optimized for 15min patterns
+  sequence_length: 192  # 48 hours of context (192 * 15min)
+  forecast_horizon: 8   # 2 hours ahead (8 * 15min)
+
+  # Direction classification - OPTIMIZED FOR ACCURACY
+  direction_classification: "multi_class"  # 4 classes for nuanced movements
+  # Dynamic thresholds based on forex volatility (15min typical moves)
+  strong_direction_threshold: 0.0015  # 0.15% for strong moves
+  weak_direction_threshold: 0.0005    # 0.05% for weak moves
+  
+  # Advanced volatility calculation
+  volatility_weights:
+    close: 0.3
+    parkinson_vol: 0.3
+    gk_vol: 0.25
+    rs_vol: 0.15
+    
+  use_targets: true
+  targets:
+    use_direction: true
+    use_ohlc: true
+    use_volatility: true
+    use_volume: false  # Less relevant for forex
+
+  # Data splitting for time series
+  train_split: 0.7   # 14 years training
+  val_split: 0.15    # 3 years validation
+  test_split: 0.15   # 3 years test
+
+################################################################################
+# Feature Engineering - Comprehensive for Forex
+################################################################################
+features:
+  use_cache: true
+  cache_dir: "cache/features"
+  parallel_feature_engineering: true
+  n_jobs: -1  # Use all cores
+
+  # Feature Selection - disabled to let model learn
+  use_feature_selection: false
+  
+  # Normalization - critical for neural networks
+  scaler_type: "RobustScaler"  # Better for financial data with outliers
+  remove_constant_features: true
+
+  # PCA - disabled to preserve interpretability
+  use_pca: false
+
+  # Technical Indicators - comprehensive set for forex
+  use_technical_indicators: true
+  technical_indicators:
+    use_sma: true
+    sma_periods: [10, 20, 50, 100, 200]  # Key forex periods
+    use_ema: true
+    ema_periods: [8, 12, 21, 26, 50, 100, 200]
+    use_rsi: true
+    rsi_periods: [14, 21, 28]  # Multiple RSI for divergence
+    use_macd: true
+    macd_configs:
+      - {fast: 12, slow: 26, signal: 9}   # Standard
+      - {fast: 5, slow: 13, signal: 5}    # Faster
+      - {fast: 19, slow: 39, signal: 9}   # Slower
+    use_bollinger: true
+    bollinger_bands:
+      periods: [20, 50]
+      std_devs: [1.5, 2.0, 2.5, 3.0]  # Multiple bands
+    use_atr: true
+    atr_periods: [14, 21, 28]
+    use_stochastic: true
+    stochastic_periods: [14, 21]
+    stochastic_smooth_k: 3
+    stochastic_smooth_d: 3
+  
+  # Multi-timeframe - crucial for forex
+  use_multi_timeframe_features: true
+  multi_timeframe_timeframes: ["30min", "1H", "4H", "1D"]
+  mtf_sma_periods: [20, 50]
+  mtf_momentum_periods: [10, 20]
+  mtf_volatility_periods: [14, 21]
+  
+  # Microstructure Features - enhanced for HFT patterns
+  use_microstructure_features: true
+  lookback_periods: [5, 10, 20, 50, 100, 200]
+  volatility_windows: [5, 10, 20, 50, 100]
+  momentum_periods: [5, 10, 20, 50, 100]
+  
+  # Statistical Features
+  use_statistical_features: true
+  statistical_windows: [20, 50, 100, 200]
+  quantiles: [0.05, 0.1, 0.25, 0.75, 0.9, 0.95]
+  
+  # Volume Features - adapted for forex
+  use_volume_features: true
+  volume_windows: [10, 20, 50]
+  volume_osc_short: 5
+  volume_osc_long: 20
+
+  # Advanced features
+  use_wavelet_features: true
+  wavelet_levels: 4
+  wavelet_types: ["db4", "db8"]
+  
+  use_fourier_features: true
+  fourier_components: 30
+  
+  use_fractal_features: true
+  fractal_windows: [50, 100, 200]
+  
+  # Market Regime - critical for forex
+  use_regime_features: true
+  volatility_regime_thresholds: [0.0005, 0.001, 0.002]  # 15min volatility levels
+  trend_regime_smas: [50, 100, 200]
+
+  # Time features - forex sessions
+  use_time_features: true
+  trading_sessions:
+    asian_start: 0      # 00:00 UTC
+    asian_end: 9        # 09:00 UTC
+    european_start: 7   # 07:00 UTC
+    european_end: 16    # 16:00 UTC
+    us_start: 13        # 13:00 UTC
+    us_end: 22          # 22:00 UTC
+
+################################################################################
+# Training Configuration - OPTIMIZED FOR DIRECTION ACCURACY
+################################################################################
+training:
+  primary_model: "temporal_fusion_transformer"
+  max_test_epochs: null  # Full training for production
+  
+  # Hardware optimization
+  cpu_workers: 8
+  prefetch_factor: 4
+  use_mixed_precision: true
+  use_model_compilation: true
+  use_flash_attention: true
+
+  # CRITICAL: Class balancing for direction accuracy
+  use_balanced_sampling: true
+  sampler_type: "balanced"
+  force_batch_balance: true  # Ensure every batch is balanced
+  balanced_softmax_update_mode: "dataset"  # Update from full dataset
+
+  # Optimizer configuration
+  optimizer: "AdamW"
+  scheduler: "CosineAnnealingWarmRestarts"
+  schedulers:
+    CosineAnnealingWarmRestarts:
+      T_0: 30  # Longer cycles for large dataset
+      T_mult: 2
+      warmup_epochs: 5
+      eta_min_ratio: 0.001
+
+  # Stochastic Weight Averaging
+  use_swa: true
+  swa_start: 0.75
+  swa_lr: 0.0001
+  
+  # CRITICAL: Multi-stage training for direction focus
+  use_multi_stage_training: true
+  multi_stage_stages:
+    - {name: "direction_focus", tasks: ["direction"], epochs: 20, lr_mult: 1.2}
+    - {name: "direction_primary", tasks: ["direction", "ohlc"], epochs: 30, lr_mult: 1.0}
+    - {name: "full_training", tasks: ["direction", "ohlc", "volatility"], epochs: 40, lr_mult: 0.8}
+    - {name: "fine_tuning", tasks: ["direction", "ohlc", "volatility"], epochs: 20, lr_mult: 0.3}
+  
+  # Regularization
+  use_regularization: true
+  regularization:
+    temporal_consistency_weight: 0.05
+    label_noise_std: 0.001  # Small noise for forex
+
+  # Gradient settings
+  gradient_accumulation_steps: 4  # Effective batch size multiplier
+  gradient_clip_norm: 1.0
+
+  # Data augmentation - conservative for time series
+  use_mixup: true
+  mixup_alpha: 0.1  # Light mixing
+  use_cutmix: false  # Not suitable for time series
+  use_time_augmentation: true
+  noise_std: 0.002  # Very light noise
+  scale_range: [0.98, 1.02]  # Conservative scaling
+
+  # CRITICAL: Loss configuration for direction accuracy
+  loss_weights:
+    direction: 5.0  # Heavy emphasis on direction
+    ohlc: 1.0
+    volatility: 0.5
+
+  # OPTIMIZED: Best loss function for multi-class forex
+  use_asymmetric_loss: true  # Best for 4-class with imbalance
+  asymmetric_gamma_neg: 4.0  # Focus on hard negatives
+  asymmetric_gamma_pos: 1.0
+  asymmetric_clip: 0.05
+  
+  # Alternative options (ranked by effectiveness)
+  use_focal_loss: false
+  focal_alpha: 1.0
+  focal_gamma: 2.0
+  
+  use_balanced_softmax: false
+  use_class_balanced_focal: false
+  use_ldam_loss: false
+  
+  # CRITICAL: Anti-collapse mechanisms
+  use_entropy_regularization: true
+  entropy_regularization_weight: 0.1  # Strong entropy encouragement
+  use_distribution_matching: true
+  distribution_target: "uniform"  # Force prediction diversity
+  distribution_matching_weight: 0.5
+
+  # Temperature scaling for calibration
+  logit_temperature: 1.5  # Start high to prevent early collapse
+  logit_norm_weight: 0.01
+  logit_temperature_start: 2.0  # Very soft start
+  logit_temperature_end: 1.2   # Still soft at end
+  logit_temperature_decay_epochs: 40
+
+  # Direction warmup to establish patterns
+  direction_warmup_epochs: 10
+  
+  # Early stopping with collapse detection
+  early_stopping:
+    enabled: true
+    patience: 25  # Patient for large dataset
+    min_delta: 0.0001
+    warmup_epochs: 20
+    monitor_metric: "val_loss"
+    collapse_threshold: 0.80  # Trigger if >80% predictions same class
+    collapse_patience: 3  # Quick response to collapse
+
+# =============================================================================
+# Model Configurations - Optimized for Forex Patterns
+# =============================================================================
+models:
+  # PRIMARY: Temporal Fusion Transformer
+  temporal_fusion_transformer:
+    # Architecture - scaled for complexity
+    hidden_dim: 512  # Larger capacity
+    num_heads: 16    # More attention heads
+    num_layers: 10   # Deeper network
+    dropout: 0.1     # Lower with more data
+    num_quantiles: 7
+    quantile_levels: [0.02, 0.1, 0.25, 0.5, 0.75, 0.9, 0.98]
+    
+    # Static features for forex
+    num_static_vars: 8  # Day of week, session indicators, etc.
+    
+    # Training
+    batch_size: 128   # Larger batches with balancing
+    learning_rate: 0.0001
+    weight_decay: 0.01
+    epochs: 110  # Full multi-stage training
+    sequence_length: 192
+
+  # SECONDARY: Multiscale Transformer
+  multiscale_transformer:
+    d_model: 512
+    nhead: 16
+    num_layers: 8
+    dropout: 0.1
+    scales: [1, 2, 4, 8, 16, 32, 64]  # More scales for long patterns
+    num_quantiles: 7
+    
+    # Sparse attention for efficiency
+    sparse_attention: true
+    window_size: 96
+    global_tokens: 24
+    
+    # Training
+    batch_size: 96
+    learning_rate: 0.0001
+    weight_decay: 0.01
+    epochs: 110
+    sequence_length: 192
+
+# =============================================================================
+# Ensemble Configuration
+# =============================================================================
+ensemble:
+  method: "bayesian"
+  models: 
+    - temporal_fusion_transformer
+    - multiscale_transformer
+  
+  confidence_threshold: 0.7
+  use_technical_confirmations: true
+  use_calibration: true
+  calibration_methods: ["temperature_scaling"]
+
+# =============================================================================
+# Evaluation Configuration
+# =============================================================================
+evaluation:
+  enable_comprehensive_evaluation: true
+  calculate_direction_metrics: true
+  calculate_financial_metrics: true
+  calibration_batch_size: 1024
+  skip_after_training: false
+  
+  # Focus metrics on direction accuracy
+  primary_metrics: ["balanced_accuracy", "macro_f1", "matthews_corrcoef"]
+  
+  # Monitor class-wise performance
+  track_per_class_metrics: true
+  log_confusion_matrix: true
+  log_prediction_distribution: true
+
+# =============================================================================
+# Hardware and Logging
+# =============================================================================
+hardware:
+  device: "cuda"  # GPU required for 20 years
+
+logging:
+  level: "INFO"
+  log_file: "logs/forex_optimized_20years.log"
+  prediction_output_dir: "outputs/predictions"
+  
+  # Enhanced monitoring
+  log_batch_metrics: false  # Too verbose for large dataset
+  log_epoch_metrics: true
+  log_class_distribution: true
+  log_gradient_norms: true
