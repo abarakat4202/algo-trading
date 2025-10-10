@@ -514,7 +514,7 @@ class Trainer:
                 self._encoder_frozen = False
                 self.logger.info("🧊 Unfroze encoder after collapse resolved")
 
-        if self._collapse_streak >= 2 and (epoch - self._last_mitigation_epoch) >= 1:
+        if self._collapse_streak >= 1 and (epoch - self._last_mitigation_epoch) >= 0:
             self._last_mitigation_epoch = epoch
             self.logger.warning(f"🛡️  Collapse mitigation triggered (streak={self._collapse_streak}, ratio={dominant_ratio:.2f}, entropy={entropy:.3f})")
 
@@ -538,6 +538,22 @@ class Trainer:
                                                                          beta=self.config.get('training', {}).get('cb_beta', 0.9999),
                                                                          gamma=self.config.get('training', {}).get('cb_gamma', 2.0))
                     self.logger.info("🔁 Switched direction loss to Class-Balanced Focal Loss")
+            except Exception:
+                pass
+
+            # 3b) Strengthen regularizers (entropy/distribution) immediately
+            try:
+                if hasattr(criterion, 'use_distribution_matching'):
+                    criterion.use_distribution_matching = True
+                    # Increase weights cautiously
+                    if hasattr(criterion, 'distribution_matching_weight'):
+                        criterion.distribution_matching_weight = max(0.5, float(getattr(criterion, 'distribution_matching_weight', 0.5)))
+                if hasattr(criterion, 'use_entropy_reg') and hasattr(criterion, 'entropy_weight'):
+                    criterion.use_entropy_reg = True
+                    criterion.entropy_weight = max(0.2, float(getattr(criterion, 'entropy_weight', 0.1)))
+                # Temporarily increase temperature to soften predictions
+                if hasattr(criterion, 'current_logit_temperature'):
+                    criterion.current_logit_temperature = max(1.5, float(getattr(criterion, 'current_logit_temperature', 1.0)))
             except Exception:
                 pass
 
