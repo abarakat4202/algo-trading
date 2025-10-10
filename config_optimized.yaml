@@ -157,11 +157,12 @@ labeling:
 training:
   primary_model: "temporal_fusion_transformer"
   # Do not cap epochs in production
-  cpu_workers: 48
-  use_mixed_precision: true
-  use_model_compilation: true
-  use_flash_attention: true
-  prefetch_factor: 12
+  max_test_epochs: 10
+  cpu_workers: 0
+  use_mixed_precision: false
+  use_model_compilation: false
+  use_flash_attention: false
+  prefetch_factor: 2
 
   use_balanced_sampling: true
   sampler_type: "balanced"
@@ -212,8 +213,8 @@ training:
   gradient_accumulation_steps: 2
   gradient_clip_norm: 1.0
 
-  use_label_smoothing: false
-  label_smoothing_factor: 0.0
+  use_label_smoothing: true
+  label_smoothing_factor: 0.1
 
   # Augmentations (light, time-consistent)
   use_mixup: false
@@ -240,7 +241,7 @@ training:
     volatility: 0.3
 
   # Direction loss
-  use_focal_loss: true
+  use_focal_loss: false
   focal_alpha: 1.0
   focal_gamma: 1.2
   use_asymmetric_loss: false
@@ -251,7 +252,7 @@ training:
   use_class_balanced_focal: false
   cb_beta: 0.9999
   cb_gamma: 2.0
-  use_ldam_loss: false
+  use_ldam_loss: true
   ldam_max_m: 0.5
   ldam_scale: 30.0
 
@@ -262,15 +263,23 @@ training:
   # Anti-collapse and calibration pressure
   use_entropy_regularization: true
   entropy_regularization_weight: 0.2
-  use_distribution_matching: false
+  use_distribution_matching: true
   distribution_target: "uniform"
   distribution_matching_weight: 0.5
 
-  logit_temperature: 1.2
-  logit_norm_weight: 0.008
-  logit_temperature_start: 1.5
-  logit_temperature_end: 1.0
-  logit_temperature_decay_epochs: 15
+  logit_temperature: 1.5
+  logit_norm_weight: 0.01
+  logit_temperature_start: 2.0
+  logit_temperature_end: 1.2
+  logit_temperature_decay_epochs: 20
+  
+  # DirectionHead anti-collapse features
+  use_direction_margin: true
+  direction_margin_type: "cosine"
+  direction_margin_scale: 30.0
+  direction_margin_value: 0.35
+  use_weight_norm_direction: true
+  adaptive_temperature: true
 
   early_stopping:
     enabled: true
@@ -278,8 +287,8 @@ training:
     min_delta: 0.0005
     warmup_epochs: 15
     monitor_metric: "balanced_accuracy"
-    collapse_threshold: 0.90
-    collapse_patience: 5
+    collapse_threshold: 0.75
+    collapse_patience: 3
 
 ensemble:
   method: "bayesian"

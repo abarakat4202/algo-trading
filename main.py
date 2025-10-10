@@ -12,6 +12,7 @@ web = FastAPI()
 
 @cli.command()
 def train(config: str = "config.yaml"):
+  from scripts.train_fixed import Trainer
   trainer = Trainer()
   trainer.run_training()
 

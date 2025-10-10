@@ -95,15 +95,16 @@ class FocalLoss(nn.Module):
 
 class DirectionHead(nn.Module):
     """
-    Enhanced direction classification head with multiple architecture options.
+    Enhanced direction classification head with anti-collapse mechanisms.
     
     Key Features:
     - Dynamic adaptation to different classification schemes (binary, ternary, multi-class)
-    - Multiple architecture options: MLP, attention-based, residual
-    - Advanced normalization and regularization techniques
+    - Multiple architecture options: MLP, attention-based, residual, hybrid
+    - Advanced anti-collapse mechanisms: margins, temperature scaling, dropout
     - Multiple loss functions support (CrossEntropy, Focal, Label Smoothing)
     - Proper initialization and gradient stability
     - Feature importance weighting
+    - Cosine/Additive margins for better class separation
     """
     
     def __init__(self, 
@@ -128,13 +129,16 @@ class DirectionHead(nn.Module):
         if input_dim < 32:
             self.hidden_dims = [input_dim, max(input_dim // 2, 8), max(input_dim // 4, 4), 2]
         
+        # Enhanced dropout for anti-collapse (increase from default)
+        self.dropout_rate = max(dropout, 0.2)  # Minimum 0.2 dropout
+        
         # Feature importance weighting
         self.use_feature_weighting = training_cfg.get('use_feature_weighting', True)
         if self.use_feature_weighting:
             self.feature_weights = nn.Parameter(torch.ones(input_dim))
         
         # Build architecture
-        self._build_architecture(dropout, training_cfg)
+        self._build_architecture(self.dropout_rate, training_cfg)
         
         # Loss function configuration
         self.loss_type = training_cfg.get('loss_type', 'cross_entropy')
@@ -142,20 +146,35 @@ class DirectionHead(nn.Module):
         self.focal_alpha = training_cfg.get('focal_alpha', 1.0)
         self.focal_gamma = training_cfg.get('focal_gamma', 2.0)
         
-        # Logit processing
+        # Anti-collapse mechanisms
+        self.use_margin = training_cfg.get('use_direction_margin', True)
+        self.margin_type = training_cfg.get('direction_margin_type', 'cosine')  # 'cosine', 'additive', 'arcface'
+        self.margin_scale = training_cfg.get('direction_margin_scale', 30.0)
+        self.margin_value = training_cfg.get('direction_margin_value', 0.35)
+        
+        # Logit processing and temperature
         self.center_logits = bool(training_cfg.get('center_direction_logits', True))
         self.logit_centering_eps = float(training_cfg.get('logit_centering_eps', 1e-4))
-        self.temperature_scaling = training_cfg.get('temperature_scaling', 1.0)
+        self.temperature_scaling = training_cfg.get('temperature_scaling', 1.5)  # Increased default
+        self.adaptive_temperature = training_cfg.get('adaptive_temperature', True)
         
         # Gradient stability
         self.gradient_clip_value = training_cfg.get('gradient_clip_value', 1.0)
         
+        # Weight normalization for final layer (helps with collapse)
+        self.use_weight_norm = training_cfg.get('use_weight_norm_direction', True)
+        
         # Initialize weights
         self._init_weights()
+        
+        # Apply weight normalization to final classification layer if enabled
+        if self.use_weight_norm:
+            self._apply_weight_normalization()
         
         # Log configuration
         logger = logging.getLogger(__name__)
         logger.info(f"Enhanced DirectionHead: scheme={direction_scheme}, num_classes={self.num_classes}, architecture={architecture}")
+        logger.info(f"Anti-collapse: margin={self.use_margin}, type={self.margin_type}, dropout={self.dropout_rate}")
     
     def _build_architecture(self, dropout: float, training_cfg: Dict[str, Any]):
         """Build the specified architecture."""
@@ -286,12 +305,42 @@ class DirectionHead(nn.Module):
                 nn.init.ones_(module.weight)
                 nn.init.zeros_(module.bias)
     
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def _apply_weight_normalization(self):
+        """Apply weight normalization to final classification layers."""
+        # Find the final linear layer in each architecture
+        if self.architecture == 'mlp':
+            # Last layer in sequential
+            for module in self.head.modules():
+                if isinstance(module, nn.Linear) and module.out_features == self.num_classes:
+                    # Apply weight normalization
+                    self.head[-1] = weight_norm(module, name='weight', dim=0)
+                    break
+        elif self.architecture == 'attention':
+            # Last layer in feature_aggregator
+            for i, module in enumerate(self.feature_aggregator):
+                if isinstance(module, nn.Linear) and module.out_features == self.num_classes:
+                    self.feature_aggregator[i] = weight_norm(module, name='weight', dim=0)
+                    break
+        elif self.architecture == 'residual':
+            # Last layer in classifier
+            for i, module in enumerate(self.classifier):
+                if isinstance(module, nn.Linear) and module.out_features == self.num_classes:
+                    self.classifier[i] = weight_norm(module, name='weight', dim=0)
+                    break
+        elif self.architecture == 'hybrid':
+            # Last layer in fusion
+            for i, module in enumerate(self.fusion):
+                if isinstance(module, nn.Linear) and module.out_features == self.num_classes:
+                    self.fusion[i] = weight_norm(module, name='weight', dim=0)
+                    break
+    
+    def forward(self, x: torch.Tensor, labels: Optional[torch.Tensor] = None) -> torch.Tensor:
         """
-        Forward pass returning raw logits.
+        Forward pass with margin-based logit adjustment.
         
         Args:
             x: Input tensor of shape (batch_size, input_dim)
+            labels: Optional labels for margin adjustment during training
             
         Returns:
             Raw logits of shape (batch_size, num_classes)
@@ -302,23 +351,118 @@ class DirectionHead(nn.Module):
         
         # Architecture-specific forward pass
         if self.architecture == 'mlp':
-            logits = self._forward_mlp(x)
+            features = self._forward_mlp(x)
         elif self.architecture == 'attention':
-            logits = self._forward_attention(x)
+            features = self._forward_attention(x)
         elif self.architecture == 'residual':
-            logits = self._forward_residual(x)
+            features = self._forward_residual(x)
         elif self.architecture == 'hybrid':
-            logits = self._forward_hybrid(x)
+            features = self._forward_hybrid(x)
         
-        # Temperature scaling
-        if self.temperature_scaling != 1.0:
-            logits = logits / self.temperature_scaling
+        # Apply margin-based adjustments if enabled
+        if self.use_margin and self.training and labels is not None:
+            logits = self._apply_margin(features, labels)
+        else:
+            logits = features
+        
+        # Adaptive temperature scaling
+        if self.adaptive_temperature and self.training:
+            # Scale temperature based on prediction entropy
+            with torch.no_grad():
+                probs = F.softmax(logits, dim=-1)
+                entropy = -torch.sum(probs * torch.log(probs + 1e-8), dim=-1, keepdim=True)
+                max_entropy = math.log(self.num_classes)
+                # Higher entropy -> lower temperature (less scaling)
+                temp_scale = 1.0 + (1.0 - entropy / max_entropy)
+                temperature = self.temperature_scaling * temp_scale.mean().item()
+        else:
+            temperature = self.temperature_scaling
+        
+        # Apply temperature scaling
+        if temperature != 1.0:
+            logits = logits / temperature
         
         # Logit centering and normalization
         if self.center_logits:
             mean = logits.mean(dim=-1, keepdim=True)
             std = logits.std(dim=-1, keepdim=True)
             logits = (logits - mean) / (std + self.logit_centering_eps)
+        
+        return logits
+    
+    def _apply_margin(self, features: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+        """Apply margin-based adjustment to logits."""
+        batch_size = features.size(0)
+        
+        if self.margin_type == 'cosine':
+            # CosFace: Large Margin Cosine Loss
+            # Normalize features and weights
+            feat_norm = F.normalize(features, p=2, dim=1)
+            
+            # Get final layer weights (need to extract from architecture)
+            if self.architecture == 'mlp':
+                weight = self.head[-1].weight
+            elif self.architecture == 'attention':
+                weight = self.feature_aggregator[-1].weight
+            elif self.architecture == 'residual':
+                weight = self.classifier[-1].weight
+            elif self.architecture == 'hybrid':
+                weight = self.fusion[-1].weight
+            
+            weight_norm = F.normalize(weight, p=2, dim=1)
+            
+            # Compute cosine similarity
+            cosine = torch.matmul(feat_norm, weight_norm.t())
+            
+            # Apply margin to correct class
+            one_hot = F.one_hot(labels, self.num_classes).float()
+            margin_cosine = cosine - one_hot * self.margin_value
+            
+            # Scale by temperature
+            logits = margin_cosine * self.margin_scale
+            
+        elif self.margin_type == 'additive':
+            # Additive margin (simpler but effective)
+            logits = features
+            one_hot = F.one_hot(labels, self.num_classes).float()
+            # Subtract margin from correct class logits
+            logits = logits - one_hot * self.margin_value * self.margin_scale
+            
+        elif self.margin_type == 'arcface':
+            # ArcFace: Additive Angular Margin
+            feat_norm = F.normalize(features, p=2, dim=1)
+            
+            if self.architecture == 'mlp':
+                weight = self.head[-1].weight
+            elif self.architecture == 'attention':
+                weight = self.feature_aggregator[-1].weight
+            elif self.architecture == 'residual':
+                weight = self.classifier[-1].weight
+            elif self.architecture == 'hybrid':
+                weight = self.fusion[-1].weight
+            
+            weight_norm = F.normalize(weight, p=2, dim=1)
+            
+            # Compute cosine similarity
+            cosine = torch.matmul(feat_norm, weight_norm.t())
+            
+            # Numerical stability
+            cosine = torch.clamp(cosine, -1.0 + 1e-7, 1.0 - 1e-7)
+            
+            # Convert to angle
+            theta = torch.acos(cosine)
+            
+            # Add angular margin to correct class
+            one_hot = F.one_hot(labels, self.num_classes).float()
+            theta_m = theta + one_hot * self.margin_value
+            
+            # Convert back to cosine
+            margin_cosine = torch.cos(theta_m)
+            
+            # Scale
+            logits = margin_cosine * self.margin_scale
+        else:
+            logits = features
         
         return logits
     

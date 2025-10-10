@@ -11,6 +11,7 @@ from training.ensemble import Predictor
 from training.training import TrainingManager
 from utils.logging import MetricsLogger, PerformanceTracker, TrainingProgressTracker
 from models.registry import register_all_models
+from utils.enhanced_metrics import create_direction_metrics_tracker
 
 
 # Configure optimal threading for multiprocessing compatibility
@@ -81,6 +82,12 @@ class Trainer:
         # Performance tracking
         self.performance_tracker = PerformanceTracker()
         self.metrics_logger = MetricsLogger()
+        
+        # Enhanced direction metrics tracking
+        self.direction_metrics_tracker = create_direction_metrics_tracker(
+            self.config, 
+            save_dir="outputs/metrics/direction"
+        )
         
         # Training state
         self.models = {}
@@ -397,6 +404,15 @@ class Trainer:
                     predictions=predictions_tensor,
                     targets=targets_tensor
                 )
+                
+                # Log to enhanced direction metrics tracker
+                self.direction_metrics_tracker.log_epoch(
+                    epoch=epoch,
+                    train_metrics=train_metrics,
+                    val_metrics=val_metrics,
+                    val_predictions=predictions_tensor,
+                    val_targets=targets_tensor
+                )
             
             # Save best model
             current_val_loss = val_metrics['loss']
@@ -620,6 +636,16 @@ class Trainer:
             
             total_loss += loss.item() * accumulation_steps  # Unscale for logging
             num_batches += 1
+            
+            # Log batch metrics for direction tracking
+            if 'direction' in predictions:
+                self.direction_metrics_tracker.log_batch(
+                    predictions=predictions['direction'].detach(),
+                    targets=y_direction,
+                    loss=loss.item() * accumulation_steps,
+                    epoch=epoch,
+                    batch_idx=batch_idx
+                )
             
             # Update progress bar
             pbar.set_postfix({'Loss': f"{loss.item() * accumulation_steps:.4f}"})
@@ -1027,12 +1053,17 @@ class Trainer:
             # Performance summary
             self.performance_tracker.save_performance_report()
             
+            # Save final direction metrics
+            self.direction_metrics_tracker.save_metrics()
+            direction_summary = self.direction_metrics_tracker.get_summary()
+            
             return {
                 'success': True,
                 'save_path': save_path,
                 'results': results,
                 'training_time': total_time,
-                'models_trained': list(self.models.keys())
+                'models_trained': list(self.models.keys()),
+                'direction_metrics_summary': direction_summary
             }
             
         except Exception as e:
