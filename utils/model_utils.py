@@ -256,10 +256,25 @@ class DirectionHead(nn.Module):
         self.residual_block = ResidualBlock(self.hidden_dims[1], dropout * 0.5)
         
         # Attention mechanism (simplified)
+        # Ensure embed_dim is divisible by num_heads
+        num_heads = 4
+        embed_dim = self.hidden_dims[1]
+        # Round to nearest multiple of num_heads
+        if embed_dim % num_heads != 0:
+            embed_dim = (embed_dim // num_heads) * num_heads
+        
         self.self_attention = nn.MultiheadAttention(
-            self.hidden_dims[1], num_heads=4, dropout=dropout, batch_first=True
+            embed_dim, num_heads=num_heads, dropout=dropout, batch_first=True
         )
-        self.attention_norm = nn.LayerNorm(self.hidden_dims[1])
+        self.attention_norm = nn.LayerNorm(embed_dim)
+        
+        # Adjust dimension if needed
+        if embed_dim != self.hidden_dims[1]:
+            self.attention_proj = nn.Linear(self.hidden_dims[1], embed_dim)
+            self.attention_proj_back = nn.Linear(embed_dim, self.hidden_dims[1])
+        else:
+            self.attention_proj = None
+            self.attention_proj_back = None
         
         # Final classification with multiple pathways
         self.pathway1 = nn.Sequential(
@@ -292,10 +307,11 @@ class DirectionHead(nn.Module):
                 # Use different initialization strategies
                 if hasattr(module, 'weight') and module.weight.size(-1) == self.num_classes:
                     # Final classification layer - careful initialization
-                    nn.init.xavier_uniform_(module.weight, gain=0.1)
+                    # Use smaller initialization to prevent extreme logits
+                    nn.init.normal_(module.weight, mean=0.0, std=0.02)
                     if module.bias is not None:
-                        # Initialize with slight bias towards balanced predictions
-                        nn.init.constant_(module.bias, -math.log(self.num_classes - 1))
+                        # Initialize bias to zero for balanced predictions
+                        nn.init.zeros_(module.bias)
                 else:
                     # Hidden layers
                     nn.init.kaiming_normal_(module.weight, mode='fan_out', nonlinearity='relu')
@@ -505,7 +521,19 @@ class DirectionHead(nn.Module):
         
         # Self-attention
         x_seq = x.unsqueeze(1)  # Add sequence dimension
-        attn_out, _ = self.self_attention(x_seq, x_seq, x_seq)
+        
+        # Project to attention dimension if needed
+        if self.attention_proj is not None:
+            x_seq_proj = self.attention_proj(x_seq)
+        else:
+            x_seq_proj = x_seq
+            
+        attn_out, _ = self.self_attention(x_seq_proj, x_seq_proj, x_seq_proj)
+        
+        # Project back if needed
+        if self.attention_proj_back is not None:
+            attn_out = self.attention_proj_back(attn_out)
+            
         x_attn = self.attention_norm(x + attn_out.squeeze(1))
         
         # Dual pathways
@@ -679,7 +707,8 @@ def create_prediction_heads(input_dim: int,
                           forecast_horizon: int,
                           dropout: float = 0.1,
                           num_quantiles: int = 5,
-                          quantile_levels: Optional[List[float]] = None) -> nn.ModuleDict:
+                          quantile_levels: Optional[List[float]] = None,
+                          model_config: Optional[Dict[str, Any]] = None) -> nn.ModuleDict:
     """
     Create standardized prediction heads for financial models.
     
@@ -688,6 +717,7 @@ def create_prediction_heads(input_dim: int,
         config: Model configuration
         forecast_horizon: Number of time steps to predict
         dropout: Dropout rate
+        model_config: Model-specific configuration
         
     Returns:
         ModuleDict containing all prediction heads
@@ -695,7 +725,12 @@ def create_prediction_heads(input_dim: int,
     heads = nn.ModuleDict()
     
     # Direction head (always included)
-    heads['direction'] = DirectionHead(input_dim, config, dropout)
+    # Use model-specific architecture if specified
+    architecture = 'mlp'  # Default to simple MLP
+    if model_config and 'direction_head_architecture' in model_config:
+        architecture = model_config['direction_head_architecture']
+    
+    heads['direction'] = DirectionHead(input_dim, config, dropout, architecture=architecture)
     
     # OHLC head
     num_quantiles = num_quantiles or 5

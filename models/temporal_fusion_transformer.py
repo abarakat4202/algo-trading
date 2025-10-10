@@ -198,6 +198,18 @@ class TemporalFusionTransformer(BaseFinancialModel):
         # Initialize base model with dynamic num_classes
         super().__init__(config=config, input_size=input_size, forecast_horizon=forecast_horizon)
         
+        # Store model config and override with TFT-specific values
+        self.model_config = self.get_model_config()
+        
+        # Update attributes from model config
+        self.hidden_dim = self.model_config.get('hidden_dim', self.hidden_dim)
+        self.num_heads = self.model_config.get('num_heads', self.num_heads)
+        self.num_layers = self.model_config.get('num_layers', self.num_layers)
+        self.dropout = self.model_config.get('dropout', self.dropout)
+        self.num_quantiles = self.model_config.get('num_quantiles', self.num_quantiles)
+        self.quantile_levels = self.model_config.get('quantile_levels', self.quantile_levels)
+        self.num_static_vars = self.model_config.get('num_static_vars', self.num_static_vars)
+        
         # Variable selection for historical features
         self.historical_variable_selection = VariableSelectionNetwork(
             input_size, self.hidden_dim, self.dropout
@@ -260,6 +272,7 @@ class TemporalFusionTransformer(BaseFinancialModel):
             dropout=self.dropout,
             num_quantiles=self.num_quantiles,
             quantile_levels=self.quantile_levels,
+            model_config=self.model_config
         )
         
    

@@ -40,6 +40,7 @@ import pandas as pd
 import numpy as np
 from typing import Dict, Any, List, Optional
 from tqdm import tqdm
+import math
 import warnings
 warnings.filterwarnings('ignore')
 
@@ -330,6 +331,11 @@ class Trainer:
         try:
             y_dir_np = y_dir_train if not isinstance(y_dir_train, torch.Tensor) else y_dir_train.cpu().numpy()
             
+            # Log class distribution
+            unique, counts = np.unique(y_dir_np, return_counts=True)
+            class_dist = {int(cls): int(cnt) for cls, cnt in zip(unique, counts)}
+            self.logger.info(f"📊 Training class distribution: {class_dist}")
+            
             # Initialize LDAM margins and weights
             if hasattr(criterion, 'direction_loss_fn') and \
                hasattr(criterion.direction_loss_fn, 'update_margins_and_weights'):
@@ -350,6 +356,27 @@ class Trainer:
                 criterion.direction_loss_fn.update_class_weights(y_dir_np)
                 self.logger.info("📊 Class weights initialized from training set")
                 
+            # Initialize DirectionHead bias based on class distribution (anti-collapse)
+            if model_name in self.models:
+                m = self.models[model_name]
+                if hasattr(m, 'prediction_heads') and 'direction' in m.prediction_heads:
+                    dir_head = m.prediction_heads['direction']
+                    # Find the final linear layer
+                    final_layer = None
+                    if dir_head.architecture == 'mlp':
+                        final_layer = dir_head.head[-1]
+                    elif dir_head.architecture == 'hybrid':
+                        final_layer = dir_head.fusion[-1]
+                    
+                    if final_layer and hasattr(final_layer, 'bias') and final_layer.bias is not None:
+                        # Set bias based on log class frequencies to combat imbalance
+                        total = len(y_dir_np)
+                        for cls in range(dir_head.num_classes):
+                            count = class_dist.get(cls, 1)
+                            # Negative log frequency as bias
+                            final_layer.bias.data[cls] = -math.log(count / total)
+                        self.logger.info("📊 DirectionHead bias initialized based on class distribution")
+                        
         except Exception as e:
             self.logger.warning(f"⚠️ Failed initializing loss function: {e}")
         

@@ -314,6 +314,7 @@ models:
     weight_decay: 0.01
     epochs: 80
     sequence_length: 256
+    direction_head_architecture: "mlp"
 
   multiscale_transformer:
     d_model: 384
