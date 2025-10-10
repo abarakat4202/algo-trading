@@ -95,7 +95,7 @@ class FocalLoss(nn.Module):
 
 class DirectionHead(nn.Module):
     """
-    Enhanced direction classification head with multiple architecture options.
+    Enhanced direction classification head with aggressive anti-collapse measures.
     
     Key Features:
     - Dynamic adaptation to different classification schemes (binary, ternary, multi-class)
@@ -104,6 +104,7 @@ class DirectionHead(nn.Module):
     - Multiple loss functions support (CrossEntropy, Focal, Label Smoothing)
     - Proper initialization and gradient stability
     - Feature importance weighting
+    - Anti-collapse measures: label smoothing, temperature scaling, margin-based logits, dropout tuning
     """
     
     def __init__(self, 
@@ -133,29 +134,54 @@ class DirectionHead(nn.Module):
         if self.use_feature_weighting:
             self.feature_weights = nn.Parameter(torch.ones(input_dim))
         
+        # Anti-collapse measures
+        self.label_smoothing = training_cfg.get('label_smoothing_factor', 0.1)  # Default 0.1 for anti-collapse
+        self.use_label_smoothing = self.label_smoothing > 0.0
+        
+        # Temperature scaling (aggressive initial cooling)
+        self.temperature_scaling = training_cfg.get('temperature_scaling', 2.0)  # Higher initial temperature
+        self.adaptive_temperature = training_cfg.get('adaptive_temperature', True)
+        self.min_temperature = training_cfg.get('min_temperature', 1.0)
+        
+        # Margin-based logits (ArcFace-like)
+        self.use_margin_logits = training_cfg.get('use_margin_logits', True)
+        self.margin_scale = training_cfg.get('margin_scale', 30.0)  # Scaling factor
+        self.margin_penalty = training_cfg.get('margin_penalty', 0.5)  # Margin penalty
+        
+        # Dropout tuning (higher dropout for anti-collapse)
+        self.adaptive_dropout = training_cfg.get('adaptive_dropout', True)
+        self.base_dropout = dropout
+        self.max_dropout = min(dropout * 3.0, 0.5)  # Cap at 50%
+        
+        # Weight normalization for stable gradients
+        self.use_weight_norm = training_cfg.get('use_weight_norm', True)
+        
         # Build architecture
         self._build_architecture(dropout, training_cfg)
         
         # Loss function configuration
         self.loss_type = training_cfg.get('loss_type', 'cross_entropy')
-        self.label_smoothing = training_cfg.get('label_smoothing', 0.0)
         self.focal_alpha = training_cfg.get('focal_alpha', 1.0)
         self.focal_gamma = training_cfg.get('focal_gamma', 2.0)
         
         # Logit processing
         self.center_logits = bool(training_cfg.get('center_direction_logits', True))
         self.logit_centering_eps = float(training_cfg.get('logit_centering_eps', 1e-4))
-        self.temperature_scaling = training_cfg.get('temperature_scaling', 1.0)
         
         # Gradient stability
         self.gradient_clip_value = training_cfg.get('gradient_clip_value', 1.0)
+        
+        # Training state for adaptive measures
+        self.training_step = 0
+        self.collapse_history = []
         
         # Initialize weights
         self._init_weights()
         
         # Log configuration
         logger = logging.getLogger(__name__)
-        logger.info(f"Enhanced DirectionHead: scheme={direction_scheme}, num_classes={self.num_classes}, architecture={architecture}")
+        logger.info(f"Enhanced DirectionHead with Anti-Collapse: scheme={direction_scheme}, num_classes={self.num_classes}, architecture={architecture}")
+        logger.info(f"Anti-collapse measures: label_smoothing={self.label_smoothing}, temperature={self.temperature_scaling}, margin_logits={self.use_margin_logits}")
     
     def _build_architecture(self, dropout: float, training_cfg: Dict[str, Any]):
         """Build the specified architecture."""
@@ -171,19 +197,36 @@ class DirectionHead(nn.Module):
             raise ValueError(f"Unknown architecture: {self.architecture}")
     
     def _build_mlp_architecture(self, dropout: float):
-        """Build deep MLP with advanced normalization."""
+        """Build deep MLP with advanced normalization and anti-collapse measures."""
         layers = []
         
         for i in range(len(self.hidden_dims) - 1):
-            layers.extend([
-                nn.Linear(self.hidden_dims[i], self.hidden_dims[i+1]),
-                nn.LayerNorm(self.hidden_dims[i+1]),
-                nn.GELU(),
-                nn.Dropout(dropout * (0.5 ** i))  # Decreasing dropout
-            ])
+            # Linear layer with optional weight normalization
+            linear = nn.Linear(self.hidden_dims[i], self.hidden_dims[i+1])
+            if self.use_weight_norm:
+                linear = weight_norm(linear)
+            layers.append(linear)
+            
+            # Normalization
+            layers.append(nn.LayerNorm(self.hidden_dims[i+1]))
+            
+            # Activation
+            layers.append(nn.GELU())
+            
+            # Adaptive dropout (higher in earlier layers for regularization)
+            if self.adaptive_dropout:
+                current_dropout = dropout * (2.0 ** i) * 0.5  # Increasing dropout
+                current_dropout = min(current_dropout, self.max_dropout)
+            else:
+                current_dropout = dropout * (0.5 ** i)  # Decreasing dropout
+            
+            layers.append(nn.Dropout(current_dropout))
         
-        # Final classification layer
-        layers.append(nn.Linear(self.hidden_dims[-1], self.num_classes))
+        # Final classification layer with weight normalization
+        final_linear = nn.Linear(self.hidden_dims[-1], self.num_classes)
+        if self.use_weight_norm:
+            final_linear = weight_norm(final_linear)
+        layers.append(final_linear)
         
         self.head = nn.Sequential(*layers)
     
@@ -288,7 +331,7 @@ class DirectionHead(nn.Module):
     
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
-        Forward pass returning raw logits.
+        Forward pass with anti-collapse measures.
         
         Args:
             x: Input tensor of shape (batch_size, input_dim)
@@ -310,17 +353,82 @@ class DirectionHead(nn.Module):
         elif self.architecture == 'hybrid':
             logits = self._forward_hybrid(x)
         
-        # Temperature scaling
-        if self.temperature_scaling != 1.0:
-            logits = logits / self.temperature_scaling
+        # Apply margin-based logits (ArcFace-like) for better class separation
+        if self.use_margin_logits and self.training:
+            logits = self._apply_margin_logits(logits)
         
-        # Logit centering and normalization
+        # Adaptive temperature scaling based on training progress
+        current_temp = self._get_current_temperature()
+        if current_temp != 1.0:
+            logits = logits / current_temp
+        
+        # Logit centering and normalization for stability
         if self.center_logits:
             mean = logits.mean(dim=-1, keepdim=True)
             std = logits.std(dim=-1, keepdim=True)
             logits = (logits - mean) / (std + self.logit_centering_eps)
         
+        # Update training state
+        if self.training:
+            self.training_step += 1
+            self._update_collapse_history(logits)
+        
         return logits
+    
+    def _apply_margin_logits(self, logits: torch.Tensor) -> torch.Tensor:
+        """Apply margin-based penalty to encourage class separation."""
+        if not self.training:
+            return logits
+        
+        # Normalize logits to unit sphere (like ArcFace)
+        logits_norm = F.normalize(logits, p=2, dim=1)
+        
+        # Scale by margin scale factor
+        scaled_logits = logits_norm * self.margin_scale
+        
+        # Add margin penalty to encourage separation
+        # Subtract small penalty from all logits to prevent overconfidence
+        margin_penalty = self.margin_penalty * torch.ones_like(scaled_logits)
+        
+        return scaled_logits - margin_penalty
+    
+    def _get_current_temperature(self) -> float:
+        """Get current temperature based on training progress and collapse history."""
+        if not self.adaptive_temperature:
+            return self.temperature_scaling
+        
+        # Start with base temperature
+        current_temp = self.temperature_scaling
+        
+        # Reduce temperature as training progresses (cooling schedule)
+        if self.training_step > 0:
+            # Linear cooling over first 1000 steps
+            cooling_progress = min(1.0, self.training_step / 1000.0)
+            current_temp = self.temperature_scaling - (self.temperature_scaling - self.min_temperature) * cooling_progress
+        
+        # Increase temperature if recent collapse detected
+        if len(self.collapse_history) > 0:
+            recent_collapses = sum(self.collapse_history[-10:])  # Last 10 checks
+            if recent_collapses > 5:  # More than 50% collapse rate
+                current_temp = max(current_temp, self.temperature_scaling * 1.5)  # Heat up
+        
+        return max(current_temp, self.min_temperature)
+    
+    def _update_collapse_history(self, logits: torch.Tensor):
+        """Update collapse detection history."""
+        # Check for collapse every 100 steps to avoid overhead
+        if self.training_step % 100 == 0:
+            with torch.no_grad():
+                probs = F.softmax(logits, dim=-1)
+                max_prob = probs.max(dim=-1)[0].mean().item()
+                
+                # Detect collapse if average max probability > 0.85
+                is_collapsed = max_prob > 0.85
+                self.collapse_history.append(is_collapsed)
+                
+                # Keep only last 50 checks
+                if len(self.collapse_history) > 50:
+                    self.collapse_history = self.collapse_history[-50:]
     
     def _forward_mlp(self, x: torch.Tensor) -> torch.Tensor:
         """MLP forward pass."""
@@ -397,6 +505,34 @@ class DirectionHead(nn.Module):
             return torch.sigmoid(self.feature_weights).detach()
         else:
             return torch.ones(self.hidden_dims[0])
+    
+    def get_collapse_status(self) -> Dict[str, Any]:
+        """Get current collapse detection status."""
+        if len(self.collapse_history) == 0:
+            return {
+                'total_checks': 0,
+                'collapse_rate': 0.0,
+                'recent_collapse_rate': 0.0,
+                'current_temperature': self._get_current_temperature(),
+                'training_step': self.training_step
+            }
+        
+        total_collapses = sum(self.collapse_history)
+        recent_collapses = sum(self.collapse_history[-10:]) if len(self.collapse_history) >= 10 else sum(self.collapse_history)
+        recent_checks = min(10, len(self.collapse_history))
+        
+        return {
+            'total_checks': len(self.collapse_history),
+            'collapse_rate': total_collapses / len(self.collapse_history),
+            'recent_collapse_rate': recent_collapses / recent_checks if recent_checks > 0 else 0.0,
+            'current_temperature': self._get_current_temperature(),
+            'training_step': self.training_step
+        }
+    
+    def reset_collapse_history(self):
+        """Reset collapse detection history (useful between epochs)."""
+        self.collapse_history = []
+        self.training_step = 0
 
 class VolatilityHead(nn.Module):
     """

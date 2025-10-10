@@ -334,9 +334,9 @@ class Trainer:
         # Setup Enhanced EarlyStopping with collapse detection
         early_stopping = self.training_manager.setup_early_stopping()
         
-        # Setup training monitor
-        from utils.training_utils import TrainingMonitor
-        training_monitor = TrainingMonitor(self.config)
+        # Setup comprehensive training monitor with anti-collapse tracking
+        from utils.training_utils import ComprehensiveTrainingMonitor
+        training_monitor = ComprehensiveTrainingMonitor(self.config, self.logger)
         
         # Mixed precision training if enabled and GPU supports it (Volta+ / Compute Capability >= 7.0)
         config_amp = self.config.get('training', {}).get('use_mixed_precision', True)
@@ -385,7 +385,7 @@ class Trainer:
                 epoch, train_metrics, val_metrics, training_state, model_name
             )
             
-            # Enhanced monitoring with classification metrics
+            # Enhanced monitoring with comprehensive anti-collapse tracking
             predictions_tensor = val_metrics.get('predictions', {}).get('direction')
             targets_tensor = val_metrics.get('targets')
             
@@ -395,7 +395,8 @@ class Trainer:
                     train_metrics=train_metrics,
                     val_metrics=val_metrics,
                     predictions=predictions_tensor,
-                    targets=targets_tensor
+                    targets=targets_tensor,
+                    model=model  # Pass model for DirectionHead status
                 )
             
             # Save best model
