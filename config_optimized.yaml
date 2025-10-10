@@ -37,13 +37,13 @@ data:
   filter_extreme_price_movements: false
   extreme_price_threshold: 0.2
 
-  # Sequencing and forecasting
-  sequence_length: 256
+  # Sequencing and forecasting  
+  sequence_length: 128  # EMERGENCY: Reduced from 256
   forecast_horizon: 4
 
-  # Direction labels (ternary to avoid collapse)
-  direction_classification: "ternary"
-  direction_threshold: 0.001
+  # Direction labels (EMERGENCY: binary to simplify problem)
+  direction_classification: "binary"  # EMERGENCY: Simplified from ternary
+  direction_threshold: 0.0015  # Slightly increased threshold
   strong_direction_threshold: 0.001
   weak_direction_threshold: 0.0003
 
@@ -164,9 +164,9 @@ training:
   use_flash_attention: true
   prefetch_factor: 12
 
-  use_balanced_sampling: true
+  use_balanced_sampling: false  # EMERGENCY: Disabled - use loss weighting only
   sampler_type: "balanced"
-  force_batch_balance: true
+  force_batch_balance: false
   balanced_softmax_update_mode: "dataset"
 
   optimizer: "AdamW"
@@ -213,9 +213,9 @@ training:
   gradient_accumulation_steps: 2
   gradient_clip_norm: 2.0  # INCREASED for more aggressive updates
 
-  # ANTI-COLLAPSE: Label smoothing
+  # ANTI-COLLAPSE: Minimal label smoothing
   use_label_smoothing: true
-  label_smoothing_factor: 0.05  # 5% smoothing
+  label_smoothing_factor: 0.01  # EMERGENCY: Reduced from 0.05
 
   # ANTI-COLLAPSE: DirectionHead specific settings
   use_direction_margins: true
@@ -247,16 +247,16 @@ training:
     ohlc: 1.0
     volatility: 0.3
 
-  # Direction loss - EMERGENCY: Switch to standard Focal Loss
-  use_focal_loss: true  # EMERGENCY: Use standard focal loss
+  # Direction loss - EMERGENCY: Simple cross-entropy with class weights
+  use_focal_loss: false  # EMERGENCY: Too unstable, use basic CE
   focal_alpha: 1.0
-  focal_gamma: 1.5  # EMERGENCY: Reduced from 2.5
+  focal_gamma: 1.5
   use_asymmetric_loss: false
   asymmetric_gamma_neg: 4.0
   asymmetric_gamma_pos: 1.0
   asymmetric_clip: 0.05
   use_balanced_softmax: false
-  use_class_balanced_focal: false  # EMERGENCY: Disabled CB-Focal
+  use_class_balanced_focal: false
   cb_beta: 0.9999
   cb_gamma: 2.5
   use_ldam_loss: false
@@ -267,12 +267,12 @@ training:
   use_quantile_loss: true
   huber_delta: 0.5
 
-  # ANTI-COLLAPSE: Enhanced regularization
-  use_entropy_regularization: true
-  entropy_regularization_weight: 0.1  # EMERGENCY: Reduced from 0.4
-  use_distribution_matching: false  # EMERGENCY: Disabled temporarily
+  # ANTI-COLLAPSE: Minimal regularization
+  use_entropy_regularization: false  # EMERGENCY: Disabled - too unstable
+  entropy_regularization_weight: 0.0
+  use_distribution_matching: false
   distribution_target: "uniform"
-  distribution_matching_weight: 0.5
+  distribution_matching_weight: 0.0
 
   # ANTI-COLLAPSE: Temperature scheduling
   logit_temperature: 1.0  # EMERGENCY: Reset to 1.0 (no scaling)
@@ -302,18 +302,19 @@ ensemble:
 
 models:
   temporal_fusion_transformer:
-    hidden_dim: 384
-    num_heads: 12
-    num_layers: 8
-    dropout: 0.15
+    hidden_dim: 256  # EMERGENCY: Reduced from 384 (smaller model)
+    num_heads: 8  # EMERGENCY: Reduced from 12
+    num_layers: 4  # EMERGENCY: Reduced from 8 (shallower)
+    dropout: 0.2  # EMERGENCY: Increased from 0.15
     num_quantiles: 5
     quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
     num_static_vars: 4
-    batch_size: 128
-    learning_rate: 0.00001  # EMERGENCY: Reduced from 0.0002 to prevent divergence
-    weight_decay: 0.001  # EMERGENCY: Further reduced
+    batch_size: 64  # EMERGENCY: Reduced from 128 for stability
+    learning_rate: 0.00005  # EMERGENCY: Increased slightly from 0.00001
+    weight_decay: 0.0001  # EMERGENCY: Further reduced
     epochs: 80
-    sequence_length: 256
+    sequence_length: 128  # EMERGENCY: Reduced from 256 (shorter context)
+
 
   multiscale_transformer:
     d_model: 384
