@@ -5,7 +5,7 @@ app:
 
 data:
   csv_delimiter: ";"
-  training_file: "data/raw/xauusd_15m_20y.csv"
+  training_file: "data/raw/xauusd_15m_10years.csv"
   date_column: "date"
   columns: ["date", "open", "high", "low", "close", "volume"]
   numeric_columns: ["open", "high", "low", "close", "volume"]
@@ -212,8 +212,8 @@ training:
   gradient_accumulation_steps: 2
   gradient_clip_norm: 1.0
 
-  use_label_smoothing: false
-  label_smoothing_factor: 0.0
+  use_label_smoothing: true
+  label_smoothing_factor: 0.1
 
   # Augmentations (light, time-consistent)
   use_mixup: false
@@ -266,11 +266,20 @@ training:
   distribution_target: "uniform"
   distribution_matching_weight: 0.5
 
-  logit_temperature: 1.2
+  logit_temperature: 2.0
   logit_norm_weight: 0.008
-  logit_temperature_start: 1.5
-  logit_temperature_end: 1.0
-  logit_temperature_decay_epochs: 15
+  logit_temperature_start: 2.5
+  logit_temperature_end: 1.2
+  logit_temperature_decay_epochs: 20
+  
+  # Enhanced anti-collapse measures for DirectionHead
+  adaptive_temperature: true
+  min_temperature: 1.0
+  use_margin_logits: true
+  margin_scale: 30.0
+  margin_penalty: 0.5
+  adaptive_dropout: true
+  use_weight_norm: true
 
   early_stopping:
     enabled: true
