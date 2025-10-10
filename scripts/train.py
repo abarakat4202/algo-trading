@@ -505,6 +505,13 @@ class Trainer:
         use_balanced_sampling = self.config.get('training', {}).get('use_balanced_sampling', True)
         sampler_type = self.config.get('training', {}).get('sampler_type', 'balanced')
 
+        # FIX: prefetch_factor must be None when num_workers=0
+        if num_workers == 0:
+            prefetch_factor = None
+            persistent_workers = False
+        else:
+            persistent_workers = True
+
         self.logger.info(f"📦 DataLoader: {num_workers} workers, prefetch_factor={prefetch_factor}")
         self.logger.info(f"📊 Balanced sampling: {use_balanced_sampling}, type: {sampler_type}")
         
@@ -520,18 +527,19 @@ class Trainer:
                 num_workers=num_workers,
                 pin_memory=True if torch.cuda.is_available() else False,
                 prefetch_factor=prefetch_factor,
-                persistent_workers=True
+                persistent_workers=persistent_workers
             )
             
             # Validation loader (no balancing needed)
+            val_prefetch = 4 if num_workers > 0 else None
             val_loader = DataLoader(
                 val_dataset, 
                 batch_size=batch_size, 
                 shuffle=False,
                 num_workers=num_workers,
                 pin_memory=True if torch.cuda.is_available() else False,
-                prefetch_factor=4,
-                persistent_workers=True
+                prefetch_factor=val_prefetch,
+                persistent_workers=persistent_workers
             )
         else:
             # Standard data loaders
@@ -542,16 +550,17 @@ class Trainer:
                 num_workers=num_workers,
                 pin_memory=True if torch.cuda.is_available() else False,
                 prefetch_factor=prefetch_factor,
-                persistent_workers=True
+                persistent_workers=persistent_workers
             )
+            val_prefetch = 4 if num_workers > 0 else None
             val_loader = DataLoader(
                 val_dataset, 
                 batch_size=batch_size, 
                 shuffle=False,
                 num_workers=num_workers,
                 pin_memory=True if torch.cuda.is_available() else False,
-                prefetch_factor=4,
-                persistent_workers=True
+                prefetch_factor=val_prefetch,
+                persistent_workers=persistent_workers
             )
 
         return train_loader, val_loader
