@@ -5,7 +5,7 @@ app:
 
 data:
   csv_delimiter: ";"
-  training_file: "data/raw/xauusd_15m_20y.csv"
+  training_file: "data/raw/xauusd_15m_1year2025.csv"
   date_column: "date"
   columns: ["date", "open", "high", "low", "close", "volume"]
   numeric_columns: ["open", "high", "low", "close", "volume"]
@@ -156,7 +156,8 @@ labeling:
 
 training:
   primary_model: "temporal_fusion_transformer"
-  # Do not cap epochs in production
+  # Cap epochs for baseline testing
+  max_test_epochs: 20
   cpu_workers: 48
   use_mixed_precision: true
   use_model_compilation: true
