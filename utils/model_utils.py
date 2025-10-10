@@ -252,7 +252,7 @@ class DirectionHead(nn.Module):
         
         self.pathway2 = nn.Sequential(
             nn.Linear(self.hidden_dims[1], self.hidden_dims[2]),
-            nn.BatchNorm1d(self.hidden_dims[2]),
+            nn.LayerNorm(self.hidden_dims[2]),
             nn.ReLU(),
             nn.Dropout(dropout)
         )
@@ -316,9 +316,9 @@ class DirectionHead(nn.Module):
         
         # Logit centering and normalization
         if self.center_logits:
+            # Soft-centering only: remove mean but keep scale to avoid overconfident peaks
             mean = logits.mean(dim=-1, keepdim=True)
-            std = logits.std(dim=-1, keepdim=True)
-            logits = (logits - mean) / (std + self.logit_centering_eps)
+            logits = logits - mean
         
         return logits
     

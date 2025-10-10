@@ -34,6 +34,10 @@ class BalancedCrossEntropyLoss(nn.Module):
         self.direction_scheme = config['data'].get('direction_classification', 'multi_class')
         self.num_classes = get_num_classes_for_scheme(self.direction_scheme)
         self.weight_method = weight_method
+        # Label smoothing support (config-gated)
+        training_cfg = config.get('training', {})
+        self.use_label_smoothing = bool(training_cfg.get('use_label_smoothing', False))
+        self.label_smoothing = float(training_cfg.get('label_smoothing_factor', 0.0)) if self.use_label_smoothing else 0.0
         
         # Initialize with provided weights or uniform weights (will be updated on first batch)
         if class_weights is None:
@@ -110,7 +114,15 @@ class BalancedCrossEntropyLoss(nn.Module):
         
         # Compute loss with class weights (ensure class_weights is on same device as predictions)
         class_weights = self.class_weights.to(predictions.device) if self.class_weights is not None else None
-        loss = F.cross_entropy(predictions, targets, weight=class_weights, reduction='mean')
+        if self.use_label_smoothing and self.label_smoothing > 0.0:
+            loss = F.cross_entropy(
+                predictions, targets,
+                weight=class_weights,
+                reduction='mean',
+                label_smoothing=self.label_smoothing
+            )
+        else:
+            loss = F.cross_entropy(predictions, targets, weight=class_weights, reduction='mean')
         
         return loss
 
@@ -779,10 +791,12 @@ class EnhancedMultiTaskLoss(nn.Module):
         # OHLC loss (quantile or regression)
         self.use_quantile_loss = training_config.get('use_quantile_loss', True)
         if self.use_quantile_loss:
-            # Get quantile levels from model config (TFT or MT)
-            quantile_levels = self.model_config.get('quantile_levels') or torch.linspace(0.05, 0.95, num_quantiles).tolist()
-            
-            self.ohlc_loss_fn = QuantileLoss(quantile_levels)
+            # Get quantile levels from model config (fallback to 5 default levels)
+            q_levels = self.model_config.get('quantile_levels')
+            if q_levels is None:
+                default_num_q = int(self.model_config.get('num_quantiles', 5))
+                q_levels = torch.linspace(0.05, 0.95, default_num_q).tolist()
+            self.ohlc_loss_fn = QuantileLoss(q_levels)
         else:
             self.ohlc_loss_fn = nn.HuberLoss(delta=training_config.get('huber_delta', 0.8))
         
@@ -808,6 +822,9 @@ class EnhancedMultiTaskLoss(nn.Module):
         self.distribution_target = training_config.get('distribution_target', 'uniform')  # 'uniform' | 'dataset_priors'
         self.distribution_matching_weight = training_config.get('distribution_matching_weight', 0.5)
         self.kl_div = nn.KLDivLoss(reduction='batchmean')
+
+        # Explicit collapse penalty (batch-level dominant class ratio)
+        self.collapse_penalty_weight = float(training_config.get('collapse_penalty_weight', 0.0))
 
         # Temperature scaling and logit norm penalty
         # Static temperature (fallback)
@@ -886,25 +903,13 @@ class EnhancedMultiTaskLoss(nn.Module):
             if self.use_entropy_reg and self.entropy_weight > 0:
                 # Compute prediction entropy (higher = more diverse)
                 probs = torch.softmax(direction_pred, dim=-1)
-                # Clamp to avoid log(0)
                 probs = torch.clamp(probs, min=1e-7, max=1.0)
                 entropy = -torch.sum(probs * torch.log(probs), dim=-1).mean()
-                
-                # Negative entropy loss (we want to MAXIMIZE entropy = MINIMIZE negative entropy)
-                # Higher entropy = more diverse predictions
-                # entropy_loss = -entropy  # Negative because we want to maximize
-                
-                # Add to total direction loss
-                # direction_loss = direction_loss + self.entropy_weight * entropy_loss
-
-                # Maximum possible entropy for uniform distribution
-                max_entropy = torch.log(torch.tensor(float(self.num_classes)))
-                
-                # Entropy penalty: penalize LOW entropy (we want HIGH entropy for diversity)
-                # Scale by max_entropy to normalize across different numbers of classes
-                entropy_penalty = (max_entropy - entropy) / max_entropy
-                
-                # Add to total direction loss (always positive contribution)
+                max_entropy = torch.log(torch.tensor(float(self.num_classes), device=probs.device))
+                normalized_entropy = entropy / max_entropy
+                # Penalize very low entropy more aggressively below a margin
+                entropy_margin = 0.80  # encourage at least 80% of max entropy
+                entropy_penalty = torch.clamp(entropy_margin - normalized_entropy, min=0.0)
                 direction_loss = direction_loss + self.entropy_weight * entropy_penalty
                 
                 # Log entropy periodically
@@ -924,11 +929,28 @@ class EnhancedMultiTaskLoss(nn.Module):
                 else:
                     # Uniform distribution
                     target_dist = torch.full_like(avg_probs, 1.0 / self.num_classes)
-                # KL(avg_probs || target_dist) with gradient through avg_probs
-                dist_loss = self.kl_div(torch.log(avg_probs), target_dist.detach())
+                # Symmetric KL to avoid mode chasing
+                dist_loss = 0.5 * (self.kl_div(torch.log(avg_probs), target_dist.detach()) +
+                                   self.kl_div(torch.log(target_dist + 1e-7), avg_probs.detach()))
                 direction_loss = direction_loss + self.distribution_matching_weight * dist_loss
                 if update_weights:
                     self.logger.info(f"🔧 Distribution KL: {dist_loss.item():.4f} (target={self.distribution_target})")
+
+            # Encourage margin between top-2 logits to avoid flat argmax sticking
+            top2 = torch.topk(raw_direction_logits, k=min(2, raw_direction_logits.size(-1)), dim=-1).values
+            if top2.size(-1) == 2:
+                margin = top2[..., 0] - top2[..., 1]
+                margin_penalty = torch.relu(0.2 - margin).mean()  # target min margin
+                direction_loss = direction_loss + 0.01 * margin_penalty
+
+            # Batch-level collapse penalty: penalize if a single class dominates predictions
+            if self.collapse_penalty_weight > 0:
+                with torch.no_grad():
+                    pred_classes = torch.argmax(raw_direction_logits, dim=-1)
+                    counts = torch.bincount(pred_classes, minlength=self.num_classes).float()
+                    dominant_ratio = counts.max() / counts.sum().clamp(min=1.0)
+                penalty = torch.relu(dominant_ratio - 0.85)  # start penalizing above 85%
+                direction_loss = direction_loss + self.collapse_penalty_weight * penalty
 
             # Logit norm penalty to prevent extreme logits (encourage higher entropy)
             if self.logit_norm_weight > 0:

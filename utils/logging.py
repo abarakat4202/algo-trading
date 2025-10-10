@@ -221,7 +221,12 @@ class TrainingProgressTracker:
         self.logger.info(f"📈 Training - Loss: {train_metrics.get('loss', 0):.4f}")
         self.logger.info(f"📉 Validation - Loss: {current_val_loss:.4f} | Best: {self.best_val_loss:.4f}")
         self.logger.info(f"🎯 Direction Accuracy: {val_metrics.get('direction_accuracy', 0):.4f}")
-        self.logger.info(f"🔄 Stage: {training_state.get('training_stage', {}).get('name', 'Unknown')}")
+        # Be resilient if training_state is None
+        stage_info = {}
+        if isinstance(training_state, dict):
+            stage_info = training_state.get('training_stage', {}) or {}
+        stage_name = stage_info.get('name', 'Unknown') if isinstance(stage_info, dict) else 'Unknown'
+        self.logger.info(f"🔄 Stage: {stage_name}")
         self.logger.info(f"💾 Memory: {memory_info}")
         self.logger.info(f"⏰ Epoch Time: {avg_epoch_time:.2f}s | No Improvement: {self.epoch_without_improvement}")
         
