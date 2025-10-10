@@ -263,8 +263,8 @@ training:
   ldam_max_m: 0.5
   ldam_scale: 30.0
 
-  # OHLC loss - EMERGENCY: Disable quantile for simple models
-  use_quantile_loss: false  # EMERGENCY: SimpleLSTM doesn't output quantiles
+  # OHLC loss - ITERATION 2: Re-enable quantile for TFT
+  use_quantile_loss: true  # ITERATION 2: TFT outputs quantiles
   huber_delta: 0.5
 
   # ANTI-COLLAPSE: Minimal regularization
@@ -293,7 +293,7 @@ training:
 ensemble:
   method: "bayesian"
   models:
-    - simple_lstm  # EMERGENCY: Using simple LSTM instead of TFT
+    - temporal_fusion_transformer  # ITERATION 2: Small TFT with proven fixes
   confidence_threshold: 0.65
   use_technical_confirmations: true
   regime_filters: [volume_gap, trend_break, volatility_peak]
@@ -311,18 +311,18 @@ models:
     epochs: 50
     
   temporal_fusion_transformer:
-    hidden_dim: 256  # EMERGENCY: Reduced from 384 (smaller model)
-    num_heads: 8  # EMERGENCY: Reduced from 12
-    num_layers: 4  # EMERGENCY: Reduced from 8 (shallower)
-    dropout: 0.2  # EMERGENCY: Increased from 0.15
-    num_quantiles: 5
-    quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
+    hidden_dim: 128  # ITERATION 2: SMALL TFT (was 384)
+    num_heads: 4     # ITERATION 2: Few heads (was 12)
+    num_layers: 2    # ITERATION 2: Shallow (was 8)
+    dropout: 0.3     # ITERATION 2: Higher dropout
+    num_quantiles: 3 # ITERATION 2: Fewer quantiles
+    quantile_levels: [0.1, 0.5, 0.9]  # ITERATION 2: Simplified
     num_static_vars: 4
-    batch_size: 64  # EMERGENCY: Reduced from 128 for stability
-    learning_rate: 0.00005  # EMERGENCY: Increased slightly from 0.00001
-    weight_decay: 0.0001  # EMERGENCY: Further reduced
-    epochs: 80
-    sequence_length: 128  # EMERGENCY: Reduced from 256 (shorter context)
+    batch_size: 64
+    learning_rate: 0.0001  # ITERATION 2: Same as working SimpleLSTM
+    weight_decay: 0.001
+    epochs: 50
+    sequence_length: 128
 
 
   multiscale_transformer:
