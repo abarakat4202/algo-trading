@@ -197,7 +197,7 @@ training:
     - {name: "high_volatility", vol_threshold: 0.05, epochs: 18, sequence_fraction: 1.0, data_fraction: 0.8}
     - {name: "all_data", vol_threshold: 9999999.0, epochs: 22, sequence_fraction: 1.0, data_fraction: 1.0}
 
-  use_multi_stage_training: true
+  use_multi_stage_training: false  # EMERGENCY: Disabled - causes collapse
   multi_stage_stages:
     - {name: "direction_only", tasks: ["direction"], epochs: 10, lr_mult: 1.0}
     - {name: "direction_ohlc", tasks: ["direction", "ohlc"], epochs: 25, lr_mult: 1.2}
@@ -243,22 +243,22 @@ training:
   jitter_probability: 0.1
 
   loss_weights:
-    direction: 3.5
+    direction: 1.0  # EMERGENCY: Reduced from 3.5 to prevent over-focus
     ohlc: 1.0
     volatility: 0.3
 
-  # Direction loss - PHASE 1: Class-Balanced Focal Loss
-  use_focal_loss: false
+  # Direction loss - EMERGENCY: Switch to standard Focal Loss
+  use_focal_loss: true  # EMERGENCY: Use standard focal loss
   focal_alpha: 1.0
-  focal_gamma: 2.0  # INCREASED from 1.2
+  focal_gamma: 1.5  # EMERGENCY: Reduced from 2.5
   use_asymmetric_loss: false
   asymmetric_gamma_neg: 4.0
   asymmetric_gamma_pos: 1.0
   asymmetric_clip: 0.05
   use_balanced_softmax: false
-  use_class_balanced_focal: true  # ENABLED CB-Focal
+  use_class_balanced_focal: false  # EMERGENCY: Disabled CB-Focal
   cb_beta: 0.9999
-  cb_gamma: 2.5  # INCREASED from 2.0
+  cb_gamma: 2.5
   use_ldam_loss: false
   ldam_max_m: 0.5
   ldam_scale: 30.0
@@ -269,15 +269,15 @@ training:
 
   # ANTI-COLLAPSE: Enhanced regularization
   use_entropy_regularization: true
-  entropy_regularization_weight: 0.4  # INCREASED from 0.2
-  use_distribution_matching: true  # ENABLED
+  entropy_regularization_weight: 0.1  # EMERGENCY: Reduced from 0.4
+  use_distribution_matching: false  # EMERGENCY: Disabled temporarily
   distribution_target: "uniform"
   distribution_matching_weight: 0.5
 
   # ANTI-COLLAPSE: Temperature scheduling
-  logit_temperature: 1.8  # INCREASED base
-  logit_norm_weight: 0.01  # INCREASED from 0.008
-  logit_temperature_start: 2.0  # INCREASED from 1.5
+  logit_temperature: 1.0  # EMERGENCY: Reset to 1.0 (no scaling)
+  logit_norm_weight: 0.0  # EMERGENCY: Disabled
+  logit_temperature_start: 1.0  # EMERGENCY: No temperature
   logit_temperature_end: 1.0
   logit_temperature_decay_epochs: 15
 
@@ -309,9 +309,9 @@ models:
     num_quantiles: 5
     quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
     num_static_vars: 4
-    batch_size: 128  # INCREASED from 64 for more stable gradients
-    learning_rate: 0.0002  # INCREASED from 0.00008
-    weight_decay: 0.01  # DECREASED from 0.025
+    batch_size: 128
+    learning_rate: 0.00001  # EMERGENCY: Reduced from 0.0002 to prevent divergence
+    weight_decay: 0.001  # EMERGENCY: Further reduced
     epochs: 80
     sequence_length: 256
 
