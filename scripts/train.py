@@ -197,6 +197,7 @@ class Trainer:
         
         # Model name mappings (for backward compatibility)
         model_mapping = {
+            'simple_lstm': ('simple_lstm', 'lstm'),  # Simple LSTM fallback
             'temporal_fusion_transformer': ('temporal_fusion_transformer', 'tft'),
             'multiscale_transformer': ('multiscale_transformer', 'mt'),
             'hierarchical_lstm': ('hierarchical_lstm', 'optimized_hlstm'),

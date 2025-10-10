@@ -780,6 +780,7 @@ class EnhancedMultiTaskLoss(nn.Module):
         self.use_quantile_loss = training_config.get('use_quantile_loss', True)
         if self.use_quantile_loss:
             # Get quantile levels from model config (TFT or MT)
+            num_quantiles = self.model_config.get('num_quantiles', 5)
             quantile_levels = self.model_config.get('quantile_levels') or torch.linspace(0.05, 0.95, num_quantiles).tolist()
             
             self.ohlc_loss_fn = QuantileLoss(quantile_levels)

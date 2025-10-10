@@ -20,6 +20,17 @@ def register_all_models() -> None:
     """
     # Register models that implement IFinancialModel
     
+    # Simple LSTM (fallback model for debugging)
+    try:
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).parent.parent))
+        from simple_lstm_model import SimpleLSTMClassifier
+        ModelFactory.register('simple_lstm', SimpleLSTMClassifier)
+        logger.info("✅ Registered SimpleLSTMClassifier")
+    except Exception as e:
+        logger.warning(f"Could not register Simple LSTM: {e}")
+    
     # Enhanced Chronos Model
     try:
         from .chronos import Chronos

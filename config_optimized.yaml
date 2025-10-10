@@ -41,11 +41,11 @@ data:
   sequence_length: 128  # EMERGENCY: Reduced from 256
   forecast_horizon: 4
 
-  # Direction labels (EMERGENCY: binary to simplify problem)
+  # Direction labels (EMERGENCY: binary with LOWER threshold)
   direction_classification: "binary"  # EMERGENCY: Simplified from ternary
-  direction_threshold: 0.0015  # Slightly increased threshold
-  strong_direction_threshold: 0.001
-  weak_direction_threshold: 0.0003
+  direction_threshold: 0.0003  # EMERGENCY: Reduced from 0.0015 to get more samples (0.03%)
+  strong_direction_threshold: 0.0005
+  weak_direction_threshold: 0.0001
 
   volatility_weights:
     close: 0.4
@@ -263,8 +263,8 @@ training:
   ldam_max_m: 0.5
   ldam_scale: 30.0
 
-  # OHLC loss
-  use_quantile_loss: true
+  # OHLC loss - EMERGENCY: Disable quantile for simple models
+  use_quantile_loss: false  # EMERGENCY: SimpleLSTM doesn't output quantiles
   huber_delta: 0.5
 
   # ANTI-COLLAPSE: Minimal regularization
@@ -293,7 +293,7 @@ training:
 ensemble:
   method: "bayesian"
   models:
-    - temporal_fusion_transformer
+    - simple_lstm  # EMERGENCY: Using simple LSTM instead of TFT
   confidence_threshold: 0.65
   use_technical_confirmations: true
   regime_filters: [volume_gap, trend_break, volatility_peak]
@@ -301,6 +301,15 @@ ensemble:
   calibration_methods: ["temperature_scaling", "platt_scaling"]
 
 models:
+  simple_lstm:
+    hidden_size: 128
+    num_layers: 2
+    dropout: 0.3
+    batch_size: 64
+    learning_rate: 0.0001
+    weight_decay: 0.0001
+    epochs: 50
+    
   temporal_fusion_transformer:
     hidden_dim: 256  # EMERGENCY: Reduced from 384 (smaller model)
     num_heads: 8  # EMERGENCY: Reduced from 12
