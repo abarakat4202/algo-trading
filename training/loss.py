@@ -800,6 +800,12 @@ class EnhancedMultiTaskLoss(nn.Module):
                 gamma=training_config.get('cb_gamma', 2.0)
             )
             self.logger.info("📊 Using ClassBalancedFocalLoss for direction classification")
+            # Warm start weights from full training distribution if available via model_config
+            try:
+                if hasattr(model_config, 'class_distribution'):
+                    self.direction_loss_fn.update_class_weights(model_config.class_distribution)
+            except Exception:
+                pass
             
         elif use_asymmetric_loss:
             # AsymmetricLoss: Best for SEVERE class imbalance (recommended for 4-class problems)

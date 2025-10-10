@@ -194,7 +194,7 @@ training:
   swa_start: 0.7
   swa_lr: 0.01
 
-  direction_warmup_epochs: 5
+  direction_warmup_epochs: 1
 
   use_curriculum_learning: false
   curriculum_stages:
@@ -247,15 +247,16 @@ training:
     volatility: 0.3
 
   # Direction loss (anti-collapse)
-  use_balanced_softmax: true
+  use_balanced_softmax: false
   use_focal_loss: false
+  use_class_balanced_focal: true
   focal_alpha: 1.0
   focal_gamma: 1.2
   use_asymmetric_loss: false
   asymmetric_gamma_neg: 4.0
   asymmetric_gamma_pos: 1.0
   asymmetric_clip: 0.05
-  use_class_balanced_focal: false
+  # (duplicate key removed)
   cb_beta: 0.9999
   cb_gamma: 2.0
   use_ldam_loss: false

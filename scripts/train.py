@@ -326,6 +326,18 @@ class Trainer:
         # Setup enhanced loss function with class balancing
         from training.loss import create_loss_function
         criterion = create_loss_function(self.config, model_config)
+        # Set BalancedSoftmax priors or CB-Focal weights from full train set once
+        try:
+            if hasattr(criterion, 'direction_loss_fn'):
+                y_dir_np = y_dir_train if not isinstance(y_dir_train, torch.Tensor) else y_dir_train
+                if hasattr(criterion.direction_loss_fn, 'update_class_priors'):
+                    criterion.direction_loss_fn.update_class_priors(y_dir_np)
+                    self.logger.info("📊 BalancedSoftmax priors set from full training set (pre-training)")
+                if hasattr(criterion.direction_loss_fn, 'update_class_weights'):
+                    criterion.direction_loss_fn.update_class_weights(y_dir_np)
+                    self.logger.info("📊 CB-Focal class weights set from full training set (pre-training)")
+        except Exception as e:
+            self.logger.warning(f"⚠️ Failed initializing class priors/weights: {e}")
 
         # If using Balanced Softmax, set priors from the full training set before training
         try:
