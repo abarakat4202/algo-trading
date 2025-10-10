@@ -174,13 +174,10 @@ training:
     CosineAnnealingWarmRestarts:
       T_0: 6
       T_mult: 1
-      warmup_epochs: 2
+      warmup_epochs: 3
       eta_min_ratio: 0.05
-    OneCycleLR:
-      pct_start: 0.1
-      steps_per_epoch: 100
     ReduceLROnPlateau:
-      patience: 5
+      patience: 3
       factor: 0.5
 
   use_swa: false
@@ -203,7 +200,7 @@ training:
     label_noise_std: 0.0
 
   adaptive_scaling: true
-  gradient_accumulation_steps: 1
+  gradient_accumulation_steps: 2
   gradient_clip_norm: 1.0
 
   use_label_smoothing: true
@@ -257,13 +254,14 @@ training:
 
   # Anti-collapse pressure
   use_entropy_regularization: true
-  entropy_regularization_weight: 0.30
+  entropy_regularization_weight: 0.20
   use_distribution_matching: true
   distribution_target: "dataset_priors"
-  distribution_matching_weight: 0.50
+  distribution_matching_weight: 0.60
+  collapse_penalty_weight: 0.10
 
   logit_temperature: 1.0
-  logit_norm_weight: 0.010
+  logit_norm_weight: 0.020
   logit_temperature_start: 1.0
   logit_temperature_end: 1.0
   logit_temperature_decay_epochs: 2
@@ -277,8 +275,8 @@ training:
     collapse_threshold: 0.90
     collapse_patience: 3
 
-  # Fast iteration
-  max_test_epochs: 3
+  # Extended run to escape collapse
+  max_test_epochs: 12
 
 ensemble:
   method: "bayesian"

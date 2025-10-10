@@ -823,6 +823,9 @@ class EnhancedMultiTaskLoss(nn.Module):
         self.distribution_matching_weight = training_config.get('distribution_matching_weight', 0.5)
         self.kl_div = nn.KLDivLoss(reduction='batchmean')
 
+        # Explicit collapse penalty (batch-level dominant class ratio)
+        self.collapse_penalty_weight = float(training_config.get('collapse_penalty_weight', 0.0))
+
         # Temperature scaling and logit norm penalty
         # Static temperature (fallback)
         self.logit_temperature = float(training_config.get('logit_temperature', 1.5))
@@ -939,6 +942,15 @@ class EnhancedMultiTaskLoss(nn.Module):
                 margin = top2[..., 0] - top2[..., 1]
                 margin_penalty = torch.relu(0.2 - margin).mean()  # target min margin
                 direction_loss = direction_loss + 0.01 * margin_penalty
+
+            # Batch-level collapse penalty: penalize if a single class dominates predictions
+            if self.collapse_penalty_weight > 0:
+                with torch.no_grad():
+                    pred_classes = torch.argmax(raw_direction_logits, dim=-1)
+                    counts = torch.bincount(pred_classes, minlength=self.num_classes).float()
+                    dominant_ratio = counts.max() / counts.sum().clamp(min=1.0)
+                penalty = torch.relu(dominant_ratio - 0.85)  # start penalizing above 85%
+                direction_loss = direction_loss + self.collapse_penalty_weight * penalty
 
             # Logit norm penalty to prevent extreme logits (encourage higher entropy)
             if self.logit_norm_weight > 0:
