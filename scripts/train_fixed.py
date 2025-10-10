@@ -683,6 +683,20 @@ class Trainer:
                 # Calculate accuracy
                 if 'direction' in predictions:
                     direction_logits = predictions['direction']
+                    
+                    # Debug: Log logit statistics for first batch of first epoch
+                    if len(all_predictions) == 0:
+                        logit_mean = direction_logits.mean().item()
+                        logit_std = direction_logits.std().item()
+                        logit_min = direction_logits.min().item()
+                        logit_max = direction_logits.max().item()
+                        self.logger.info(f"   🔍 Logit stats: mean={logit_mean:.3f}, std={logit_std:.3f}, min={logit_min:.3f}, max={logit_max:.3f}")
+                        
+                        # Log first few predictions
+                        probs = torch.softmax(direction_logits[:5], dim=-1)
+                        for i in range(min(5, len(probs))):
+                            self.logger.info(f"   🔍 Sample {i}: logits={direction_logits[i].tolist()}, probs={probs[i].tolist()}")
+                    
                     pred_direction = torch.argmax(direction_logits, dim=1)
                     correct = (pred_direction == y_direction).sum().item()
                     total_correct += correct

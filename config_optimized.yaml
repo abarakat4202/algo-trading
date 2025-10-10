@@ -236,14 +236,14 @@ training:
   jitter_probability: 0.1
 
   loss_weights:
-    direction: 3.5
+    direction: 1.0
     ohlc: 1.0
     volatility: 0.3
 
   # Direction loss
-  use_focal_loss: false
+  use_focal_loss: true
   focal_alpha: 1.0
-  focal_gamma: 1.2
+  focal_gamma: 2.0
   use_asymmetric_loss: false
   asymmetric_gamma_neg: 4.0
   asymmetric_gamma_pos: 1.0
@@ -252,7 +252,7 @@ training:
   use_class_balanced_focal: false
   cb_beta: 0.9999
   cb_gamma: 2.0
-  use_ldam_loss: true
+  use_ldam_loss: false
   ldam_max_m: 0.5
   ldam_scale: 30.0
 
@@ -262,24 +262,24 @@ training:
 
   # Anti-collapse and calibration pressure
   use_entropy_regularization: true
-  entropy_regularization_weight: 0.2
+  entropy_regularization_weight: 0.5
   use_distribution_matching: true
   distribution_target: "uniform"
-  distribution_matching_weight: 0.5
+  distribution_matching_weight: 1.0
 
-  logit_temperature: 1.5
-  logit_norm_weight: 0.01
-  logit_temperature_start: 2.0
-  logit_temperature_end: 1.2
-  logit_temperature_decay_epochs: 20
+  logit_temperature: 2.0
+  logit_norm_weight: 0.05
+  logit_temperature_start: 3.0
+  logit_temperature_end: 1.5
+  logit_temperature_decay_epochs: 30
   
   # DirectionHead anti-collapse features
-  use_direction_margin: true
+  use_direction_margin: false
   direction_margin_type: "cosine"
   direction_margin_scale: 30.0
   direction_margin_value: 0.35
-  use_weight_norm_direction: true
-  adaptive_temperature: true
+  use_weight_norm_direction: false
+  adaptive_temperature: false
 
   early_stopping:
     enabled: true

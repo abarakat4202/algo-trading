@@ -342,9 +342,9 @@ class DirectionMetricsTracker:
         ax = axes[2, 1]
         if self.epoch_metrics and 'classification_metrics' in self.epoch_metrics[-1]:
             cm = self.epoch_metrics[-1]['classification_metrics'].get('confusion_matrix')
-            if cm is not None:
+            if cm is not None and isinstance(cm, np.ndarray):
                 # Normalize confusion matrix
-                cm_normalized = cm.astype('float') / cm.sum(axis=1)[:, np.newaxis]
+                cm_normalized = cm.astype('float') / (cm.sum(axis=1)[:, np.newaxis] + 1e-8)
                 sns.heatmap(cm_normalized, ax=ax, cmap='Blues',
                            xticklabels=self.class_names,
                            yticklabels=self.class_names,
