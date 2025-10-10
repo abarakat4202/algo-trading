@@ -5,7 +5,11 @@ Centralized logic to ensure consistency across models.
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.nn.utils.parametrizations import weight_norm
+# Prefer stable weight_norm from torch.nn.utils; fallback to parametrization API
+try:
+    from torch.nn.utils import weight_norm as apply_weight_norm
+except Exception:  # pragma: no cover
+    from torch.nn.utils.parametrizations import weight_norm as apply_weight_norm
 from typing import Dict, Any, List, Optional, Union, Literal
 import logging
 import math
@@ -121,6 +125,11 @@ class DirectionHead(nn.Module):
         
         # Training configuration
         training_cfg = config.get('training', {}) if isinstance(config, dict) else {}
+        # Anti-collapse/stability toggles (configurable)
+        self.use_weight_norm = bool(training_cfg.get('direction_head_use_weight_norm', True))
+        self.use_logit_clamp = bool(training_cfg.get('direction_head_use_logit_clamp', True))
+        self.max_logit = float(training_cfg.get('direction_head_max_logit', 8.0))
+        self.head_dropout_override = float(training_cfg.get('direction_head_dropout', dropout))
         
         # Architecture parameters
         self.hidden_dims = [input_dim, max(input_dim // 2, 32), max(input_dim // 4, 16), max(input_dim // 8, 8)]
@@ -134,7 +143,7 @@ class DirectionHead(nn.Module):
             self.feature_weights = nn.Parameter(torch.ones(input_dim))
         
         # Build architecture
-        self._build_architecture(dropout, training_cfg)
+        self._build_architecture(self.head_dropout_override, training_cfg)
         
         # Loss function configuration
         self.loss_type = training_cfg.get('loss_type', 'cross_entropy')
@@ -183,7 +192,13 @@ class DirectionHead(nn.Module):
             ])
         
         # Final classification layer
-        layers.append(nn.Linear(self.hidden_dims[-1], self.num_classes))
+        final_fc = nn.Linear(self.hidden_dims[-1], self.num_classes)
+        if self.use_weight_norm:
+            try:
+                final_fc = apply_weight_norm(final_fc)
+            except Exception:
+                pass
+        layers.append(final_fc)
         
         self.head = nn.Sequential(*layers)
     
@@ -196,13 +211,20 @@ class DirectionHead(nn.Module):
         self.attention = MultiHeadAttention(self.hidden_dims[1], n_heads=4, dropout=dropout)
         
         # Feature aggregation
-        self.feature_aggregator = nn.Sequential(
+        agg_layers = [
             nn.Linear(self.hidden_dims[1], self.hidden_dims[2]),
             nn.LayerNorm(self.hidden_dims[2]),
             nn.GELU(),
             nn.Dropout(dropout),
-            nn.Linear(self.hidden_dims[2], self.num_classes)
-        )
+        ]
+        final_fc = nn.Linear(self.hidden_dims[2], self.num_classes)
+        if self.use_weight_norm:
+            try:
+                final_fc = apply_weight_norm(final_fc)
+            except Exception:
+                pass
+        agg_layers.append(final_fc)
+        self.feature_aggregator = nn.Sequential(*agg_layers)
     
     def _build_residual_architecture(self, dropout: float):
         """Build residual architecture with skip connections."""
@@ -215,13 +237,20 @@ class DirectionHead(nn.Module):
         ])
         
         # Final classification
-        self.classifier = nn.Sequential(
+        cls_layers = [
             nn.Linear(self.hidden_dims[1], self.hidden_dims[2]),
             nn.LayerNorm(self.hidden_dims[2]),
             nn.GELU(),
             nn.Dropout(dropout),
-            nn.Linear(self.hidden_dims[2], self.num_classes)
-        )
+        ]
+        final_fc = nn.Linear(self.hidden_dims[2], self.num_classes)
+        if self.use_weight_norm:
+            try:
+                final_fc = apply_weight_norm(final_fc)
+            except Exception:
+                pass
+        cls_layers.append(final_fc)
+        self.classifier = nn.Sequential(*cls_layers)
     
     def _build_hybrid_architecture(self, dropout: float):
         """Build hybrid architecture combining multiple approaches."""
@@ -258,13 +287,20 @@ class DirectionHead(nn.Module):
         )
         
         # Fusion and final classification
-        self.fusion = nn.Sequential(
+        fusion_layers = [
             nn.Linear(self.hidden_dims[2] * 2, self.hidden_dims[3]),
             nn.LayerNorm(self.hidden_dims[3]),
             nn.GELU(),
             nn.Dropout(dropout * 0.5),
-            nn.Linear(self.hidden_dims[3], self.num_classes)
-        )
+        ]
+        final_fc = nn.Linear(self.hidden_dims[3], self.num_classes)
+        if self.use_weight_norm:
+            try:
+                final_fc = apply_weight_norm(final_fc)
+            except Exception:
+                pass
+        fusion_layers.append(final_fc)
+        self.fusion = nn.Sequential(*fusion_layers)
     
     def _init_weights(self):
         """Initialize weights for stable training."""
@@ -319,6 +355,10 @@ class DirectionHead(nn.Module):
             mean = logits.mean(dim=-1, keepdim=True)
             std = logits.std(dim=-1, keepdim=True)
             logits = (logits - mean) / (std + self.logit_centering_eps)
+        
+        # Optional clamping to keep logits well-conditioned
+        if self.use_logit_clamp and self.max_logit > 0:
+            logits = torch.clamp(logits, min=-self.max_logit, max=self.max_logit)
         
         return logits
     

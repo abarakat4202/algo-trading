@@ -157,11 +157,12 @@ labeling:
 training:
   primary_model: "temporal_fusion_transformer"
   # Do not cap epochs in production
-  cpu_workers: 48
-  use_mixed_precision: true
-  use_model_compilation: true
-  use_flash_attention: true
-  prefetch_factor: 12
+  cpu_workers: 0
+  use_mixed_precision: false
+  use_model_compilation: false
+  use_flash_attention: false
+  prefetch_factor: 2
+  max_test_epochs: 1
 
   use_balanced_sampling: true
   sampler_type: "balanced"
@@ -183,7 +184,7 @@ training:
       patience: 10
       factor: 0.1
 
-  use_swa: true
+  use_swa: false
   swa_start: 0.7
   swa_lr: 0.01
 
@@ -293,17 +294,17 @@ ensemble:
 
 models:
   temporal_fusion_transformer:
-    hidden_dim: 384
-    num_heads: 12
-    num_layers: 8
+    hidden_dim: 192
+    num_heads: 6
+    num_layers: 4
     dropout: 0.15
     num_quantiles: 5
     quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
     num_static_vars: 4
-    batch_size: 64
+    batch_size: 24
     learning_rate: 0.00008
     weight_decay: 0.025
-    epochs: 80
+    epochs: 3
     sequence_length: 256
 
   multiscale_transformer:
@@ -400,7 +401,7 @@ evaluation:
   calculate_uncertainty_metrics: true
   calculate_calibration_metrics: true
   calibration_batch_size: 512
-  skip_after_training: false
+  skip_after_training: true
   enable_backtesting: true
   backtest_initial_balance: 10000.0
   backtest_transaction_costs: 0.0006

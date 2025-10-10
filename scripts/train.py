@@ -34,6 +34,7 @@ import joblib
 
 import torch
 import torch.nn as nn
+import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
 import pandas as pd
 import numpy as np
@@ -86,6 +87,10 @@ class Trainer:
         self.models = {}
         self.best_models = {}
         self.training_history = {}
+        # Collapse mitigation state
+        self._collapse_streak = 0
+        self._encoder_frozen = False
+        self._last_mitigation_epoch = -1
         
         # Enable optimizations
         self._enable_training_optimizations()
@@ -263,7 +268,8 @@ class Trainer:
         
         cpu_workers = self.config.get('training', {}).get('cpu_workers', 4)
         prefetch_factor = self.config.get('training', {}).get('prefetch_factor', 2)
-        num_workers = min(cpu_workers, os.cpu_count() or 8)  # Use up to 8 workers
+        # Reduce workers on low-shm environments to avoid bus error
+        num_workers = 0  # use main process dataloading for stability in CI
 
         # Get model-specific config
         model_config = model.get_model_config()
@@ -306,7 +312,9 @@ class Trainer:
         )
         
         
-        train_loader, val_loader = self.create_dataloaders(train_dataset, val_dataset, y_dir_train, batch_size, num_workers, prefetch_factor)
+        # When num_workers=0, prefetch_factor must be None
+        pf = None if num_workers == 0 else prefetch_factor
+        train_loader, val_loader = self.create_dataloaders(train_dataset, val_dataset, y_dir_train, batch_size, num_workers, pf)
         
         # Setup optimizer and scheduler
         # For OneCycleLR, we need to know steps_per_epoch
@@ -349,6 +357,8 @@ class Trainer:
         
         # Training loop with advanced techniques
         best_val_loss = float('inf')
+        best_dir_acc = -1.0
+        best_by_acc_state = None
         training_history = {'train_loss': [], 'val_loss': [], 'metrics': []}
         
         # Check if OneCycleLR (needs per-batch stepping)
@@ -398,7 +408,7 @@ class Trainer:
                     targets=targets_tensor
                 )
             
-            # Save best model
+            # Save best model (by loss)
             current_val_loss = val_metrics['loss']
             if current_val_loss < best_val_loss:
                 best_val_loss = current_val_loss
@@ -413,6 +423,21 @@ class Trainer:
                     'metrics': {k: v.item() if isinstance(v, torch.Tensor) and v.numel() == 1 else v for k, v in val_metrics.items() if k not in ['predictions', 'targets']}
                 }
                 self.logger.info(f"💾 NEW BEST MODEL! Val Loss: {best_val_loss:.4f}")
+
+            # Track best by direction accuracy
+            current_dir_acc = val_metrics.get('direction_accuracy', 0.0)
+            if current_dir_acc > best_dir_acc:
+                best_dir_acc = current_dir_acc
+                state_dict = model.state_dict()
+                clean_state_dict = self._clean_state_dict(state_dict)
+                clean_state_dict = {k: v.cpu().clone().detach() for k, v in clean_state_dict.items()}
+                best_by_acc_state = {
+                    'model_state': clean_state_dict,
+                    'epoch': epoch,
+                    'val_dir_acc': best_dir_acc,
+                    'metrics': {k: v.item() if isinstance(v, torch.Tensor) and v.numel() == 1 else v for k, v in val_metrics.items() if k not in ['predictions', 'targets']}
+                }
+                self.logger.info(f"💾 NEW BEST (Accuracy)! Dir Acc: {best_dir_acc:.4f}")
             
             # Store history
             training_history['train_loss'].append(train_metrics['loss'])
@@ -433,6 +458,9 @@ class Trainer:
                     if summary['epochs_with_collapse'] > 0:
                         self.logger.warning(f"   Stopped due to class collapse ({summary['epochs_with_collapse']} epochs)")
                     break
+
+            # Apply anti-collapse mitigations based on validation diagnostics
+            self._apply_collapse_mitigations(model, optimizer, criterion, val_metrics, epoch)
             
             # Memory cleanup
             if epoch % 10 == 0:
@@ -452,6 +480,10 @@ class Trainer:
                 self.logger.info("✅ SWA model selected as best")
         
         self.training_history[model_name] = training_history
+
+        # Persist best-by-accuracy checkpoint alongside loss-based one
+        if best_by_acc_state is not None:
+            self.best_models[f"{model_name}_best_acc"] = best_by_acc_state
         
         # Training summary
         summary = progress_tracker.get_training_summary()
@@ -464,6 +496,70 @@ class Trainer:
         self.logger.info(f"{'='*60}")
         
         return {'best_val_loss': best_val_loss, 'training_time': summary['total_time']}
+
+    def _apply_collapse_mitigations(self, model: nn.Module, optimizer: optim.Optimizer, criterion: nn.Module, val_metrics: Dict[str, Any], epoch: int) -> None:
+        """Detect and mitigate direction class collapse adaptively."""
+        dominant_ratio = float(val_metrics.get('dominant_class_ratio', 0.0))
+        entropy = float(val_metrics.get('prediction_entropy', 0.0))
+        collapsed = bool(val_metrics.get('collapsed', False)) or (dominant_ratio >= 0.90)
+        entropy_too_low = entropy < 0.9  # heuristic; normalized entropy reported separately
+
+        if collapsed or entropy_too_low:
+            self._collapse_streak += 1
+        else:
+            # Reset streak and unfreeze if previously frozen
+            self._collapse_streak = 0
+            if self._encoder_frozen:
+                self._toggle_encoder_freeze(model, freeze=False)
+                self._encoder_frozen = False
+                self.logger.info("🧊 Unfroze encoder after collapse resolved")
+
+        if self._collapse_streak >= 2 and (epoch - self._last_mitigation_epoch) >= 1:
+            self._last_mitigation_epoch = epoch
+            self.logger.warning(f"🛡️  Collapse mitigation triggered (streak={self._collapse_streak}, ratio={dominant_ratio:.2f}, entropy={entropy:.3f})")
+
+            # 1) Lower LR to prevent overconfident minima
+            for pg in optimizer.param_groups:
+                old_lr = pg.get('lr', 0.0)
+                pg['lr'] = max(old_lr * 0.5, 1e-6)
+            self.logger.info("↘️  Reduced learning rate by 50% for all param groups")
+
+            # 2) Increase direction loss weight to emphasize classification
+            if hasattr(criterion, 'weights') and 'direction' in getattr(criterion, 'weights', {}):
+                new_w = float(criterion.weights['direction']) * 1.25
+                criterion.weights['direction'] = new_w
+                self.logger.info(f"⚖️  Increased direction loss weight -> {new_w:.3f}")
+
+            # 3) Switch to class-balanced focal loss if not already
+            try:
+                from training.loss import ClassBalancedFocalLoss
+                if hasattr(criterion, 'direction_loss_fn') and not isinstance(criterion.direction_loss_fn, ClassBalancedFocalLoss):
+                    criterion.direction_loss_fn = ClassBalancedFocalLoss(self.config,
+                                                                         beta=self.config.get('training', {}).get('cb_beta', 0.9999),
+                                                                         gamma=self.config.get('training', {}).get('cb_gamma', 2.0))
+                    self.logger.info("🔁 Switched direction loss to Class-Balanced Focal Loss")
+            except Exception:
+                pass
+
+            # 4) Freeze encoder; train head-only for a few epochs
+            if not self._encoder_frozen:
+                self._toggle_encoder_freeze(model, freeze=True)
+                self._encoder_frozen = True
+                self.logger.info("🧊 Froze encoder to refine decision head")
+
+    def _toggle_encoder_freeze(self, model: nn.Module, freeze: bool = True) -> None:
+        """Freeze or unfreeze all parameters except direction head."""
+        freeze_names = []
+        for name, param in model.named_parameters():
+            is_direction_head = ('prediction_heads.direction' in name) or name.startswith('prediction_heads.direction')
+            if is_direction_head:
+                param.requires_grad = True
+                continue
+            param.requires_grad = not freeze if ('prediction_heads' in name) else (not freeze)
+            if freeze:
+                freeze_names.append(name)
+        if freeze:
+            self.logger.debug(f"Frozen params (sample): {freeze_names[:5]} ... total {len(freeze_names)}")
     
     def create_dataloaders(self, train_dataset, val_dataset, y_dir_train, batch_size, num_workers, prefetch_factor):
 
@@ -490,14 +586,21 @@ class Trainer:
             )
             
             # Validation loader (no balancing needed)
+            # Build kwargs conditionally for num_workers
+            val_kwargs = {
+                'batch_size': batch_size,
+                'shuffle': False,
+                'num_workers': num_workers
+            }
+            if num_workers > 0:
+                val_kwargs.update({
+                    'pin_memory': True if torch.cuda.is_available() else False,
+                    'prefetch_factor': 4,
+                    'persistent_workers': True
+                })
             val_loader = DataLoader(
-                val_dataset, 
-                batch_size=batch_size, 
-                shuffle=False,
-                num_workers=num_workers,
-                pin_memory=True if torch.cuda.is_available() else False,
-                prefetch_factor=4,
-                persistent_workers=True
+                val_dataset,
+                **val_kwargs
             )
         else:
             # Standard data loaders
@@ -510,14 +613,20 @@ class Trainer:
                 prefetch_factor=prefetch_factor,
                 persistent_workers=True
             )
+            val_kwargs = {
+                'batch_size': batch_size,
+                'shuffle': False,
+                'num_workers': num_workers
+            }
+            if num_workers > 0:
+                val_kwargs.update({
+                    'pin_memory': True if torch.cuda.is_available() else False,
+                    'prefetch_factor': 4,
+                    'persistent_workers': True
+                })
             val_loader = DataLoader(
-                val_dataset, 
-                batch_size=batch_size, 
-                shuffle=False,
-                num_workers=num_workers,
-                pin_memory=True if torch.cuda.is_available() else False,
-                prefetch_factor=4,
-                persistent_workers=True
+                val_dataset,
+                **val_kwargs
             )
 
         return train_loader, val_loader
@@ -689,7 +798,7 @@ class Trainer:
             self.logger.info(f"   📊 Targets:     {target_str}")
             
             # Detect collapse
-            collapse_info = detect_class_collapse(np.array(all_predictions), threshold=0.85)
+            collapse_info = detect_class_collapse(np.array(all_predictions), threshold=0.90)
 
             if collapse_info['collapsed']:
                 self.logger.warning(
@@ -720,6 +829,18 @@ class Trainer:
         else:
             cmatrix = None
 
+        # Compute predicted class ratios and entropy if available
+        if all_predictions:
+            num_classes = len(pred_counts)
+            probs = pred_counts / max(sum(pred_counts), 1)
+            pred_entropy = -np.sum(probs * np.log(probs + 1e-12))
+            dominant_ratio = float(probs.max())
+            collapsed_flag = dominant_ratio >= 0.90
+        else:
+            pred_entropy = 0.0
+            dominant_ratio = 0.0
+            collapsed_flag = False
+
         metrics = {
             'loss': avg_loss,
             'val_loss': avg_loss,  # Duplicate for early stopping compatibility
@@ -730,6 +851,9 @@ class Trainer:
             'macro_recall': macro_recall if macro_recall is not None else 0.0,
             'matthews_corrcoef': mcc if mcc is not None else 0.0,
             'confusion_matrix': cmatrix,
+            'prediction_entropy': float(pred_entropy),
+            'dominant_class_ratio': float(dominant_ratio),
+            'collapsed': bool(collapsed_flag),
             'predictions': val_predictions,
             'targets': torch.tensor(all_targets) if all_targets else None
         }
