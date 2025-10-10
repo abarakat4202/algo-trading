@@ -122,15 +122,25 @@ class DirectionMetricsTracker:
             
             # Per-class metrics
             for i, class_name in enumerate(self.class_names):
-                self.per_class_metrics[f'{class_name}_precision'].append(
-                    metrics['per_class_precision'].get(i, 0.0)
-                )
-                self.per_class_metrics[f'{class_name}_recall'].append(
-                    metrics['per_class_recall'].get(i, 0.0)
-                )
-                self.per_class_metrics[f'{class_name}_f1'].append(
-                    metrics['per_class_f1'].get(i, 0.0)
-                )
+                # Handle both list and dict formats
+                per_class_precision = metrics.get('per_class_precision', [])
+                per_class_recall = metrics.get('per_class_recall', [])
+                per_class_f1 = metrics.get('per_class_f1', [])
+                
+                if isinstance(per_class_precision, list) and i < len(per_class_precision):
+                    self.per_class_metrics[f'{class_name}_precision'].append(per_class_precision[i])
+                else:
+                    self.per_class_metrics[f'{class_name}_precision'].append(0.0)
+                    
+                if isinstance(per_class_recall, list) and i < len(per_class_recall):
+                    self.per_class_metrics[f'{class_name}_recall'].append(per_class_recall[i])
+                else:
+                    self.per_class_metrics[f'{class_name}_recall'].append(0.0)
+                    
+                if isinstance(per_class_f1, list) and i < len(per_class_f1):
+                    self.per_class_metrics[f'{class_name}_f1'].append(per_class_f1[i])
+                else:
+                    self.per_class_metrics[f'{class_name}_f1'].append(0.0)
             
             # Collapse detection
             collapse_info = detect_class_collapse(val_predictions, threshold=0.75)
@@ -181,10 +191,26 @@ class DirectionMetricsTracker:
         
         # Per-class performance
         self.logger.info("\nPer-Class Metrics:")
+        per_class_precision = metrics.get('per_class_precision', [])
+        per_class_recall = metrics.get('per_class_recall', [])
+        per_class_f1 = metrics.get('per_class_f1', [])
+        
         for i, class_name in enumerate(self.class_names):
-            precision = metrics['per_class_precision'].get(i, 0.0)
-            recall = metrics['per_class_recall'].get(i, 0.0)
-            f1 = metrics['per_class_f1'].get(i, 0.0)
+            if isinstance(per_class_precision, list) and i < len(per_class_precision):
+                precision = per_class_precision[i]
+            else:
+                precision = 0.0
+                
+            if isinstance(per_class_recall, list) and i < len(per_class_recall):
+                recall = per_class_recall[i]
+            else:
+                recall = 0.0
+                
+            if isinstance(per_class_f1, list) and i < len(per_class_f1):
+                f1 = per_class_f1[i]
+            else:
+                f1 = 0.0
+                
             self.logger.info(f"  {class_name}: P={precision:.3f}, R={recall:.3f}, F1={f1:.3f}")
         
         # Class distribution

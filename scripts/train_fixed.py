@@ -326,17 +326,32 @@ class Trainer:
         from training.loss import create_loss_function
         criterion = create_loss_function(self.config, model_config)
 
-        # If using Balanced Softmax, set priors from the full training set before training
+        # Initialize loss function with training data distribution
         try:
+            y_dir_np = y_dir_train if not isinstance(y_dir_train, torch.Tensor) else y_dir_train.cpu().numpy()
+            
+            # Initialize LDAM margins and weights
             if hasattr(criterion, 'direction_loss_fn') and \
+               hasattr(criterion.direction_loss_fn, 'update_margins_and_weights'):
+                criterion.direction_loss_fn.update_margins_and_weights(y_dir_np)
+                self.logger.info("📊 LDAM margins and weights initialized from training set")
+            
+            # Initialize Balanced Softmax priors
+            elif hasattr(criterion, 'direction_loss_fn') and \
                hasattr(criterion.direction_loss_fn, 'update_class_priors'):
                 bsx_mode = self.config.get('training', {}).get('balanced_softmax_update_mode', 'dataset')
                 if bsx_mode == 'dataset':
-                    y_dir_np = y_dir_train if not isinstance(y_dir_train, torch.Tensor) else y_dir_train.cpu().numpy()
                     criterion.direction_loss_fn.update_class_priors(y_dir_np)
                     self.logger.info("📊 BalancedSoftmax priors set from full training set")
+            
+            # Initialize other class-balanced losses
+            elif hasattr(criterion, 'direction_loss_fn') and \
+               hasattr(criterion.direction_loss_fn, 'update_class_weights'):
+                criterion.direction_loss_fn.update_class_weights(y_dir_np)
+                self.logger.info("📊 Class weights initialized from training set")
+                
         except Exception as e:
-            self.logger.warning(f"⚠️ Failed setting BalancedSoftmax priors: {e}")
+            self.logger.warning(f"⚠️ Failed initializing loss function: {e}")
         
         # Setup Enhanced EarlyStopping with collapse detection
         early_stopping = self.training_manager.setup_early_stopping()
