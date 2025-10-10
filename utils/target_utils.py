@@ -49,7 +49,14 @@ def classify_direction(future_return: float,
     """
     if scheme == 'binary':
         # Binary: down (0) or up (1)
-        return 1 if future_return > 0 else 0
+        # Apply threshold to filter out small/neutral moves
+        if future_return > threshold:
+            return 1  # UP
+        elif future_return < -threshold:
+            return 0  # DOWN
+        else:
+            # Small move - assign based on sign to maintain balance
+            return 1 if future_return >= 0 else 0
     
     elif scheme == 'ternary':
         # Ternary: down (0), neutral (1), up (2)

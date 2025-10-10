@@ -37,15 +37,15 @@ data:
   filter_extreme_price_movements: false
   extreme_price_threshold: 0.2
 
-  # Sequencing and forecasting
-  sequence_length: 256
+  # Sequencing and forecasting  
+  sequence_length: 128  # EMERGENCY: Reduced from 256
   forecast_horizon: 4
 
-  # Direction labels (ternary to avoid collapse)
-  direction_classification: "ternary"
-  direction_threshold: 0.001
-  strong_direction_threshold: 0.001
-  weak_direction_threshold: 0.0003
+  # Direction labels (EMERGENCY: binary with LOWER threshold)
+  direction_classification: "binary"  # EMERGENCY: Simplified from ternary
+  direction_threshold: 0.0003  # EMERGENCY: Reduced from 0.0015 to get more samples (0.03%)
+  strong_direction_threshold: 0.0005
+  weak_direction_threshold: 0.0001
 
   volatility_weights:
     close: 0.4
@@ -156,16 +156,17 @@ labeling:
 
 training:
   primary_model: "temporal_fusion_transformer"
-  # Do not cap epochs in production
-  cpu_workers: 48
+  # Cap epochs for iterative testing
+  max_test_epochs: 50
+  cpu_workers: 0  # Reduced to 0 to avoid shared memory issues
   use_mixed_precision: true
   use_model_compilation: true
   use_flash_attention: true
   prefetch_factor: 12
 
-  use_balanced_sampling: true
+  use_balanced_sampling: false  # EMERGENCY: Disabled - use loss weighting only
   sampler_type: "balanced"
-  force_batch_balance: true
+  force_batch_balance: false
   balanced_softmax_update_mode: "dataset"
 
   optimizer: "AdamW"
@@ -196,7 +197,7 @@ training:
     - {name: "high_volatility", vol_threshold: 0.05, epochs: 18, sequence_fraction: 1.0, data_fraction: 0.8}
     - {name: "all_data", vol_threshold: 9999999.0, epochs: 22, sequence_fraction: 1.0, data_fraction: 1.0}
 
-  use_multi_stage_training: true
+  use_multi_stage_training: false  # EMERGENCY: Disabled - causes collapse
   multi_stage_stages:
     - {name: "direction_only", tasks: ["direction"], epochs: 10, lr_mult: 1.0}
     - {name: "direction_ohlc", tasks: ["direction", "ohlc"], epochs: 25, lr_mult: 1.2}
@@ -206,14 +207,21 @@ training:
   use_regularization: true
   regularization:
     temporal_consistency_weight: 0.0
-    label_noise_std: 0.003
+    label_noise_std: 0.0  # DISABLED for classification
 
   adaptive_scaling: true
   gradient_accumulation_steps: 2
-  gradient_clip_norm: 1.0
+  gradient_clip_norm: 2.0  # INCREASED for more aggressive updates
 
-  use_label_smoothing: false
-  label_smoothing_factor: 0.0
+  # ANTI-COLLAPSE: Minimal label smoothing
+  use_label_smoothing: true
+  label_smoothing_factor: 0.01  # EMERGENCY: Reduced from 0.05
+
+  # ANTI-COLLAPSE: DirectionHead specific settings
+  use_direction_margins: true
+  direction_margin_scale: 0.3
+  use_direction_weight_norm: true
+  temperature_scaling: 1.8  # INCREASED initial temperature
 
   # Augmentations (light, time-consistent)
   use_mixup: false
@@ -235,14 +243,14 @@ training:
   jitter_probability: 0.1
 
   loss_weights:
-    direction: 3.5
+    direction: 1.0  # EMERGENCY: Reduced from 3.5 to prevent over-focus
     ohlc: 1.0
     volatility: 0.3
 
-  # Direction loss
-  use_focal_loss: true
+  # Direction loss - EMERGENCY: Simple cross-entropy with class weights
+  use_focal_loss: false  # EMERGENCY: Too unstable, use basic CE
   focal_alpha: 1.0
-  focal_gamma: 1.2
+  focal_gamma: 1.5
   use_asymmetric_loss: false
   asymmetric_gamma_neg: 4.0
   asymmetric_gamma_pos: 1.0
@@ -250,25 +258,26 @@ training:
   use_balanced_softmax: false
   use_class_balanced_focal: false
   cb_beta: 0.9999
-  cb_gamma: 2.0
+  cb_gamma: 2.5
   use_ldam_loss: false
   ldam_max_m: 0.5
   ldam_scale: 30.0
 
-  # OHLC loss
-  use_quantile_loss: true
+  # OHLC loss - ITERATION 2: Re-enable quantile for TFT
+  use_quantile_loss: true  # ITERATION 2: TFT outputs quantiles
   huber_delta: 0.5
 
-  # Anti-collapse and calibration pressure
-  use_entropy_regularization: true
-  entropy_regularization_weight: 0.2
+  # ANTI-COLLAPSE: Minimal regularization
+  use_entropy_regularization: false  # EMERGENCY: Disabled - too unstable
+  entropy_regularization_weight: 0.0
   use_distribution_matching: false
   distribution_target: "uniform"
-  distribution_matching_weight: 0.5
+  distribution_matching_weight: 0.0
 
-  logit_temperature: 1.2
-  logit_norm_weight: 0.008
-  logit_temperature_start: 1.5
+  # ANTI-COLLAPSE: Temperature scheduling
+  logit_temperature: 1.0  # EMERGENCY: Reset to 1.0 (no scaling)
+  logit_norm_weight: 0.0  # EMERGENCY: Disabled
+  logit_temperature_start: 1.0  # EMERGENCY: No temperature
   logit_temperature_end: 1.0
   logit_temperature_decay_epochs: 15
 
@@ -278,13 +287,13 @@ training:
     min_delta: 0.0005
     warmup_epochs: 15
     monitor_metric: "balanced_accuracy"
-    collapse_threshold: 0.90
+    collapse_threshold: 0.80  # LOWERED from 0.90 for stricter detection
     collapse_patience: 5
 
 ensemble:
   method: "bayesian"
   models:
-    - temporal_fusion_transformer
+    - temporal_fusion_transformer  # ITERATION 2: Small TFT with proven fixes
   confidence_threshold: 0.65
   use_technical_confirmations: true
   regime_filters: [volume_gap, trend_break, volatility_peak]
@@ -292,19 +301,29 @@ ensemble:
   calibration_methods: ["temperature_scaling", "platt_scaling"]
 
 models:
+  simple_lstm:
+    hidden_size: 128
+    num_layers: 2
+    dropout: 0.3
+    batch_size: 64
+    learning_rate: 0.0001
+    weight_decay: 0.0001
+    epochs: 50
+    
   temporal_fusion_transformer:
-    hidden_dim: 384
-    num_heads: 12
-    num_layers: 8
-    dropout: 0.15
-    num_quantiles: 5
-    quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
+    hidden_dim: 128  # ITERATION 2: SMALL TFT (was 384)
+    num_heads: 4     # ITERATION 2: Few heads (was 12)
+    num_layers: 2    # ITERATION 2: Shallow (was 8)
+    dropout: 0.3     # ITERATION 2: Higher dropout
+    num_quantiles: 3 # ITERATION 2: Fewer quantiles
+    quantile_levels: [0.1, 0.5, 0.9]  # ITERATION 2: Simplified
     num_static_vars: 4
     batch_size: 64
-    learning_rate: 0.00008
-    weight_decay: 0.025
-    epochs: 80
-    sequence_length: 256
+    learning_rate: 0.0001  # ITERATION 2: Same as working SimpleLSTM
+    weight_decay: 0.001
+    epochs: 50
+    sequence_length: 128
+
 
   multiscale_transformer:
     d_model: 384

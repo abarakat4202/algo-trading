@@ -9,6 +9,7 @@ from torch.nn.utils.parametrizations import weight_norm
 from typing import Dict, Any, List, Optional, Union, Literal
 import logging
 import math
+import numpy as np
 from utils.target_utils import get_num_classes_for_scheme
 
 
@@ -95,14 +96,15 @@ class FocalLoss(nn.Module):
 
 class DirectionHead(nn.Module):
     """
-    Enhanced direction classification head with multiple architecture options.
+    Enhanced direction classification head with anti-collapse features.
     
     Key Features:
     - Dynamic adaptation to different classification schemes (binary, ternary, multi-class)
     - Multiple architecture options: MLP, attention-based, residual
     - Advanced normalization and regularization techniques
-    - Multiple loss functions support (CrossEntropy, Focal, Label Smoothing)
-    - Proper initialization and gradient stability
+    - Label smoothing, temperature scaling, margin-based regularization
+    - Class-dependent margins (LDAM-inspired) for anti-collapse
+    - Weight normalization for stable decision boundaries
     - Feature importance weighting
     """
     
@@ -122,7 +124,8 @@ class DirectionHead(nn.Module):
         # Training configuration
         training_cfg = config.get('training', {}) if isinstance(config, dict) else {}
         
-        # Architecture parameters
+        # Architecture parameters - INCREASED DROPOUT FOR ANTI-COLLAPSE
+        base_dropout = max(dropout, 0.3)  # Minimum 0.3 for direction head
         self.hidden_dims = [input_dim, max(input_dim // 2, 32), max(input_dim // 4, 16), max(input_dim // 8, 8)]
         # Ensure dimensions make sense for the input size
         if input_dim < 32:
@@ -133,22 +136,38 @@ class DirectionHead(nn.Module):
         if self.use_feature_weighting:
             self.feature_weights = nn.Parameter(torch.ones(input_dim))
         
-        # Build architecture
-        self._build_architecture(dropout, training_cfg)
+        # Build architecture with increased dropout
+        self._build_architecture(base_dropout, training_cfg)
         
         # Loss function configuration
         self.loss_type = training_cfg.get('loss_type', 'cross_entropy')
-        self.label_smoothing = training_cfg.get('label_smoothing', 0.0)
+        
+        # ANTI-COLLAPSE: Label smoothing (default 0.05)
+        self.label_smoothing = float(training_cfg.get('label_smoothing', 0.05))
+        self.label_smoothing_factor = float(training_cfg.get('label_smoothing_factor', self.label_smoothing))
+        
         self.focal_alpha = training_cfg.get('focal_alpha', 1.0)
         self.focal_gamma = training_cfg.get('focal_gamma', 2.0)
+        
+        # ANTI-COLLAPSE: Margin-based regularization (LDAM-inspired)
+        self.use_margins = bool(training_cfg.get('use_direction_margins', True))
+        self.margin_scale = float(training_cfg.get('direction_margin_scale', 0.3))
+        if self.use_margins:
+            # Initialize class-dependent margins (will be updated based on class frequency)
+            self.register_buffer('class_margins', torch.ones(self.num_classes) * self.margin_scale)
         
         # Logit processing
         self.center_logits = bool(training_cfg.get('center_direction_logits', True))
         self.logit_centering_eps = float(training_cfg.get('logit_centering_eps', 1e-4))
-        self.temperature_scaling = training_cfg.get('temperature_scaling', 1.0)
+        
+        # ANTI-COLLAPSE: Higher initial temperature (will be scheduled during training)
+        self.temperature_scaling = float(training_cfg.get('temperature_scaling', 1.5))
         
         # Gradient stability
         self.gradient_clip_value = training_cfg.get('gradient_clip_value', 1.0)
+        
+        # ANTI-COLLAPSE: Weight normalization for final layer
+        self.use_weight_norm = bool(training_cfg.get('use_direction_weight_norm', True))
         
         # Initialize weights
         self._init_weights()
@@ -156,6 +175,8 @@ class DirectionHead(nn.Module):
         # Log configuration
         logger = logging.getLogger(__name__)
         logger.info(f"Enhanced DirectionHead: scheme={direction_scheme}, num_classes={self.num_classes}, architecture={architecture}")
+        logger.info(f"  Anti-collapse features: label_smoothing={self.label_smoothing}, margins={self.use_margins}, weight_norm={self.use_weight_norm}")
+        logger.info(f"  Temperature: {self.temperature_scaling}, Dropout: {base_dropout}")
     
     def _build_architecture(self, dropout: float, training_cfg: Dict[str, Any]):
         """Build the specified architecture."""
@@ -268,15 +289,25 @@ class DirectionHead(nn.Module):
     
     def _init_weights(self):
         """Initialize weights for stable training."""
-        for module in self.modules():
+        for name, module in self.named_modules():
             if isinstance(module, nn.Linear):
                 # Use different initialization strategies
-                if hasattr(module, 'weight') and module.weight.size(-1) == self.num_classes:
+                is_final_layer = hasattr(module, 'weight') and module.weight.size(-1) == self.num_classes
+                
+                if is_final_layer:
                     # Final classification layer - careful initialization
                     nn.init.xavier_uniform_(module.weight, gain=0.1)
                     if module.bias is not None:
                         # Initialize with slight bias towards balanced predictions
                         nn.init.constant_(module.bias, -math.log(self.num_classes - 1))
+                    
+                    # ANTI-COLLAPSE: Apply weight normalization to final layer
+                    if self.use_weight_norm and 'fusion' in name.lower() or 'classifier' in name.lower() or 'head' in name.lower():
+                        try:
+                            # Apply weight normalization (makes weight vector unit norm)
+                            nn.utils.parametrizations.weight_norm(module)
+                        except Exception as e:
+                            logging.getLogger(__name__).warning(f"Could not apply weight norm to {name}: {e}")
                 else:
                     # Hidden layers
                     nn.init.kaiming_normal_(module.weight, mode='fan_out', nonlinearity='relu')
@@ -286,15 +317,43 @@ class DirectionHead(nn.Module):
                 nn.init.ones_(module.weight)
                 nn.init.zeros_(module.bias)
     
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def update_class_margins(self, class_counts: Union[torch.Tensor, np.ndarray]):
         """
-        Forward pass returning raw logits.
+        Update class-dependent margins based on class frequency (LDAM-inspired).
+        Minority classes get larger margins to push decision boundary away.
+        
+        Args:
+            class_counts: Counts of samples per class (shape: [num_classes])
+        """
+        if not self.use_margins:
+            return
+        
+        if isinstance(class_counts, np.ndarray):
+            class_counts = torch.from_numpy(class_counts).float()
+        
+        # Compute margins: margin ∝ n_i^{-1/4}
+        # Clamp to avoid division by zero
+        counts_clamped = torch.clamp(class_counts, min=1.0)
+        margins = self.margin_scale * (1.0 / (counts_clamped ** 0.25))
+        
+        # Move to same device as existing margins
+        margins = margins.to(self.class_margins.device)
+        self.class_margins.copy_(margins)
+        
+        logger = logging.getLogger(__name__)
+        margins_str = ", ".join([f"{m:.3f}" for m in margins.tolist()])
+        logger.debug(f"Updated class margins: [{margins_str}]")
+    
+    def forward(self, x: torch.Tensor, targets: Optional[torch.Tensor] = None) -> torch.Tensor:
+        """
+        Forward pass returning logits with optional margin application.
         
         Args:
             x: Input tensor of shape (batch_size, input_dim)
+            targets: Optional target classes for margin application (shape: [batch_size])
             
         Returns:
-            Raw logits of shape (batch_size, num_classes)
+            Logits of shape (batch_size, num_classes)
         """
         # Feature weighting
         if self.use_feature_weighting:
@@ -310,11 +369,21 @@ class DirectionHead(nn.Module):
         elif self.architecture == 'hybrid':
             logits = self._forward_hybrid(x)
         
-        # Temperature scaling
+        # ANTI-COLLAPSE: Apply class-dependent margins (training only)
+        if self.use_margins and targets is not None and self.training:
+            # Subtract margin from the true class logit (makes it harder to classify)
+            batch_size = logits.size(0)
+            margins_batch = self.class_margins[targets]  # Shape: [batch_size]
+            
+            # Create margin adjustment (subtract from true class logit)
+            for i in range(batch_size):
+                logits[i, targets[i]] -= margins_batch[i]
+        
+        # Temperature scaling (applied BEFORE centering for better gradient flow)
         if self.temperature_scaling != 1.0:
             logits = logits / self.temperature_scaling
         
-        # Logit centering and normalization
+        # Logit centering and normalization (optional, for stability)
         if self.center_logits:
             mean = logits.mean(dim=-1, keepdim=True)
             std = logits.std(dim=-1, keepdim=True)
