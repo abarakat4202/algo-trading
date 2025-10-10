@@ -331,12 +331,22 @@ def create_balanced_dataloader(dataset: Dataset,
     
     # Create DataLoader
     if batch_sampler is not None:
+        # Remove multiprocessing-only kwargs when num_workers==0
+        if kwargs.get('num_workers', 0) == 0:
+            kwargs.pop('prefetch_factor', None)
+            kwargs.pop('persistent_workers', None)
+            kwargs.pop('pin_memory', None)
         dataloader = torch.utils.data.DataLoader(
             dataset,
             batch_sampler=batch_sampler,
             **kwargs
         )
     else:
+        # Remove multiprocessing-only kwargs when num_workers==0
+        if kwargs.get('num_workers', 0) == 0:
+            kwargs.pop('prefetch_factor', None)
+            kwargs.pop('persistent_workers', None)
+            kwargs.pop('pin_memory', None)
         dataloader = torch.utils.data.DataLoader(
             dataset,
             batch_size=batch_size,

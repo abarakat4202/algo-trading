@@ -466,6 +466,57 @@ class ClassBalancedFocalLoss(nn.Module):
             return cb_focal_loss
 
 
+class BCEWithLogitsOneVsRest(nn.Module):
+    """One-vs-Rest BCEWithLogits for multi-class direction with optional class weights.
+
+    This treats the C-way classification as C independent binary problems and
+    averages the per-class BCE, which can be more stable for imbalanced classes.
+    """
+
+    def __init__(self, config: Dict[str, Any], pos_weight: Optional[torch.Tensor] = None, reduction: str = 'mean'):
+        super().__init__()
+        self.config = config
+        self.direction_scheme = config['data'].get('direction_classification', 'multi_class')
+        self.num_classes = get_num_classes_for_scheme(self.direction_scheme)
+        self.reduction = reduction
+        # pos_weight will be updated from data if not provided
+        if pos_weight is None:
+            pos_weight = torch.ones(self.num_classes)
+        self.register_buffer('pos_weight', pos_weight)
+        self.logger = logging.getLogger(__name__)
+
+    def update_pos_weight(self, y_true: Union[torch.Tensor, np.ndarray]):
+        if isinstance(y_true, torch.Tensor):
+            y_true = y_true.detach().cpu().numpy()
+        # Compute inverse frequency per class as pos_weight
+        weight_dict = calculate_class_weights(y_true, self.direction_scheme, 'balanced')
+        pw = torch.zeros(self.num_classes)
+        for i in range(self.num_classes):
+            pw[i] = weight_dict.get(i, 1.0)
+        if hasattr(self, 'pos_weight') and self.pos_weight is not None:
+            pw = pw.to(self.pos_weight.device)
+        self.register_buffer('pos_weight', pw)
+        self.logger.info(f"⚖️  Updated BCE pos_weight: {[round(float(x),3) for x in pw.tolist()]}")
+
+    def forward(self, predictions: torch.Tensor, targets: torch.Tensor, update_weights: bool = False) -> torch.Tensor:
+        # predictions: (N, C) logits; targets: (N,) class indices
+        if targets.dtype != torch.long:
+            targets = targets.long()
+        # One-hot targets
+        targets_ovr = F.one_hot(targets, num_classes=self.num_classes).float()
+        if update_weights:
+            self.update_pos_weight(targets)
+        # BCE with logits per class
+        loss = F.binary_cross_entropy_with_logits(predictions, targets_ovr, pos_weight=self.pos_weight.to(predictions.device), reduction='none')
+        # Average over classes, then batch
+        loss = loss.mean(dim=-1)
+        if self.reduction == 'mean':
+            return loss.mean()
+        elif self.reduction == 'sum':
+            return loss.sum()
+        return loss
+
+
 class LDAMLoss(nn.Module):
     """
     Label-Distribution-Aware Margin Loss.
@@ -719,12 +770,13 @@ class EnhancedMultiTaskLoss(nn.Module):
         self.num_classes = get_num_classes_for_scheme(self.direction_scheme)
         
         # Direction loss selection with priority order (Phase 2 advanced losses first)
-        # Priority: LDAM > Balanced Softmax > CB-Focal > Asymmetric > Focal > Balanced CE
+        # Priority: LDAM > Balanced Softmax > CB-Focal > Asymmetric > Focal > BCE-OVR > Balanced CE
         use_ldam_loss = training_config.get('use_ldam_loss', False)
         use_balanced_softmax = training_config.get('use_balanced_softmax', False)
         use_cb_focal = training_config.get('use_class_balanced_focal', False)
         use_asymmetric_loss = training_config.get('use_asymmetric_loss', False)
         use_focal_loss = training_config.get('use_focal_loss', True)
+        use_bce_ovr = training_config.get('use_bce_ovr', True)
         
         if use_ldam_loss:
             # LDAM Loss: Best for explicit margin-based separation
@@ -748,6 +800,12 @@ class EnhancedMultiTaskLoss(nn.Module):
                 gamma=training_config.get('cb_gamma', 2.0)
             )
             self.logger.info("📊 Using ClassBalancedFocalLoss for direction classification")
+            # Warm start weights from full training distribution if available via model_config
+            try:
+                if hasattr(model_config, 'class_distribution'):
+                    self.direction_loss_fn.update_class_weights(model_config.class_distribution)
+            except Exception:
+                pass
             
         elif use_asymmetric_loss:
             # AsymmetricLoss: Best for SEVERE class imbalance (recommended for 4-class problems)
@@ -768,6 +826,11 @@ class EnhancedMultiTaskLoss(nn.Module):
             )
             self.logger.info("📊 Using FocalLoss for direction classification")
             
+        elif use_bce_ovr:
+            # One-vs-Rest BCEWithLogits: stable gradients, supports class pos_weight
+            self.direction_loss_fn = BCEWithLogitsOneVsRest(config=config)
+            self.logger.info("📊 Using BCEWithLogits (One-vs-Rest) for direction classification")
+
         else:
             # BalancedCrossEntropyLoss: Standard baseline with class weights
             self.direction_loss_fn = BalancedCrossEntropyLoss(

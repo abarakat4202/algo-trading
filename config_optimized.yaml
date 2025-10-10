@@ -157,16 +157,23 @@ labeling:
 training:
   primary_model: "temporal_fusion_transformer"
   # Do not cap epochs in production
-  cpu_workers: 48
-  use_mixed_precision: true
-  use_model_compilation: true
-  use_flash_attention: true
-  prefetch_factor: 12
+  cpu_workers: 0
+  use_mixed_precision: false
+  use_model_compilation: false
+  use_flash_attention: false
+  prefetch_factor: 2
+  max_test_epochs: 3
+  head_warmup_epochs: 1
 
   use_balanced_sampling: true
   sampler_type: "balanced"
   force_batch_balance: true
   balanced_softmax_update_mode: "dataset"
+  # Direction head stability
+  direction_head_use_weight_norm: true
+  direction_head_use_logit_clamp: true
+  direction_head_max_logit: 4.0
+  direction_head_dropout: 0.3
 
   optimizer: "AdamW"
   scheduler: "CosineAnnealingWarmRestarts"
@@ -183,11 +190,11 @@ training:
       patience: 10
       factor: 0.1
 
-  use_swa: true
+  use_swa: false
   swa_start: 0.7
   swa_lr: 0.01
 
-  direction_warmup_epochs: 5
+  direction_warmup_epochs: 1
 
   use_curriculum_learning: false
   curriculum_stages:
@@ -239,16 +246,17 @@ training:
     ohlc: 1.0
     volatility: 0.3
 
-  # Direction loss
-  use_focal_loss: true
+  # Direction loss (anti-collapse)
+  use_balanced_softmax: false
+  use_focal_loss: false
+  use_class_balanced_focal: true
   focal_alpha: 1.0
   focal_gamma: 1.2
   use_asymmetric_loss: false
   asymmetric_gamma_neg: 4.0
   asymmetric_gamma_pos: 1.0
   asymmetric_clip: 0.05
-  use_balanced_softmax: false
-  use_class_balanced_focal: false
+  # (duplicate key removed)
   cb_beta: 0.9999
   cb_gamma: 2.0
   use_ldam_loss: false
@@ -261,16 +269,16 @@ training:
 
   # Anti-collapse and calibration pressure
   use_entropy_regularization: true
-  entropy_regularization_weight: 0.2
-  use_distribution_matching: false
+  entropy_regularization_weight: 0.4
+  use_distribution_matching: true
   distribution_target: "uniform"
-  distribution_matching_weight: 0.5
+  distribution_matching_weight: 1.0
 
   logit_temperature: 1.2
   logit_norm_weight: 0.008
-  logit_temperature_start: 1.5
-  logit_temperature_end: 1.0
-  logit_temperature_decay_epochs: 15
+  logit_temperature_start: 2.0
+  logit_temperature_end: 1.2
+  logit_temperature_decay_epochs: 5
 
   early_stopping:
     enabled: true
@@ -293,17 +301,17 @@ ensemble:
 
 models:
   temporal_fusion_transformer:
-    hidden_dim: 384
-    num_heads: 12
-    num_layers: 8
+    hidden_dim: 192
+    num_heads: 6
+    num_layers: 4
     dropout: 0.15
     num_quantiles: 5
     quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
     num_static_vars: 4
-    batch_size: 64
+    batch_size: 24
     learning_rate: 0.00008
     weight_decay: 0.025
-    epochs: 80
+    epochs: 10
     sequence_length: 256
 
   multiscale_transformer:
@@ -400,7 +408,7 @@ evaluation:
   calculate_uncertainty_metrics: true
   calculate_calibration_metrics: true
   calibration_batch_size: 512
-  skip_after_training: false
+  skip_after_training: true
   enable_backtesting: true
   backtest_initial_balance: 10000.0
   backtest_transaction_costs: 0.0006

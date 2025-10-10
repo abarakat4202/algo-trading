@@ -182,7 +182,13 @@ class StochasticWeightAveraging:
             if orig_model_config_attr is not None:
                 safe_model_cfg = orig_model_config_attr.all() if hasattr(orig_model_config_attr, "all") else orig_model_config_attr
                 setattr(model, "model_config", safe_model_cfg)
-            self.swa_model = optim.swa_utils.AveragedModel(model)
+            try:
+                self.swa_model = optim.swa_utils.AveragedModel(model)
+            except Exception as e:
+                # Common with weight_norm parametrizations; disable SWA gracefully
+                self.swa_model = None
+                # Obtain logger after app init below
+                pass
         finally:
             # Restore original attributes on the original model
             if orig_config is not None:
@@ -194,6 +200,8 @@ class StochasticWeightAveraging:
         self.swa_scheduler = None
         app = _app()
         self.logger = app.make("logger", name=__name__)
+        if self.swa_model is None:
+            self.logger.warning("SWA disabled due to model deepcopy incompatibility (e.g., weight_norm). Proceeding without SWA.")
         
     def setup_scheduler(self, optimizer: optim.Optimizer):
         """Setup SWA scheduler."""
@@ -201,7 +209,7 @@ class StochasticWeightAveraging:
         
     def update(self, epoch: int, total_epochs: int):
         """Update SWA model if in SWA phase."""
-        if epoch >= int(total_epochs * self.swa_start):
+        if self.swa_model is not None and epoch >= int(total_epochs * self.swa_start):
             self.swa_model.update_parameters(self.model)
             if self.swa_scheduler:
                 self.swa_scheduler.step()
@@ -210,6 +218,8 @@ class StochasticWeightAveraging:
     
     def finalize(self, data_loader=None):
         """Finalize SWA by updating batch norm statistics."""
+        if self.swa_model is None:
+            return
         if data_loader is not None:
             # Update batch norm statistics using training data
             torch.optim.swa_utils.update_bn(data_loader, self.swa_model)
