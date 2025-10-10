@@ -163,9 +163,9 @@ training:
   prefetch_factor: 2
 
   # Balanced sampling strategy with per-batch stratification
-  use_balanced_sampling: false
-  sampler_type: "none"
-  force_batch_balance: false
+  use_balanced_sampling: true
+  sampler_type: "balanced"
+  force_batch_balance: true
   balanced_softmax_update_mode: "dataset"
 
   optimizer: "AdamW"
@@ -187,7 +187,7 @@ training:
   swa_start: 0.75
   swa_lr: 0.01
 
-  direction_warmup_epochs: 1
+  direction_warmup_epochs: 3
 
   use_curriculum_learning: false
   curriculum_stages:
@@ -207,8 +207,8 @@ training:
   gradient_clip_norm: 1.0
 
   use_label_smoothing: true
-  label_smoothing_factor: 0.10
-  center_direction_logits: false
+  label_smoothing_factor: 0.20
+  center_direction_logits: true
   use_feature_weighting: true
 
   # Augmentations kept minimal
@@ -231,11 +231,11 @@ training:
   jitter_probability: 0.0
 
   loss_weights:
-    direction: 5.0
-    ohlc: 0.0
-    volatility: 0.0
+    direction: 1.5
+    ohlc: 1.0
+    volatility: 0.3
 
-  # Direction loss: ClassBalancedFocalLoss + smoothing (binary)
+  # Direction loss: BalancedCrossEntropy + smoothing (binary)
   use_focal_loss: false
   focal_alpha: 1.0
   focal_gamma: 1.2
@@ -244,7 +244,7 @@ training:
   asymmetric_gamma_pos: 1.0
   asymmetric_clip: 0.05
   use_balanced_softmax: false
-  use_class_balanced_focal: true
+  use_class_balanced_focal: false
   cb_beta: 0.9999
   cb_gamma: 2.0
   use_ldam_loss: false
@@ -257,15 +257,15 @@ training:
 
   # Anti-collapse pressure
   use_entropy_regularization: true
-  entropy_regularization_weight: 0.50
+  entropy_regularization_weight: 0.30
   use_distribution_matching: true
   distribution_target: "dataset_priors"
   distribution_matching_weight: 0.50
 
-  logit_temperature: 2.0
+  logit_temperature: 1.0
   logit_norm_weight: 0.010
-  logit_temperature_start: 2.5
-  logit_temperature_end: 1.5
+  logit_temperature_start: 1.0
+  logit_temperature_end: 1.0
   logit_temperature_decay_epochs: 2
 
   early_stopping:
@@ -278,7 +278,7 @@ training:
     collapse_patience: 3
 
   # Fast iteration
-  max_test_epochs: 2
+  max_test_epochs: 3
 
 ensemble:
   method: "bayesian"

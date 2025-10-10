@@ -933,6 +933,13 @@ class EnhancedMultiTaskLoss(nn.Module):
                 if update_weights:
                     self.logger.info(f"🔧 Distribution KL: {dist_loss.item():.4f} (target={self.distribution_target})")
 
+            # Encourage margin between top-2 logits to avoid flat argmax sticking
+            top2 = torch.topk(raw_direction_logits, k=min(2, raw_direction_logits.size(-1)), dim=-1).values
+            if top2.size(-1) == 2:
+                margin = top2[..., 0] - top2[..., 1]
+                margin_penalty = torch.relu(0.2 - margin).mean()  # target min margin
+                direction_loss = direction_loss + 0.01 * margin_penalty
+
             # Logit norm penalty to prevent extreme logits (encourage higher entropy)
             if self.logit_norm_weight > 0:
                 logit_norm = torch.mean(raw_direction_logits.pow(2))
