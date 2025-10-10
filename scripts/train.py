@@ -364,7 +364,26 @@ class Trainer:
         # Check if OneCycleLR (needs per-batch stepping)
         is_onecycle = isinstance(scheduler, torch.optim.lr_scheduler.OneCycleLR)
         
+        # Optional head-only warmup to shape decision boundaries before full fine-tuning
+        head_warmup_epochs = int(self.config.get('training', {}).get('head_warmup_epochs', 0))
+        base_lr = model_config.get('learning_rate', 0.001)
         for epoch in range(epochs):
+            # Apply head-only warmup freeze/unfreeze
+            if head_warmup_epochs and epoch < head_warmup_epochs:
+                self._toggle_encoder_freeze(model, freeze=True)
+                # Boost head LR relative to default head factor (which is 0.3 of base); scale up 3x -> ~ base
+                try:
+                    for pg in optimizer.param_groups:
+                        # Heuristic: raise very low LRs (<= base_lr*0.35) towards base_lr
+                        if pg.get('lr', 0.0) <= base_lr * 0.35:
+                            pg['lr'] = max(base_lr, pg['lr'] * 3.5)
+                except Exception:
+                    pass
+                self.logger.info(f"🧪 Head warmup active (epoch {epoch+1}/{head_warmup_epochs}) - encoder frozen, head LR boosted")
+            elif head_warmup_epochs and epoch == head_warmup_epochs:
+                # End warmup: unfreeze all for joint training, restore LR schedule automatically via scheduler
+                self._toggle_encoder_freeze(model, freeze=False)
+                self.logger.info("🧪 Head warmup finished - encoder unfrozen for joint training")
             # Training epoch with mixed precision
             model.train()
             train_metrics = self._train_epoch_optimized(
