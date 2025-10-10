@@ -1028,16 +1028,26 @@ class Trainer:
         save_dir = Path(f"outputs/models/optimized_system_latest")
         save_dir.mkdir(parents=True, exist_ok=True)
         
-        # Save best models
+        # Save best models (robust to entries without explicit 'val_loss', e.g., best-by-accuracy)
         for model_name, best_info in self.best_models.items():
             model_path = save_dir / f"{model_name}_best.pth"
-            torch.save({
-                'model_state_dict': best_info['model_state'],
-                'epoch': best_info['epoch'],
-                'val_loss': best_info['val_loss'],
-                'metrics': best_info['metrics'],
-                'config': getattr(self.config, model_name, {}).__dict__ if hasattr(getattr(self.config, model_name, {}), '__dict__') else getattr(self.config, model_name, {}),
-            }, model_path)
+            # Derive a safe val_loss value
+            metrics_dict = best_info.get('metrics', {}) if isinstance(best_info.get('metrics', {}), dict) else {}
+            derived_val_loss = metrics_dict.get('val_loss', metrics_dict.get('loss', None))
+            val_loss_to_save = best_info.get('val_loss', derived_val_loss)
+            payload = {
+                'model_state_dict': {k: v.cpu().clone().detach() for k, v in best_info['model_state'].items()},
+                'epoch': best_info.get('epoch', -1),
+                'val_loss': val_loss_to_save,
+                'metrics': metrics_dict,
+            }
+            # Attach model-specific config if available
+            try:
+                cfg = getattr(self.config, model_name, {})
+                payload['config'] = cfg.__dict__ if hasattr(cfg, '__dict__') else cfg
+            except Exception:
+                payload['config'] = {}
+            torch.save(payload, model_path)
             self.logger.info(f"💾 Saved {model_name} to {model_path}")
         
         # Save calibration
