@@ -49,32 +49,30 @@ class BaseFinancialModel(IFinancialModel):
         # Extract common config values
         self.input_size = kwargs.get('input_size', config.get('input_size', 100) if config else 100)
         self.forecast_horizon = kwargs.get('forecast_horizon', config.get('forecast_horizon', 4) if config else 4)
-        direction_classification = config.get('data.direction_classification', 'multi_class')
+        direction_classification = config.get('data', {}).get('direction_classification', 'multi_class')
         self.num_classes = kwargs.get('num_classes', get_num_classes_for_scheme(direction_classification)) if config else 4
 
-        model_config = self.get_model_config()
+        # Model configuration (config-driven) - initialize with defaults first
+        self.hidden_dim = 320
+        self.num_heads = 10
+        self.num_layers = 6
+        self.dropout = 0.15
+        self.num_quantiles = 5
+        self.quantile_levels = [0.01, 0.05, 0.1, 0.9, 0.95, 0.99]
 
-        # Model configuration (config-driven)
-        self.hidden_dim = model_config.get('hidden_dim', 320)
-        self.num_heads = model_config.get('num_heads', 10)
-        self.num_layers = model_config.get('num_layers', 6)
-        self.dropout = model_config.get('dropout', 0.15)
-        self.num_quantiles = model_config.get('num_quantiles', 5)
-        self.quantile_levels = model_config.get('quantile_levels', [0.01, 0.05, 0.1, 0.9, 0.95, 0.99])
+        self.hidden_size = 320
+        self.d_model = 320
+        self.nhead = 10
+        self.scales = [1, 2, 4, 8, 16]
 
-        self.hidden_size = model_config.get('hidden_size', 320)
-        self.d_model = model_config.get('d_model', 320)
-        self.nhead = model_config.get('nhead', 10)
-        self.scales = model_config.get('scales', [1, 2, 4, 8, 16])
+        self.use_pretrained = True
+        self.freeze_chronos = True
 
-        self.use_pretrained = model_config.get('use_pretrained', True)
-        self.freeze_chronos = model_config.get('freeze_chronos', True)
+        self.use_attention = True
+        self.use_skip_connections = True
+        self.use_uncertainty = True
 
-        self.use_attention = model_config.get('use_attention', True)
-        self.use_skip_connections = model_config.get('use_skip_connections', True)
-        self.use_uncertainty = model_config.get('use_uncertainty', True)
-
-        self.num_static_vars = model_config.get('num_static_vars', 4)  # Market regimes
+        self.num_static_vars = 4  # Market regimes
 
         # Training state
         self._is_trained = False
@@ -96,6 +94,7 @@ class BaseFinancialModel(IFinancialModel):
         pass
     
     def get_model_config(self) -> Dict[str, Any]:
+        """Get model configuration."""
         match self.__class__.__name__:
             case 'MultiScaleTransformer':
                 return self.config.get('models', {}).get('multiscale_transformer', {})
@@ -107,7 +106,6 @@ class BaseFinancialModel(IFinancialModel):
                 return self.config.get('models', {}).get('temporal_fusion_transformer', {})
             case _:
                 return self.config.get('models', {}).get(self.__class__.__name__, {})
-        """Get model configuration."""
     
     def get_uncertainty(self, x: torch.Tensor) -> Dict[str, torch.Tensor]:
         """
