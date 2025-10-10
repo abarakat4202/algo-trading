@@ -156,8 +156,9 @@ labeling:
 
 training:
   primary_model: "temporal_fusion_transformer"
-  # Do not cap epochs in production
-  cpu_workers: 48
+  # Cap epochs for iterative testing
+  max_test_epochs: 50
+  cpu_workers: 0  # Reduced to 0 to avoid shared memory issues
   use_mixed_precision: true
   use_model_compilation: true
   use_flash_attention: true
@@ -206,14 +207,21 @@ training:
   use_regularization: true
   regularization:
     temporal_consistency_weight: 0.0
-    label_noise_std: 0.003
+    label_noise_std: 0.0  # DISABLED for classification
 
   adaptive_scaling: true
   gradient_accumulation_steps: 2
-  gradient_clip_norm: 1.0
+  gradient_clip_norm: 2.0  # INCREASED for more aggressive updates
 
-  use_label_smoothing: false
-  label_smoothing_factor: 0.0
+  # ANTI-COLLAPSE: Label smoothing
+  use_label_smoothing: true
+  label_smoothing_factor: 0.05  # 5% smoothing
+
+  # ANTI-COLLAPSE: DirectionHead specific settings
+  use_direction_margins: true
+  direction_margin_scale: 0.3
+  use_direction_weight_norm: true
+  temperature_scaling: 1.8  # INCREASED initial temperature
 
   # Augmentations (light, time-consistent)
   use_mixup: false
@@ -239,18 +247,18 @@ training:
     ohlc: 1.0
     volatility: 0.3
 
-  # Direction loss
-  use_focal_loss: true
+  # Direction loss - PHASE 1: Class-Balanced Focal Loss
+  use_focal_loss: false
   focal_alpha: 1.0
-  focal_gamma: 1.2
+  focal_gamma: 2.0  # INCREASED from 1.2
   use_asymmetric_loss: false
   asymmetric_gamma_neg: 4.0
   asymmetric_gamma_pos: 1.0
   asymmetric_clip: 0.05
   use_balanced_softmax: false
-  use_class_balanced_focal: false
+  use_class_balanced_focal: true  # ENABLED CB-Focal
   cb_beta: 0.9999
-  cb_gamma: 2.0
+  cb_gamma: 2.5  # INCREASED from 2.0
   use_ldam_loss: false
   ldam_max_m: 0.5
   ldam_scale: 30.0
@@ -259,16 +267,17 @@ training:
   use_quantile_loss: true
   huber_delta: 0.5
 
-  # Anti-collapse and calibration pressure
+  # ANTI-COLLAPSE: Enhanced regularization
   use_entropy_regularization: true
-  entropy_regularization_weight: 0.2
-  use_distribution_matching: false
+  entropy_regularization_weight: 0.4  # INCREASED from 0.2
+  use_distribution_matching: true  # ENABLED
   distribution_target: "uniform"
   distribution_matching_weight: 0.5
 
-  logit_temperature: 1.2
-  logit_norm_weight: 0.008
-  logit_temperature_start: 1.5
+  # ANTI-COLLAPSE: Temperature scheduling
+  logit_temperature: 1.8  # INCREASED base
+  logit_norm_weight: 0.01  # INCREASED from 0.008
+  logit_temperature_start: 2.0  # INCREASED from 1.5
   logit_temperature_end: 1.0
   logit_temperature_decay_epochs: 15
 
@@ -278,7 +287,7 @@ training:
     min_delta: 0.0005
     warmup_epochs: 15
     monitor_metric: "balanced_accuracy"
-    collapse_threshold: 0.90
+    collapse_threshold: 0.80  # LOWERED from 0.90 for stricter detection
     collapse_patience: 5
 
 ensemble:
@@ -300,9 +309,9 @@ models:
     num_quantiles: 5
     quantile_levels: [0.05, 0.25, 0.5, 0.75, 0.95]
     num_static_vars: 4
-    batch_size: 64
-    learning_rate: 0.00008
-    weight_decay: 0.025
+    batch_size: 128  # INCREASED from 64 for more stable gradients
+    learning_rate: 0.0002  # INCREASED from 0.00008
+    weight_decay: 0.01  # DECREASED from 0.025
     epochs: 80
     sequence_length: 256
 

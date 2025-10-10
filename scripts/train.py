@@ -398,9 +398,22 @@ class Trainer:
                     targets=targets_tensor
                 )
             
-            # Save best model
+            # Save best model - ENHANCED: Track both loss and direction accuracy
             current_val_loss = val_metrics['loss']
-            if current_val_loss < best_val_loss:
+            current_balanced_acc = val_metrics.get('balanced_accuracy', 0.0)
+            current_dir_acc = val_metrics.get('direction_accuracy', 0.0)
+            
+            # Track best by loss (for backward compatibility)
+            is_best_loss = current_val_loss < best_val_loss
+            # Track best by direction accuracy (primary metric for anti-collapse)
+            if not hasattr(self, 'best_direction_accuracy'):
+                self.best_direction_accuracy = {model_name: 0.0}
+            if model_name not in self.best_direction_accuracy:
+                self.best_direction_accuracy[model_name] = 0.0
+            
+            is_best_direction = current_dir_acc > self.best_direction_accuracy[model_name]
+            
+            if is_best_loss:
                 best_val_loss = current_val_loss
                 # Strip _orig_mod. prefix from compiled models
                 state_dict = model.state_dict()
@@ -410,9 +423,30 @@ class Trainer:
                     'model_state': clean_state_dict,
                     'epoch': epoch,
                     'val_loss': best_val_loss,
-                    'metrics': {k: v.item() if isinstance(v, torch.Tensor) and v.numel() == 1 else v for k, v in val_metrics.items() if k not in ['predictions', 'targets']}
+                    'direction_accuracy': current_dir_acc,
+                    'balanced_accuracy': current_balanced_acc,
+                    'metrics': {k: v.item() if isinstance(v, torch.Tensor) and v.numel() == 1 else v for k, v in val_metrics.items() if k not in ['predictions', 'targets', 'confusion_matrix']}
                 }
-                self.logger.info(f"💾 NEW BEST MODEL! Val Loss: {best_val_loss:.4f}")
+                self.logger.info(f"💾 NEW BEST MODEL (by loss)! Val Loss: {best_val_loss:.4f}, Dir Acc: {current_dir_acc:.4f}")
+            
+            # ANTI-COLLAPSE: Save best by direction accuracy separately
+            if is_best_direction:
+                self.best_direction_accuracy[model_name] = current_dir_acc
+                state_dict = model.state_dict()
+                clean_state_dict = self._clean_state_dict(state_dict)
+                clean_state_dict = {k: v.cpu().clone().detach() for k, v in clean_state_dict.items()}
+                
+                # Store in separate key for direction-based best
+                best_dir_key = f"{model_name}_best_direction"
+                self.best_models[best_dir_key] = {
+                    'model_state': clean_state_dict,
+                    'epoch': epoch,
+                    'val_loss': current_val_loss,
+                    'direction_accuracy': current_dir_acc,
+                    'balanced_accuracy': current_balanced_acc,
+                    'metrics': {k: v.item() if isinstance(v, torch.Tensor) and v.numel() == 1 else v for k, v in val_metrics.items() if k not in ['predictions', 'targets', 'confusion_matrix']}
+                }
+                self.logger.info(f"🎯 NEW BEST DIRECTION ACCURACY! Dir Acc: {current_dir_acc:.4f} (Balanced: {current_balanced_acc:.4f})")
             
             # Store history
             training_history['train_loss'].append(train_metrics['loss'])
@@ -669,9 +703,10 @@ class Trainer:
         if all_direction_logits:
             val_predictions['direction'] = torch.cat(all_direction_logits, dim=0)
         
-        # DIAGNOSTIC: Log class distribution and detect collapse
+        # DIAGNOSTIC: Log class distribution, confusion matrix, and detect collapse
         if all_predictions:
             from utils.target_utils import get_num_classes_for_scheme, detect_class_collapse, get_class_names_for_scheme
+            from sklearn.metrics import confusion_matrix as sk_confusion_matrix
             
             direction_scheme = self.config['data'].get('direction_classification', 'multi_class')
             num_classes = get_num_classes_for_scheme(direction_scheme)
@@ -687,6 +722,16 @@ class Trainer:
             
             self.logger.info(f"   📊 Predictions: {pred_str}")
             self.logger.info(f"   📊 Targets:     {target_str}")
+            
+            # ANTI-COLLAPSE: Log confusion matrix
+            try:
+                cm = sk_confusion_matrix(all_targets, all_predictions, labels=list(range(num_classes)))
+                self.logger.info(f"   📊 Confusion Matrix:")
+                for i, row in enumerate(cm):
+                    row_str = ", ".join([f"{val:5d}" for val in row])
+                    self.logger.info(f"      {class_names[i]:10s}: [{row_str}]")
+            except Exception as e:
+                self.logger.warning(f"   ⚠️  Could not compute confusion matrix: {e}")
             
             # Detect collapse
             collapse_info = detect_class_collapse(np.array(all_predictions), threshold=0.85)
